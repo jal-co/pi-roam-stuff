@@ -19,7 +19,8 @@ Plugins for Pi Roam: one folder each under `plugins/`, and the UI kit they share
 - **`package.json`.** Leave out `peerDependencies` and `dependencies`: a changed one puts a folder plugin in "needs install".
 - **The kit.** `ui/src/components/ui` is shadcn's code: add with `npx shadcn@latest add <name>`, export it from
   `ui/src/index.ts`, and run `npm run build` in `ui/`. Commit the built `kit/` folders. Give overlays
-  `container={portalRoot()}`. Every element drawn with it sits inside `[data-ui="<plugin>"]`; its styles reach nothing else. What another plugin draws in there (a request's form) goes in an element with `data-guest-of="<plugin>"`. The build gives each plugin only the components it imports from `./kit/kit.js`, so rebuild after a new import too.
+  `container={portalRoot()}`. A dialog shown while it is mounted is the kit's `Modal` and a dropdown its `Menu`: they close on
+  Back and stay out of the page's keys. What two plugins need goes in `ui/src/components/`, beside shadcn's folder. Every element drawn with it sits inside `[data-ui="<plugin>"]`; its styles reach nothing else. What another plugin draws in there (a request's form) goes in an element with `data-guest-of="<plugin>"`. The build gives each plugin only the components it imports from `./kit/kit.js`, so rebuild after a new import too.
 - **Nothing of Pi's own look** (`@earendil-works/elanor-react`, `ErrorLine`, `RowSheet`…) in what we draw: use the kit. Exceptions: rows inside Pi's Settings lists, Pi's Share sheet, and the sidebar's collapse trigger.
 - **Changed copies** (github, roam-secrets, autocompact) keep their `name`, `LICENSE` and credit. jalco-sidebar, a copy of Threads, has a name of its own; it keeps the `LICENSE`, the credit, and Threads' name on what it stores (`stored.ts`). Never push to their originals.
 - **Colours** are Pi Roam's `--semantic-*` tokens, or the kit's names for them. No fixed colours outside the palette.

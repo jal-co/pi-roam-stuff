@@ -30,8 +30,8 @@ import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useId, useRef, useState } from "react";
 import { branchOf, issueBrief, taskBrief } from "./brief.ts";
 import {
-	Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, ErrorLine, Field, FieldGroup, FieldLabel, FieldTitle,
-	Input, RadioGroup, RadioGroupItem, Spinner, Textarea,
+	Button, DialogContent, DialogDescription, DialogHeader, DialogTitle, ErrorLine, Field, FieldGroup, FieldLabel, FieldTitle,
+	Input, Modal, RadioGroup, RadioGroupItem, Spinner, Textarea,
 } from "./kit/kit.js";
 import { type Board, type BoardId, BoardKind, type Checkout, type CheckoutStep, type Dispatch, type Issue, type Task } from "./contract.ts";
 
@@ -351,7 +351,7 @@ export function LaunchModal({
 }) {
 	const links = useLinks();
 	return (
-		<Dialog open onOpenChange={(open: boolean) => !open && onClose()}>
+		<Modal onClose={onClose}>
 			<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain font-sans sm:max-w-xl">
 				<DialogHeader>
 					<DialogTitle>Launch {draft.issue ?? "a task"}</DialogTitle>
@@ -371,7 +371,7 @@ export function LaunchModal({
 					}}
 				/>
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }
 

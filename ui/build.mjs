@@ -23,6 +23,13 @@ const unused = {
 		}));
 	},
 };
+/** Pi Roam's own modules stay the page's; a kit that uses none of them doesn't import them. */
+const host = {
+	name: "host",
+	setup({ onResolve }) {
+		onResolve({ filter: /^@earendil-works\// }, ({ path }) => ({ path, external: true, sideEffects: false }));
+	},
+};
 /** The names a plugin's own files import from its kit: only those are built in. */
 function usedBy(folder) {
 	const names = new Set();
@@ -41,7 +48,7 @@ for (const [name, at] of Object.entries(PLUGINS)) {
 		absWorkingDir: new URL(here).pathname,
 		stdin: { contents: `export { ${usedBy(new URL(folder, here)).join(", ")} } from "./src/index.ts";`, resolveDir: new URL(here).pathname },
 		metafile: true,
-		plugins: [unused],
+		plugins: [unused, host],
 		outfile: new URL("kit.js", out).pathname,
 		bundle: true,
 		format: "esm",

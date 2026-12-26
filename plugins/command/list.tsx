@@ -4,8 +4,8 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
-	Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger, Empty, EmptyDescription, EmptyHeader, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Item,
-	ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle, Kbd, KbdGroup, MessageSquareIcon, MoreHorizontalIcon,
+	Button, cn, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger, Empty, EmptyDescription, EmptyHeader, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Item,
+	ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle, Kbd, KbdGroup, Menu, MessageSquareIcon, MoreHorizontalIcon,
 } from "./kit/kit.js";
 
 export type Row = {
@@ -274,17 +274,24 @@ function RowMenu({ row, onReply }: { readonly row: Row; readonly onReply: () => 
 			<DropdownMenuShortcut className="pointer-coarse:hidden">{act.key}</DropdownMenuShortcut>
 		</DropdownMenuItem>
 	);
+	const first = open && (
+		<>
+			{open.label[0]!.toUpperCase() + open.label.slice(1)}
+			<DropdownMenuShortcut className="pointer-coarse:hidden">enter</DropdownMenuShortcut>
+		</>
+	);
 	return (
-		<DropdownMenu modal={false}>
+		<Menu modal={false}>
 			<DropdownMenuTrigger asChild>
 				<Button size="icon-sm" variant="ghost" aria-label={`More for ${row.title}`}><MoreHorizontalIcon /></Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-52 font-sans">
 				{open && (
-					<DropdownMenuItem onSelect={() => ("href" in open ? window.location.assign(open.href) : open.run())}>
-						{open.label[0]!.toUpperCase() + open.label.slice(1)}
-						<DropdownMenuShortcut className="pointer-coarse:hidden">enter</DropdownMenuShortcut>
-					</DropdownMenuItem>
+					"href" in open ? (
+						<DropdownMenuItem asChild><a href={open.href}>{first}</a></DropdownMenuItem>
+					) : (
+						<DropdownMenuItem onSelect={open.run}>{first}</DropdownMenuItem>
+					)
 				)}
 				{row.reply && (
 					<DropdownMenuItem onSelect={onReply}>
@@ -296,7 +303,7 @@ function RowMenu({ row, onReply }: { readonly row: Row; readonly onReply: () => 
 				{danger.length > 0 && (open || row.reply || plain.length > 0) && <DropdownMenuSeparator />}
 				{danger.map(item)}
 			</DropdownMenuContent>
-		</DropdownMenu>
+		</Menu>
 	);
 }
 

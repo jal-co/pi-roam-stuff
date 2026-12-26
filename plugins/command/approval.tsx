@@ -13,8 +13,8 @@ export function ApprovalForm({ input, canAnswer, refreshing, pending, failed, an
 		<div data-ask-dock="" data-ui="command" style={{ display: "contents" }}>
 			<div className="flex w-full flex-col gap-3 font-sans text-sm text-foreground">
 				<ErrorLine text={failed ? "That didn't go through. Try again." : undefined} />
-				{input.about && <p className="whitespace-pre-wrap text-muted-foreground wrap-anywhere">{input.about}</p>}
-				{input.commits && input.commits.length > 0 && <p className="font-mono text-xs text-muted-foreground wrap-anywhere">{input.commits.join(", ")}</p>}
+				{input.about && <p className="whitespace-pre-wrap text-muted-foreground wrap-anywhere select-text">{input.about}</p>}
+				{input.commits && input.commits.length > 0 && <p className="font-mono text-xs text-muted-foreground wrap-anywhere select-text">{input.commits.join(", ")}</p>}
 				<div className="flex items-center justify-end gap-2">
 					<Button disabled={disabled} variant="outline" onClick={() => void decline()}>Not now</Button>
 					<Button disabled={disabled} onClick={() => void answer({})}>Approve</Button>

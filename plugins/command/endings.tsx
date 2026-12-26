@@ -9,7 +9,7 @@ import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { type BoardId, BoardKind, isLaunched, type Past, type PastFound, type Settled, type Task } from "./contract.ts";
 import {
-	Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, ErrorLine, InputGroup, InputGroupAddon, InputGroupInput, SearchIcon, SidebarMenu,
+	Button, DialogContent, DialogDescription, DialogHeader, DialogTitle, ErrorLine, InputGroup, InputGroupAddon, InputGroupInput, Modal, SearchIcon, SidebarMenu,
 	SidebarMenuButton, SidebarMenuItem,
 } from "./kit/kit.js";
 import { Busy, IN_CODING } from "./launch.tsx";
@@ -37,7 +37,10 @@ const useAsked = () =>
 	);
 
 const isSession = (row: RailRow) => row.kind === "workspace" && row.workspaceKind === SessionWorkspace.name;
-const askFor = async (row: RailRow) => ask({ session: sessionOf(row.workspace), name: row.name });
+// On a phone the row's menu is a sheet, which closes once this has run, and any sheet above it with it: asked after that.
+const askFor = async (row: RailRow) => {
+	setTimeout(() => ask({ session: sessionOf(row.workspace), name: row.name }));
+};
 
 export const ENDINGS: readonly RailAction[] = [
 	{ id: commandPlugin.id("clean-up"), title: messages.message("cleanUp"), order: 73, icon: InkEraserIcon, appliesTo: isSession, run: askFor },
@@ -166,7 +169,7 @@ function Find({
 			onClose();
 		});
 	return (
-		<Dialog open onOpenChange={(open: boolean) => open || onClose()}>
+		<Modal onClose={onClose}>
 			<DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col font-sans sm:max-w-lg">
 				<DialogHeader>
 					<DialogTitle>Find past chats</DialogTitle>
@@ -200,6 +203,6 @@ function Find({
 					<p className="text-xs text-pretty text-muted-foreground">{found!.unheard} older {found!.unheard === 1 ? "chat is" : "chats are"} found by title, branch and PR only.</p>
 				)}
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }

@@ -3,7 +3,7 @@
 import { type RequestId, RequestInbox, type RequestInboxPage, type Static } from "@earendil-works/pi-roam/v1";
 import { RequestSheet, useAction, useHeld, useRequest } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogContent, DialogTitle, ErrorLine } from "./kit/kit.js";
+import { Button, DialogContent, DialogTitle, ErrorLine, Modal } from "./kit/kit.js";
 import { ago } from "./list.tsx";
 
 export type Requests = Static<typeof RequestInboxPage>["rows"];
@@ -62,7 +62,7 @@ export function Answer({
 		if (openAtFirst && over) onClose();
 	}, [openAtFirst, over, onClose]);
 	return (
-		<Dialog open onOpenChange={(open: boolean) => open || onClose()}>
+		<Modal onClose={onClose}>
 			<DialogContent
 				aria-describedby={undefined}
 				className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto font-sans sm:max-w-xl"
@@ -102,6 +102,6 @@ export function Answer({
 					</div>
 				)}
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }

@@ -69,6 +69,10 @@
 
 ### Fixed
 
+- Back closes the open dialog and keeps the board. It used to leave the board, and what you had typed was gone.
+- Closing a dialog puts the focus back on the button that opened it.
+- Open session in a row's menu goes there without loading all of Pi again, and an open menu keeps the board's keys quiet.
+- The text of an approval and of a final report can be selected and copied.
 - A yes covers only the action it was given for. An ask in other words on the same commits, such as a merge after a push,
   is asked again instead of answered with the earlier yes, both when a task asks and when Command passes an answer.
 - A merged pull request no longer cleans up a task that got a follow-up since and hasn't reported done, and never one that

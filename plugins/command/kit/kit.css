@@ -1287,6 +1287,10 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  .select-text {
+    -webkit-user-select: text;
+    user-select: text;
+  }
   .running {
     animation-play-state: running;
   }

@@ -1,7 +1,7 @@
 // The board's small dialogs: a line or two of the person's own words, a yes before something is stopped or removed, and
 // every key.
 import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ErrorLine, Kbd, KbdGroup, Textarea } from "./kit/kit.js";
+import { Button, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ErrorLine, Kbd, KbdGroup, Modal, Textarea } from "./kit/kit.js";
 import { Busy } from "./launch.tsx";
 
 export function Prompt({
@@ -24,7 +24,7 @@ export function Prompt({
 		onSubmit(text.trim());
 	};
 	return (
-		<Dialog open onOpenChange={(open: boolean) => open || onClose()}>
+		<Modal onClose={onClose}>
 			<DialogContent aria-describedby={undefined} className="font-sans sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
@@ -46,7 +46,7 @@ export function Prompt({
 					<Button disabled={text.trim() === ""} onClick={submit}>{verb}</Button>
 				</DialogFooter>
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }
 
@@ -68,7 +68,7 @@ export function Confirm({ question, onClose }: { readonly question: Question; re
 		what();
 	};
 	return (
-		<Dialog open onOpenChange={(open: boolean) => open || onClose()}>
+		<Modal onClose={onClose}>
 			<DialogContent
 				className="font-sans sm:max-w-md"
 				onKeyDown={(event: KeyboardEvent) => {
@@ -86,7 +86,7 @@ export function Confirm({ question, onClose }: { readonly question: Question; re
 					<Button autoFocus variant={danger ? "destructive" : "default"} onClick={yes(run)}>{verb}</Button>
 				</DialogFooter>
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }
 
@@ -100,7 +100,7 @@ const KEYS: readonly (readonly [string, string])[] = [
 
 export function Keys({ onClose }: { readonly onClose: () => void }) {
 	return (
-		<Dialog open onOpenChange={(open: boolean) => open || onClose()}>
+		<Modal onClose={onClose}>
 			<DialogContent aria-describedby={undefined} className="max-h-[calc(100dvh-2rem)] overflow-y-auto font-sans sm:max-w-lg">
 				<DialogHeader>
 					<DialogTitle>Keys</DialogTitle>
@@ -114,7 +114,7 @@ export function Keys({ onClose }: { readonly onClose: () => void }) {
 					))}
 				</dl>
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }
 
