@@ -1,3 +1,9 @@
+## [0.5.0]
+
+- A watch hears of finished checks, reviews, pushes, conflicts, merges and closes within seconds, through
+  `gh event listen` on the session's machine. It still looks each minute, for what GitHub sends no event for and where
+  gh, the account or the host has no events.
+
 ## [0.4.0]
 
 - In jal-co/pi-roam-stuff from here on, on the published Pi Roam 1.10 packages.

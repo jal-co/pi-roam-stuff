@@ -14,8 +14,10 @@ import {
 	pullRequestOf,
 	type RepositoryRef,
 	repositoryOf,
+	subscriptionsOf,
 	VIEW_FIELDS,
 } from "./gh-parse.ts";
+import type { Listened } from "./listeners.ts";
 import { messages } from "./messages.ts";
 import { type Snapshot, snapshotOf } from "./watch-diff.ts";
 
@@ -27,6 +29,24 @@ const STDOUT_MAX = 4 * 1024 * 1024;
 
 /** The error output kept: gh's words for a failure fit in its start. */
 const STDERR_MAX = 8 * 1024;
+
+/** How long one `gh event listen` runs: the bound on one left behind by a Pi that was killed. */
+const LISTEN_S = 60 * 60;
+
+/** gh's exit code when its `--timeout` was reached. */
+const EXIT_TIME_UP = 8;
+
+/** The most subscriptions read to find a pull request's. */
+const SUBSCRIPTIONS_MAX = 200;
+
+/** The events listened to: all there are for a pull request (none tells an ordinary comment or a branch behind). */
+const EVENT_TYPES = [
+	"com.github.pull_request.check_suite.status.changed.v1",
+	"com.github.pull_request.head.changed.v1",
+	"com.github.pull_request.merge_conflict.v1",
+	"com.github.pull_request.review.submitted.v1",
+	"com.github.pull_request.state.changed.v1",
+];
 
 /** What every gh command runs with: no prompt, pager, colour, spinner or update check; git's fsmonitor hook off. */
 const GH_ENV: Record<string, string> = {
@@ -194,4 +214,65 @@ async function readDetails(
 	if (answer.exitCode !== 0)
 		return { kind: "failed", detail: firstLine(answer.stderr) || `gh exited with ${answer.exitCode}` };
 	return detailsOf(parsed(answer.stdout));
+}
+
+/**
+ * Listens to the events of the pull request at `url` for up to an hour, calling `heard` at each one, and each time gh
+ * starts to hear them: what changed before that is not sent. gh makes or reuses the account's subscription and
+ * reconnects by itself.
+ */
+export async function listenToEvents(
+	env: ExecutionEnv,
+	folder: string,
+	url: string,
+	heard: () => void,
+	context: Context,
+): Promise<Listened> {
+	const result = await env.exec(
+		[
+			"gh",
+			"event",
+			"listen",
+			"--resource",
+			url,
+			"--event",
+			EVENT_TYPES.join(","),
+			"--follow",
+			"--timeout",
+			String(LISTEN_S),
+		],
+		{
+			cwd: folder,
+			// gh ends by itself first.
+			timeout: LISTEN_S + 60,
+			env: GH_ENV,
+			onOutput: (chunk, _context, info) => {
+				if (info.stream === "stdout" || chunk.includes("Listening for events")) heard();
+			},
+		},
+		context,
+	);
+	return result.ok && result.value.exitCode === EXIT_TIME_UP ? "timeUp" : "ended";
+}
+
+/** Deletes the account's subscription `listenToEvents` made for the pull request at `url`, if it is still there. */
+export async function unsubscribe(env: ExecutionEnv, folder: string, url: string, context: Context): Promise<void> {
+	const list = await runGh(
+		env,
+		[
+			"gh",
+			"event",
+			"subscription",
+			"list",
+			"--limit",
+			String(SUBSCRIPTIONS_MAX),
+			"--json",
+			"id,resourceUrl,eventTypes",
+		],
+		folder,
+		context,
+	);
+	if (list.kind === "missing" || list.exitCode !== 0) return;
+	for (const id of subscriptionsOf(parsed(list.stdout), url, EVENT_TYPES))
+		await runGh(env, ["gh", "event", "subscription", "delete", id], folder, context);
 }

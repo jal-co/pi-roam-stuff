@@ -2,7 +2,9 @@
 // one at a time (gh on its machine), compares it with what it saw (`diffWatch`), and tells each session its news in
 // one message; then it stores what it saw, or stops the watch (merged or closed, or the session's work ended). A watch
 // whose reads failed 3 times in a row is read every 5 minutes until one succeeds. With no watch left it returns: no
-// polling. Everything it touches comes in `LoopDeps`, so the tests run it on a fake clock and a fake table.
+// polling. Between ticks, a pull request GitHub sent an event for (`listeners.ts`) is read at once; that changes nothing
+// about its next tick, which finds what events don't tell. Everything it touches comes in `LoopDeps`, so the tests run it
+// on a fake clock and a fake table.
 
 import type { WatchRecord } from "./store.ts";
 import {
@@ -40,8 +42,10 @@ export type Sent = "sent" | "ended" | "failed";
 /** What the loop works with. */
 export type LoopDeps = {
 	readonly now: () => number;
-	/** Waits `ms` (rejects when the loop must stop). */
-	readonly sleep: (ms: number) => Promise<void>;
+	/** Listens to the events of these watches' pull requests, and of no others. */
+	readonly follow: (watches: readonly WatchRecord[]) => void;
+	/** Waits `ms`, or less when events come: their pull requests' addresses (rejects when the loop must stop). */
+	readonly wait: (ms: number) => Promise<ReadonlySet<string>>;
 	readonly list: () => Promise<readonly WatchRecord[]>;
 	readonly update: (update: WatchUpdate) => Promise<void>;
 	readonly remove: (watch: Pick<WatchRecord, "session" | "watch">) => Promise<void>;
@@ -71,23 +75,38 @@ export type WatchUpdate = {
 
 /** Ticks while any watch is there; returns once none is left. */
 export async function runWhileWatched(deps: LoopDeps): Promise<void> {
+	let nextTick = deps.now();
+	let heard: ReadonlySet<string> = new Set();
 	for (;;) {
 		const watches = await deps.list();
+		deps.follow(watches);
 		if (watches.length === 0) return;
-		await tick(deps, watches);
-		await deps.sleep(TICK_MS);
+		const ticks = deps.now() >= nextTick;
+		await tick(deps, watches, heard);
+		if (ticks) nextTick = deps.now() + TICK_MS;
+		heard = await deps.wait(Math.max(0, nextTick - deps.now()));
 	}
 }
 
 /** A watch read this tick and what its comparison found. */
 type Compared = { readonly row: WatchRecord; readonly diff: Diff; readonly snapshot: Snapshot };
 
-/** One tick over `watches` (see the file's head). */
-export async function tick(deps: LoopDeps, watches: readonly WatchRecord[]): Promise<void> {
+/** Whether `row`'s next tick has come at `now`. */
+function isDue(row: WatchRecord, now: number): boolean {
+	return row.nextAt <= now + DUE_SLACK_MS;
+}
+
+/** One look over `watches`: those due, and those of the pull requests `heard` of (see the file's head). */
+export async function tick(
+	deps: LoopDeps,
+	watches: readonly WatchRecord[],
+	heard: ReadonlySet<string> = new Set(),
+): Promise<void> {
 	const now = deps.now();
 	const bySession = new Map<string, Compared[]>();
 	for (const row of watches) {
-		if (row.nextAt > now + DUE_SLACK_MS) continue;
+		const due = isDue(row, now);
+		if (!due && !heard.has(row.url)) continue;
 		let read: WatchRead;
 		try {
 			read = await deps.read(row);
@@ -99,7 +118,8 @@ export async function tick(deps: LoopDeps, watches: readonly WatchRecord[]): Pro
 			continue;
 		}
 		if (read.kind === "failed") {
-			await saveFailure(deps, row, read, now);
+			// A failed read between ticks counts for nothing: the next tick reads again.
+			if (due) await saveFailure(deps, row, read, now);
 			continue;
 		}
 		const guard: CommentGuard = { commentWakes: row.commentWakes, muted: row.muted };
@@ -173,7 +193,7 @@ async function tell(deps: LoopDeps, compared: readonly Compared[], now: number):
 			title: snapshot.pr.title,
 			...(keep ? {} : { seen: diff.seen }),
 			failures: 0,
-			nextAt: at(now + TICK_MS),
+			nextAt: isDue(row, now) ? at(now + TICK_MS) : at(Math.min(row.nextAt, now + TICK_MS)),
 			commentWakes: keep ? row.commentWakes : diff.guard.commentWakes,
 			muted: keep ? row.muted : diff.guard.muted,
 			problem: "",

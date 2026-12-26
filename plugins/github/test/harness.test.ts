@@ -5,7 +5,7 @@
 //   test drives): watch, `already` on a second watch, the list, unwatch;
 // - the wake in a session with a real worker (made as a person makes one, its model the test model provider's): a
 //   person watches from the pane's call, a check fails, and the loop places one message in the session, which the
-//   agent answers. That case waits for the loop's first read, one tick (a minute) after the watch.
+//   agent answers. GitHub's event for the check brings the loop's read, long before its next tick.
 // (A test harness's worker serves no `SessionControl`: the server routes a session's control to a real worker, so the
 // wake is tested on one.)
 // And the find of a session by its pull request: a person's read (the pane's call) is remembered, refreshed and
@@ -53,6 +53,7 @@ import type { ConversationView, EntryRecord } from "@earendil-works/pi-roam/v1/w
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
 import { type FoundPullRequest, PullRequest, PullRequestFinder } from "../contract.ts";
 import { PrMemory } from "../pr-memory.ts";
+import { TICK_MS } from "../watch-loop.ts";
 import { ghCheck, ghNowDetails, ghView, type Now } from "./watch-fixtures.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -76,7 +77,8 @@ async function copyPlugin(): Promise<void> {
 
 /**
  * The stand-in gh: `pr view` prints view.json (or, while a file `no-pr` is there, says the branch has no pull request),
- * `api graphql` prints details.json, anything else fails.
+ * `api graphql` prints details.json, `event listen` prints an event each time a file `event` is put there, anything else
+ * fails.
  */
 const FAKE_GH = `#!/bin/sh
 dir=$(dirname "$0")
@@ -85,6 +87,13 @@ case "$1 $2" in
     if [ -f "$dir/no-pr" ]; then echo 'no pull requests found for branch "feature/pane"' >&2; exit 1; fi
     cat "$dir/view.json"; exit 0 ;;
   "api graphql") cat "$dir/details.json"; exit 0 ;;
+  "event listen")
+    echo "Listening for events." >&2
+    while [ -d "$dir" ]; do
+      if [ -f "$dir/event" ]; then rm "$dir/event"; echo '{"specversion":"1.0"}'; fi
+      sleep 0.2
+    done
+    exit 8 ;;
 esac
 echo "fake gh: $*" >&2
 exit 1
@@ -362,14 +371,18 @@ describe("the wake, in a session with a real worker", () => {
 				(await findAs(owner, "#123")).some((found) => found.session === session),
 				"found by its pull request",
 			);
+			// The look as the listener starts finds nothing new; only an event brings another before the tick.
+			await new Promise((resolve) => setTimeout(resolve, 5_000));
 			await ghAnswers({ checks: [ghCheck("test", "fail")] });
+			const failedAt = Date.now();
+			await writeFile(join(fake, "event"), "");
 			const entries = await asOwner(async (ctx) => {
 				const list = await ctx.get(ThingsList, { workspace: session, kind: AgentKind.name, from: "" });
 				const [row] = (await until(list.list, (each) => each.rows.length > 0, within("the agent thing", ctx))).rows;
 				const agent = await ctx.get(AgentKind.contract, { workspace: session, thing: idOf(AgentKind, row!)! });
 				const main = (await until(agent.main, (key) => key !== null, within("the main conversation", ctx)))!;
 				const read = withTicks(await ctx.get(AgentConversation, { session, conversation: main }), "read")!;
-				// The loop reads one tick after the watch, then places the wake; the agent answers it.
+				// The loop reads at the event, then places the wake; the agent answers it.
 				await until(
 					read.view,
 					(view) => answered(view as ConversationView | null),
@@ -377,6 +390,7 @@ describe("the wake, in a session with a real worker", () => {
 				);
 				return (await read.entries({ limit: 20, order: "ascending" }, ctx)).items as EntryRecord[];
 			});
+			assert.ok(Date.now() - failedAt < TICK_MS / 2, "told at the event, not at the tick");
 			const texts = entries.map((entry) => JSON.stringify(entry.model ?? entry.data ?? null));
 			const wakes = texts.filter((text) => text.includes("<github-watch>"));
 			assert.equal(wakes.length, 1, "one message");

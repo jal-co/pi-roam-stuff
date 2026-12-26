@@ -292,3 +292,13 @@ export function failureOf(exitCode: number, stderr: string): PrRead {
 		return { kind: "notSignedIn" };
 	return { kind: "failed", detail: firstLine(stderr) || `gh exited with ${exitCode}` };
 }
+
+/** The ids of the subscriptions in `gh event subscription list`'s answer to exactly `types` of the page at `url`. */
+export function subscriptionsOf(answer: unknown, url: string, types: readonly string[]): string[] {
+	const wanted = [...types].sort().join();
+	return list(answer)
+		.filter((each) => text(field(each, "resourceUrl")) === url)
+		.filter((each) => list(field(each, "eventTypes")).map(String).sort().join() === wanted)
+		.map((each) => text(field(each, "id")))
+		.filter((id) => /^\w+$/.test(id));
+}

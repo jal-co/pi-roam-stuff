@@ -2,7 +2,8 @@
 // while one is, runs the loop (`watch-loop.ts`) as the server: gh through the machine's host reached anew for each
 // read, the news placed in the session through `SessionControl` (author: this plugin), each delivery with a request id
 // of its events, so a retried one is placed once. A session whose work ended refuses the send: its watches stop. With
-// no watch stored, nothing runs. Each successful read refreshes the remembered rows of its pull request (`PrMemory`).
+// no watch stored, nothing runs. Beside the loop, GitHub's events are listened to on the same machines (`listeners.ts`).
+// Each successful read refreshes the remembered rows of its pull request (`PrMemory`).
 
 import {
 	type Context,
@@ -20,7 +21,8 @@ import { ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
 import { SessionControl } from "@earendil-works/pi-roam/v1/sessions";
 import { checksMark } from "./checks.ts";
-import { readSnapshot } from "./gh-run.ts";
+import { listenToEvents, readSnapshot, unsubscribe } from "./gh-run.ts";
+import { EventListeners } from "./listeners.ts";
 import { reached } from "./machine.ts";
 import { githubPlugin } from "./plugin.ts";
 import { PrMemory } from "./pr-memory.ts";
@@ -43,9 +45,23 @@ export function serveWatcher(host: FacetHost<PiRoamPrincipal>): void {
 		const any = self.liveQuery(store.watches.all, {}, { first: 1 });
 		self.on(any, async ({ value }, ctx) => {
 			if (value.rows.length === 0) return;
+			const envOf = async (row: WatchRecord, context: Context) =>
+				(await reached(things, keep.value, row.session, row.machine as MachineId, context)).env;
+			const listeners = new EventListeners(
+				{
+					now: () => Date.now(),
+					sleep,
+					listen: async (row, heard, context) =>
+						listenToEvents(await envOf(row, context), row.folder, row.url, heard, context),
+					unsubscribe: async (row, context) =>
+						unsubscribe(await envOf(row, context), row.folder, row.url, context),
+				},
+				ctx,
+			);
 			const deps: LoopDeps = {
 				now: () => Date.now(),
-				sleep: (ms) => sleep(ms, ctx),
+				follow: (watches) => listeners.follow(watches),
+				wait: (ms) => listeners.wait(ms),
 				list: () => store.list({}, ctx),
 				update: async (update) => {
 					await store.update(update, ctx);
@@ -54,9 +70,9 @@ export function serveWatcher(host: FacetHost<PiRoamPrincipal>): void {
 					await store.remove({ session, watch }, ctx);
 				},
 				read: async (row): Promise<WatchRead> => {
-					let env: Awaited<ReturnType<typeof reached>>["env"];
+					let env: Awaited<ReturnType<typeof envOf>>;
 					try {
-						env = (await reached(things, keep.value, row.session, row.machine as MachineId, ctx)).env;
+						env = await envOf(row, ctx);
 					} catch (error) {
 						ctx.abortSignal?.throwIfAborted();
 						// The session or its machine is gone for good: the watch stops.
@@ -74,7 +90,11 @@ export function serveWatcher(host: FacetHost<PiRoamPrincipal>): void {
 					sendNews(runtime.value, session, conversation, text, requestId, ctx),
 				report: (what, error) => console.error(`${what}: ${String(error)}`),
 			};
-			await runWhileWatched(deps);
+			try {
+				await runWhileWatched(deps);
+			} finally {
+				await listeners.close();
+			}
 		});
 	});
 }

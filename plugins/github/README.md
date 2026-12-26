@@ -42,6 +42,15 @@ minute at each watch, one at a time (`gh pr view <n>` and one `gh api graphql` o
 reads in a row it looks every 5 minutes until a read succeeds (the pane says so; the agent is not told). With no watch,
 nothing runs.
 
+Where GitHub sends events, it also looks within seconds of one: beside the looks, `gh event listen` runs on the watch's
+machine for each watched pull request, and hears a finished check suite, a review, a push, a conflict, a merge or a
+close. An event only brings the next look forward, so a repeated one tells nothing twice. Comments, a branch that fell
+behind and missed events wait for the look each minute, and so does everything while a new watch's listener has not
+started yet (within a minute). Events need a gh with `gh event` (a preview, there in 2.106), an account GitHub enabled
+for it, and a pull request on github.com. Without them, or once the account's limited subscriptions are used up, the
+looks each minute go on alone and listening is tried again every 30 minutes. A watch that ends gives its subscription
+back.
+
 Compared with the last look, the agent gets one message per session and look when:
 
 - a check failed (the failed checks with links);

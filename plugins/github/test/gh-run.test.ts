@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import type { ExecutionEnv } from "@earendil-works/pi-roam/v1/server";
 import { DETAILS_QUERY, VIEW_FIELDS } from "../gh-parse.ts";
-import { readPullRequest } from "../gh-run.ts";
+import { listenToEvents, readPullRequest, unsubscribe } from "../gh-run.ts";
 import { DETAILS, NO_PULL_REQUEST, NOT_SIGNED_IN, OPEN_VIEW } from "./fixtures.ts";
 
 /** One command's answer: it ran (its exit code and output), or it failed to run with an execution error's code. */
@@ -137,5 +137,55 @@ describe("readPullRequest", () => {
 			kind: "failed",
 			detail: "gh answered no pull request",
 		});
+	});
+});
+
+describe("listenToEvents", () => {
+	const URL = "https://github.com/acme/shop/pull/123";
+
+	/** Listens on a gh that answers `answer`: how it ended, and how often something was heard. */
+	async function listened(answer: Answer) {
+		const { env, asked } = standInEnv([answer]);
+		let heard = 0;
+		const ended = await listenToEvents(env, FOLDER, URL, () => void heard++, context);
+		return { ended, heard, asked };
+	}
+
+	it("hears each event and the start, and listens again once its time is up", async () => {
+		const { ended, heard, asked } = await listened({
+			exitCode: 8,
+			stdout: '{"specversion":"1.0"}\n',
+			stderr: "Listening for events.\n",
+		});
+		assert.deepEqual([ended, heard], ["timeUp", 2]);
+		assert.deepEqual(asked[0]?.argv.slice(0, 5), ["gh", "event", "listen", "--resource", URL]);
+	});
+
+	it("ends without a word where gh can't listen", async () => {
+		const answers: Answer[] = [
+			{ exitCode: 1, stderr: 'unknown command "event" for "gh"\n' },
+			{ exitCode: 1, stderr: "invalid subscription request: HTTP 422: Subscription limit exceeded\n" },
+			{ error: "spawn_error" },
+		];
+		for (const answer of answers) {
+			const { ended, heard } = await listened(answer);
+			assert.deepEqual([ended, heard], ["ended", 0]);
+		}
+	});
+
+	it("gives back only its own subscription", async () => {
+		const own = await listened({ exitCode: 1 });
+		const eventTypes = own.asked[0]!.argv[6]!.split(",");
+		const subscriptions = [
+			{ id: "sub_1", resourceUrl: URL, eventTypes: eventTypes.toReversed() },
+			{ id: "sub_2", resourceUrl: URL, eventTypes: eventTypes.slice(1) },
+			{ id: "sub_3", resourceUrl: `${URL}4`, eventTypes },
+		];
+		const { env, asked } = standInEnv([{ exitCode: 0, stdout: JSON.stringify(subscriptions) }, { exitCode: 0 }]);
+		await unsubscribe(env, FOLDER, URL, context);
+		assert.deepEqual(
+			asked.slice(1).map((each) => each.argv),
+			[["gh", "event", "subscription", "delete", "sub_1"]],
+		);
 	});
 });
