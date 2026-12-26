@@ -16,7 +16,7 @@ import {
 	SPARKLINE_WIDTH,
 	type SystemMetricsSnapshot,
 } from "./contract.ts";
-import { Button, ChevronRightIcon, cn, Popover, PopoverContent, PopoverTrigger, RefreshCwIcon } from "./kit/kit.js";
+import { Button, ChevronRightIcon, cn, PopoverContent, PopoverTrigger, Popup, RefreshCwIcon } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { useRailSlots } from "./rail-slot.ts";
 import { Sparkline } from "./sparkline.tsx";
@@ -214,7 +214,7 @@ export function SystemMetersRailSection({
 			</header>
 
 			{!collapsed && rows.length > 0 ? (
-				<Popover>
+				<Popup>
 					<PopoverTrigger asChild>
 						<Button
 							aria-label={t("metersInspectDetails")}
@@ -235,7 +235,7 @@ export function SystemMetersRailSection({
 					>
 						{snapshot ? <SystemMetersPopoverContent snapshot={snapshot} /> : null}
 					</PopoverContent>
-				</Popover>
+				</Popup>
 			) : null}
 		</section>
 	);

@@ -3,7 +3,6 @@ import { type ReactNode, useRef } from "react";
 import {
 	Button,
 	cn,
-	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 	InputGroup,
@@ -11,6 +10,7 @@ import {
 	InputGroupButton,
 	InputGroupInput,
 	InputGroupText,
+	Menu,
 	MinusIcon,
 	MoreHorizontalIcon,
 	PlusIcon,
@@ -151,7 +151,7 @@ export function Zoom({
 export function MoreMenu({ children }: { readonly children: ReactNode }) {
 	const { t } = useMessages(messages);
 	return (
-		<DropdownMenu>
+		<Menu>
 			<DropdownMenuTrigger asChild>
 				<Button aria-label={t("more")} size="icon-sm" title={t("more")} variant="ghost">
 					<MoreHorizontalIcon />
@@ -160,6 +160,6 @@ export function MoreMenu({ children }: { readonly children: ReactNode }) {
 			<DropdownMenuContent align="end" className="w-48 font-sans">
 				{children}
 			</DropdownMenuContent>
-		</DropdownMenu>
+		</Menu>
 	);
 }

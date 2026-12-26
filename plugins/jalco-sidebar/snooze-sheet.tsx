@@ -8,7 +8,6 @@ import {
 	ArrowLeftIcon,
 	Button,
 	ChevronRightIcon,
-	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -18,6 +17,7 @@ import {
 	Field,
 	FieldLabel,
 	Input,
+	Modal,
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { endOf, fieldValue, presetsAt, type Time } from "./presets.ts";
@@ -45,7 +45,7 @@ function Sheet({ asking }: { readonly asking: Asking }) {
 		if (done.kind === "done") close();
 	};
 	return (
-		<Dialog onOpenChange={(open: boolean) => open || close()} open>
+		<Modal onClose={close}>
 			<DialogContent className="font-sans sm:max-w-sm" data-threads-snooze={asking.session}>
 				<DialogHeader>
 					<DialogTitle className="truncate pr-8 leading-snug">{asking.name}</DialogTitle>
@@ -54,7 +54,7 @@ function Sheet({ asking }: { readonly asking: Asking }) {
 				<Steps busy={marks === undefined || action.pending} choose={(time) => void choose(time)} custom={asking.custom === true} />
 				<ErrorLine text={action.error ?? (hold.kind === "failed" ? hold.error : undefined)} />
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }
 

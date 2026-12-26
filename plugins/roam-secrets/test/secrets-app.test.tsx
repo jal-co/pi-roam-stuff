@@ -106,6 +106,12 @@ it("lists saved secrets with scope, place, lifetime and expiry, and confirms rem
 	await page.user.click(cancel);
 	await waitFor(() => assert.equal(document.querySelector("[data-secret-confirm]"), null));
 
+	await page.user.click(document.querySelector("[data-secret-row] [data-secret-remove]")!);
+	await waitFor(() => assert.ok(document.querySelector("[data-secret-confirm]") !== null));
+	page.back();
+	await waitFor(() => assert.ok(document.querySelector("[data-secret-confirm]") === null, "Back closes the question"));
+	assert.equal(removed.length, 0);
+
 	const removeAgain = document.querySelector<HTMLButtonElement>("[data-secret-row] [data-secret-remove]");
 	assert.ok(removeAgain !== null);
 	await page.user.click(removeAgain);

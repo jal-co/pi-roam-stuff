@@ -5,6 +5,7 @@
 - The sidebar's accounts stand in one centered row, as their circles alone. Hover shows an account's name, limits and resets.
 - What a press shows starts with the same card. It says when a limit runs out, no longer that one lasts, and its buttons
   stand beside the account's name. **Your preferences > Subscriptions** hides the row, and the popover no longer does.
+- The limits popover closes on Back, and keys no longer reach the page under it.
 
 ## [0.3.1]
 

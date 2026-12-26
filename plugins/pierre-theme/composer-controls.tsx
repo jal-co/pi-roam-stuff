@@ -2,7 +2,7 @@
 // replace them by: these stand in the row's slot for plugins and press Pi's, which the theme hides while these are there
 // (`composer.ts`). So files, queueing, chat mode and refusals stay Pi's, and Pi's own buttons show if this doesn't load.
 import { Composer } from "@earendil-works/elanor-react";
-import { type Command, useKeyMatch } from "@earendil-works/pi-roam/v1/web";
+import { type Command, useKeyMatch, usePopup } from "@earendil-works/pi-roam/v1/web";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type PointerEvent, type ReactNode, type RefObject, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -135,7 +135,7 @@ function SendOrStop({
 	readonly chat: boolean | undefined;
 	readonly field: () => HTMLElement | undefined;
 }) {
-	const [menu, setMenu] = useState(false);
+	const { open: menu, onOpenChange: setMenu } = usePopup();
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const held = useRef(false);
 	const queue = useKeyPress(QUEUE, field);

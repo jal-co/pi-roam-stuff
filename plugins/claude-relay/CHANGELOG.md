@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- An open menu closes on Back, and keys no longer reach the page under it.
+
 ## [0.1.0]
 
 - First version: one model provider over several Anthropic sign-ins, in your order. An account at its plan's limit waits

@@ -4,7 +4,16 @@ import { useSheet } from "@earendil-works/pi-roam/v1/web"
 import * as React from "react"
 import { Dialog } from "@/components/ui/dialog"
 
-export function Modal({ onClose, children }: { readonly onClose: () => void; readonly children: React.ReactNode }) {
+export function Modal({
+  onClose,
+  busy = false,
+  children,
+}: {
+  readonly onClose: () => void
+  /** Escape and a click outside wait for what is under way; Back can't. */
+  readonly busy?: boolean
+  readonly children: React.ReactNode
+}) {
   const sheet = useSheet()
   const close = React.useRef<(() => void) | undefined>(undefined)
   React.useEffect(() => {
@@ -28,7 +37,7 @@ export function Modal({ onClose, children }: { readonly onClose: () => void; rea
   const { open } = sheet
   React.useEffect(() => open("modal", { ended: () => close.current?.() }), [open])
   return (
-    <Dialog open={sheet.isOpen("modal")} onOpenChange={(next: boolean) => next || sheet.close()}>
+    <Dialog open={sheet.isOpen("modal")} onOpenChange={(next: boolean) => next || busy || sheet.close()}>
       {children}
     </Dialog>
   )

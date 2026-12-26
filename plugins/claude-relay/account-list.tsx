@@ -6,12 +6,12 @@ import { AccountRow } from "./account-row.tsx";
 import { MAX_ACCOUNTS, type RelayModels } from "./contract.ts";
 import {
 	Button,
-	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 	ErrorLine,
 	ItemGroup,
+	Menu,
 	PlusIcon,
 	portalRoot,
 } from "./kit/kit.js";
@@ -64,7 +64,7 @@ export function AccountList({ editing, workspace }: { readonly editing: Editing;
 								{t("check")}
 							</Button>
 						)}
-						<DropdownMenu>
+						<Menu>
 							<DropdownMenuTrigger asChild>
 								<Button ref={add} disabled={order.length >= MAX_ACCOUNTS} size="sm" variant="outline">
 									<PlusIcon aria-hidden="true" />
@@ -79,7 +79,7 @@ export function AccountList({ editing, workspace }: { readonly editing: Editing;
 									</DropdownMenuItem>
 								))}
 							</DropdownMenuContent>
-						</DropdownMenu>
+						</Menu>
 					</div>
 				</div>
 				{accounts.length === 0 ? (

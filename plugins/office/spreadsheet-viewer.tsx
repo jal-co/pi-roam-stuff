@@ -11,9 +11,9 @@ import {
 	DropdownMenuCheckboxItem,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
-	Popover,
 	PopoverContent,
 	PopoverTrigger,
+	Popup,
 	Tabs,
 	TabsContent,
 	TabsList,
@@ -184,7 +184,7 @@ function CellText({
 function CellComment({ text }: { readonly text: string }) {
 	const { t } = useMessages(messages);
 	return (
-		<Popover>
+		<Popup>
 			<PopoverTrigger
 				aria-label={t("cellComment")}
 				className="relative ms-1.5 inline-block size-2 rounded-full bg-warning align-super outline-none after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -192,6 +192,6 @@ function CellComment({ text }: { readonly text: string }) {
 			<PopoverContent align="start" className="max-h-64 w-64 overflow-y-auto font-sans whitespace-pre-wrap">
 				{text}
 			</PopoverContent>
-		</Popover>
+		</Popup>
 	);
 }

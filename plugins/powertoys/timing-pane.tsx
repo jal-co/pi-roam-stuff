@@ -30,7 +30,6 @@ import {
 	Button,
 	ChevronDownIcon,
 	ChevronRightIcon,
-	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
@@ -39,6 +38,7 @@ import {
 	EmptyDescription,
 	EmptyHeader,
 	ErrorLine,
+	Menu,
 	MinusIcon,
 	PlusIcon,
 	RefreshCwIcon,
@@ -957,7 +957,7 @@ function ConversationSelector({
 	if (items.length <= 1) return null;
 
 	return (
-		<DropdownMenu>
+		<Menu>
 			<DropdownMenuTrigger asChild>
 				<Button
 					aria-label={`${t("timingConversationLabel")}: ${items.find((item) => item.value === value)?.label}`}
@@ -984,7 +984,7 @@ function ConversationSelector({
 					))}
 				</DropdownMenuRadioGroup>
 			</DropdownMenuContent>
-		</DropdownMenu>
+		</Menu>
 	);
 }
 

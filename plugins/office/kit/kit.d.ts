@@ -3,7 +3,7 @@
 import * as CLSX from 'clsx';
 import { Command as CommandPrimitive } from 'cmdk';
 import { cn } from 'cn';
-import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, CircleStopIcon, ClockIcon, CornerDownLeftIcon, EyeIcon, EyeOffIcon, FolderGit2Icon, FolderIcon, GitBranchIcon, InboxIcon, InfoIcon, KeyRoundIcon, LaptopIcon, Layers2Icon, LayersIcon, LayoutListIcon, LockIcon, MessageSquareIcon, MessagesSquareIcon, MinusIcon, MoreHorizontalIcon, PanelLeftIcon, PanelRightIcon, PlusIcon, RadioTowerIcon, RefreshCwIcon, SearchIcon, ServerIcon, SettingsIcon, SquareIcon, TextQuoteIcon, Trash2Icon, TriangleAlertIcon, Undo2Icon, UserPlusIcon, XIcon } from 'lucide-react';
+import { ActivityIcon, ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, CircleStopIcon, ClockIcon, CodeIcon, CornerDownLeftIcon, DownloadIcon, EyeIcon, EyeOffIcon, FolderGit2Icon, FolderIcon, GitBranchIcon, InboxIcon, InfoIcon, KeyRoundIcon, LaptopIcon, Layers2Icon, LayersIcon, LayoutListIcon, LockIcon, MessageSquareIcon, MessagesSquareIcon, MinusIcon, MoreHorizontalIcon, PanelLeftIcon, PanelRightIcon, PlusIcon, RadioTowerIcon, RefreshCwIcon, SearchIcon, ServerIcon, SettingsIcon, SquareIcon, TextQuoteIcon, Trash2Icon, TriangleAlertIcon, Undo2Icon, UserPlusIcon, XIcon } from 'lucide-react';
 import { Checkbox as CheckboxPrimitive, Collapsible as CollapsiblePrimitive, Dialog as DialogPrimitive, DropdownMenu as DropdownMenuPrimitive, HoverCard as HoverCardPrimitive, Label as LabelPrimitive, Popover as PopoverPrimitive, Progress as ProgressPrimitive, RadioGroup as RadioGroupPrimitive, Separator as SeparatorPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui';
 import * as React$1 from 'react';
 
@@ -260,9 +260,18 @@ export declare function Textarea({ className, ...props }: React$1.ComponentProps
 export declare function ErrorLine({ text }: {
 	readonly text: string | undefined;
 }): import("react").React$1.JSX.Element | null;
+export declare function Menu({ onOpenChange, ...props }: Omit<React$1.ComponentProps<typeof DropdownMenu>, "open" | "defaultOpen">): React$1.JSX.Element;
+export declare function Modal({ onClose, busy, children, }: {
+	readonly onClose: () => void;
+	/** Escape and a click outside wait for what is under way; Back can't. */
+	readonly busy?: boolean;
+	readonly children: React$1.ReactNode;
+}): React$1.JSX.Element;
+export declare function Popup(props: Omit<React$1.ComponentProps<typeof Popover>, "open" | "defaultOpen" | "onOpenChange">): React$1.JSX.Element;
 export declare function portalRoot(): HTMLElement;
 
 export {
+	ActivityIcon,
 	ArrowDownIcon,
 	ArrowLeftIcon,
 	ArrowUpIcon,
@@ -275,7 +284,9 @@ export {
 	CircleDashedIcon,
 	CircleStopIcon,
 	ClockIcon,
+	CodeIcon,
 	CornerDownLeftIcon,
+	DownloadIcon,
 	EyeIcon,
 	EyeOffIcon,
 	FolderGit2Icon,

@@ -6,6 +6,7 @@
 - A closed run says how many of its steps failed, or that it waits. It names its files, never the commands of a run of several.
 - Models of Claude relay show the bloom in the picker and the composer, so they are told from Anthropic's.
 - Where a Claude relay offers models, the picker leaves out the Anthropic sign-ins' own, except the one a chat is using.
+- An open menu closes on Back, and keys no longer reach the page under it.
 
 ## [0.3.0]
 

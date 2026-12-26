@@ -1,5 +1,5 @@
-import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import { type ReactElement, useState } from "react";
+import { useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
+import type { ReactElement } from "react";
 import { AccountDetails } from "./account-details.tsx";
 import type { SubscriptionAccount } from "./contract.ts";
 import { Button, PanelRightIcon, Popover, PopoverContent, PopoverTrigger } from "./kit/kit.js";
@@ -30,7 +30,7 @@ export function LimitsPopover({
 	readonly children: ReactElement;
 }) {
 	const { t } = useMessages(messages);
-	const [open, setOpen] = useState(false);
+	const { open, onOpenChange: setOpen } = usePopup();
 	const { openPane } = actions;
 	const leaving = (act: () => void) => () => {
 		setOpen(false);

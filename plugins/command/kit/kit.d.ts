@@ -260,11 +260,14 @@ export declare function Textarea({ className, ...props }: React$1.ComponentProps
 export declare function ErrorLine({ text }: {
 	readonly text: string | undefined;
 }): import("react").React$1.JSX.Element | null;
-export declare function Menu(props: Omit<React$1.ComponentProps<typeof DropdownMenu>, "open" | "defaultOpen" | "onOpenChange">): React$1.JSX.Element;
-export declare function Modal({ onClose, children }: {
+export declare function Menu({ onOpenChange, ...props }: Omit<React$1.ComponentProps<typeof DropdownMenu>, "open" | "defaultOpen">): React$1.JSX.Element;
+export declare function Modal({ onClose, busy, children, }: {
 	readonly onClose: () => void;
+	/** Escape and a click outside wait for what is under way; Back can't. */
+	readonly busy?: boolean;
 	readonly children: React$1.ReactNode;
 }): React$1.JSX.Element;
+export declare function Popup(props: Omit<React$1.ComponentProps<typeof Popover>, "open" | "defaultOpen" | "onOpenChange">): React$1.JSX.Element;
 export declare function portalRoot(): HTMLElement;
 
 export {

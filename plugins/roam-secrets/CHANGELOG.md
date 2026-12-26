@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- Back closes the open dialog and keeps the page.
+
 ## [0.2.0]
 
 - In jal-co/pi-roam-stuff from here on, for Pi Roam 1.10.

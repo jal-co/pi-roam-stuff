@@ -4,7 +4,7 @@ import { announce } from "@earendil-works/elanor-react";
 import { map, num } from "@earendil-works/pi-roam/v1";
 import { type ModelChoice, THINKING_LEVELS } from "@earendil-works/pi-roam/v1/harness";
 import { ModelProvider, type ProviderRows } from "@earendil-works/pi-roam/v1/providers";
-import { AddThing, plugin, slotOf, useHost, ValueRow } from "@earendil-works/pi-roam/v1/web";
+import { AddThing, plugin, slotOf, useHost, usePopup, ValueRow } from "@earendil-works/pi-roam/v1/web";
 import type { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
 import { type ComponentProps, type ReactNode, type Ref, useImperativeHandle, useMemo, useRef, useState } from "react";
 import {
@@ -17,11 +17,11 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
 	DropdownMenuTrigger,
+	Menu,
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
@@ -163,7 +163,7 @@ function Models({
 	readonly children: ReactNode;
 }) {
 	const used = slotOf(useHost(), UsedProviders);
-	const [open, setOpen] = useState(false);
+	const { open, onOpenChange: setOpen } = usePopup();
 	const [query, setQuery] = useState("");
 	const [adding, setAdding] = useState(false);
 	// As the list opened: a pick doesn't reorder it under the pointer.
@@ -301,7 +301,7 @@ function Levels({ value, variant, onChange, returnFocus }: { readonly value: Mod
 	const trigger = useRef<HTMLButtonElement>(null);
 	const name = `Thinking: ${LEVEL_WORDS[value.thinking]}`;
 	return (
-		<DropdownMenu modal={false}>
+		<Menu modal={false}>
 			<DropdownMenuTrigger asChild>
 				<Button aria-label={name} data-providers-picker="pick" data-providers-thinking="" ref={trigger} title={variant === "ghost" ? name : undefined} {...look(variant)}>
 					<Level level={value.thinking} />
@@ -326,7 +326,7 @@ function Levels({ value, variant, onChange, returnFocus }: { readonly value: Mod
 					))}
 				</DropdownMenuRadioGroup>
 			</DropdownMenuContent>
-		</DropdownMenu>
+		</Menu>
 	);
 }
 

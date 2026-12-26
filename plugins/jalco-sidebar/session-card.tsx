@@ -10,7 +10,6 @@ import { closeCard, useCardRow } from "./hover.ts";
 import {
 	Badge,
 	cn,
-	Dialog,
 	DialogContent,
 	DialogTitle,
 	FolderIcon,
@@ -19,6 +18,7 @@ import {
 	HoverCardContent,
 	HoverCardTrigger,
 	LaptopIcon,
+	Modal,
 	RadioTowerIcon,
 	ServerIcon,
 	Spinner,
@@ -100,12 +100,12 @@ export function DetailsDialog({ machines }: { readonly machines: Machines }) {
 	const asking = useAsking();
 	if (asking?.details !== true) return null;
 	return (
-		<Dialog onOpenChange={(open: boolean) => open || ask(undefined)} open>
+		<Modal onClose={() => ask(undefined)}>
 			<DialogContent aria-describedby={undefined} className="font-sans">
 				<DialogTitle className="sr-only">{t("details")}</DialogTitle>
 				<Card machines={machines} name={asking.name} session={asking.session} />
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }
 

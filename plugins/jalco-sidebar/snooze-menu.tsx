@@ -3,7 +3,6 @@ import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import {
 	Button,
 	ClockIcon,
-	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuPortal,
@@ -13,6 +12,7 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
+	Menu,
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import type { Time } from "./presets.ts";
@@ -34,7 +34,7 @@ export function SnoozeMenu({
 }) {
 	const { t } = useMessages(messages);
 	return (
-		<DropdownMenu modal={false}>
+		<Menu modal={false}>
 			<Tip label={t("snoozeIt")}>
 				<DropdownMenuTrigger asChild>
 					<Button aria-label={t("snoozeNow", name)} disabled={busy} size="icon-xs" variant="ghost">
@@ -45,7 +45,7 @@ export function SnoozeMenu({
 			<DropdownMenuContent align="end" className="w-56" data-threads-presets="">
 				<TopChoices choose={choose} custom={custom} />
 			</DropdownMenuContent>
-		</DropdownMenu>
+		</Menu>
 	);
 }
 

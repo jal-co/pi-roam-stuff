@@ -1,13 +1,13 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	Button,
-	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
+	Modal,
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 
@@ -29,8 +29,16 @@ export function ConfirmDialog({
 }) {
 	const { t } = useMessages(messages);
 	const [busy, setBusy] = useState(false);
+	// Back may close it while it is busy, and another be open by the end.
+	const shown = useRef(true);
+	useEffect(() => {
+		shown.current = true;
+		return () => {
+			shown.current = false;
+		};
+	}, []);
 	return (
-		<Dialog onOpenChange={(open: boolean) => !open && !busy && onClose()} open>
+		<Modal busy={busy} onClose={onClose}>
 			<DialogContent data-systemmap-confirm="" showCloseButton={false}>
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
@@ -47,7 +55,7 @@ export function ConfirmDialog({
 							try {
 								await onConfirm();
 							} finally {
-								onClose();
+								if (shown.current) onClose();
 							}
 						}}
 						variant={danger ? "destructive" : "default"}
@@ -56,6 +64,6 @@ export function ConfirmDialog({
 					</Button>
 				</DialogFooter>
 			</DialogContent>
-		</Dialog>
+		</Modal>
 	);
 }

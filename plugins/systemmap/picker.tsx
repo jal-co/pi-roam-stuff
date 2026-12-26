@@ -1,11 +1,11 @@
 import {
 	Button,
 	ChevronDownIcon,
-	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
 	DropdownMenuTrigger,
+	Menu,
 } from "./kit/kit.js";
 
 /** One choice out of a list, behind the choice made. */
@@ -24,7 +24,7 @@ export function Picker({
 }) {
 	const chosen = options.find((option) => option.value === value)?.label ?? "";
 	return (
-		<DropdownMenu>
+		<Menu>
 			<DropdownMenuTrigger asChild>
 				<Button
 					aria-label={`${label}: ${chosen}`}
@@ -45,6 +45,6 @@ export function Picker({
 					))}
 				</DropdownMenuRadioGroup>
 			</DropdownMenuContent>
-		</DropdownMenu>
+		</Menu>
 	);
 }

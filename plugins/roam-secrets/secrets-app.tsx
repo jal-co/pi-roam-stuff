@@ -21,7 +21,6 @@ import {
 	Badge,
 	Button,
 	cn,
-	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
@@ -39,6 +38,7 @@ import {
 	ItemDescription,
 	ItemTitle,
 	KeyRoundIcon,
+	Modal,
 	RefreshCwIcon,
 	Spinner,
 } from "./kit/kit.js";
@@ -182,8 +182,8 @@ export function SavedSecretsScreen({
 					))}
 				</ul>
 			)}
-			<Dialog onOpenChange={(open: boolean) => open || setConfirming(undefined)} open={confirming !== undefined}>
-				{confirming && (
+			{confirming && (
+				<Modal onClose={() => setConfirming(undefined)}>
 					<DialogContent className="font-sans sm:max-w-md" data-secret-confirm={rowKey(confirming)}>
 						<DialogHeader>
 							<DialogTitle>
@@ -207,8 +207,8 @@ export function SavedSecretsScreen({
 							</Button>
 						</DialogFooter>
 					</DialogContent>
-				)}
-			</Dialog>
+				</Modal>
+			)}
 		</>
 	);
 }

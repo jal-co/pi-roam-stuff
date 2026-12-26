@@ -26,6 +26,7 @@ export * from "./components/ui/tooltip.tsx"
 export { ErrorLine } from "./components/error-line.tsx"
 export { Menu } from "./components/menu.tsx"
 export { Modal } from "./components/modal.tsx"
+export { Popup } from "./components/popup.tsx"
 export { cn } from "cn"
 export { portalRoot } from "./lib/portal.ts"
 export {

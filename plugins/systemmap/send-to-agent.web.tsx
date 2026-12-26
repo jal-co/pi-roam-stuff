@@ -1,5 +1,5 @@
 import { uuidv7 } from "@earendil-works/pi-roam/v1";
-import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useAction, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { useRef, useState } from "react";
 import { Button, ErrorLine, Popover, PopoverContent, PopoverTrigger, Textarea } from "./kit/kit.js";
 import { messages } from "./messages.ts";
@@ -17,7 +17,7 @@ export function SendToAgent({
 	summary: string;
 }) {
 	const { t } = useMessages(messages);
-	const [open, setOpen] = useState(false);
+	const { open, onOpenChange: setOpen } = usePopup();
 	const [note, setNote] = useState("");
 	const action = useAction(read);
 	const opening = useRef(0);

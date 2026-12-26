@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- An open menu closes on Back, and keys no longer reach the page under it.
+
 ## [0.1.0]
 
 - First version, from Rui Carmo's PowerToys 0.7.5. Meters, the Timing pane's controls and the settings made with the kit.
