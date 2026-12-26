@@ -4,11 +4,16 @@
 // sheets over the same elements would override each other's classes by load order.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const here = new URL("./", import.meta.url);
 /** Each plugin by its scope's name: its folder under `plugins/`. */
 const PLUGINS = { ask: "ask", autocompact: "autocompact", command: "command", github: "github", guardrails: "guardrails", home: "home-page", messages: "agent-messages", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
+/** `npm run build -- <scope> <folder>`: only the plugin in that folder, which may be outside this repository. */
+const [only, elsewhere] = process.argv.slice(2);
+const targets = elsewhere === undefined ? Object.entries(PLUGINS).map(([name, at]) => [name, new URL(`../plugins/${at}/`, here)]) : [[only, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", elsewhere)}/`)]];
 const run = (bin, ...args) => execFileSync(`node_modules/.bin/${bin}`, args, { cwd: here, stdio: ["ignore", "ignore", "inherit"] });
 
 run("dts-bundle-generator", "--no-check", "--project", "tsconfig.json", "--external-inlines", "class-variance-authority", "-o", "node_modules/.kit.d.ts", "src/index.ts");
@@ -40,13 +45,12 @@ function usedBy(folder) {
 	}
 	return [...names].sort();
 }
-for (const [name, at] of Object.entries(PLUGINS)) {
-	const folder = `../plugins/${at}/`;
-	const out = new URL(`${folder}kit/`, here);
+for (const [name, folder] of targets) {
+	const out = new URL("kit/", folder);
 	mkdirSync(out, { recursive: true });
 	const { metafile } = await build({
 		absWorkingDir: new URL(here).pathname,
-		stdin: { contents: `export { ${usedBy(new URL(folder, here)).join(", ")} } from "./src/index.ts";`, resolveDir: new URL(here).pathname },
+		stdin: { contents: `export { ${usedBy(folder).join(", ")} } from "./src/index.ts";`, resolveDir: new URL(here).pathname },
 		metafile: true,
 		plugins: [unused, host],
 		outfile: new URL("kit.js", out).pathname,
@@ -68,7 +72,7 @@ for (const [name, at] of Object.entries(PLUGINS)) {
 		.map(([file]) => `@source "./${file.slice(4)}";`)
 		.join("\n");
 	const input = new URL("src/.build.css", here);
-	writeFileSync(input, `@import "./theme.css";\n${sources}\n@source "../${folder}*.tsx";\n`);
+	writeFileSync(input, `@import "./theme.css";\n${sources}\n@source "${folder.pathname}*.tsx";\n`);
 	run("tailwindcss", "-i", "src/.build.css", "-o", new URL("kit.css", out).pathname);
 	rmSync(input);
 	const css = readFileSync(new URL("kit.css", out), "utf8").replace(/:root,\s*:host/g, "[data-ui]").replaceAll("[data-ui]", `[data-ui="${name}"]`).replaceAll("kit-scope", name);

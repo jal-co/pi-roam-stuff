@@ -1,6 +1,7 @@
 # The kit
 
 shadcn/ui in Pi Roam's colours, for every plugin here. `npm run build` puts into each plugin's `kit/` only what it imports.
+`npm run build -- <scope> <folder>` builds it into one plugin that lives elsewhere; `<scope>` is its `data-ui`.
 
 `src/components/ui` is shadcn's own code. These are made here, in `src/components` and `src/lib`:
 
