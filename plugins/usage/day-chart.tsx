@@ -98,10 +98,13 @@ export function DayChart({
 						))}
 					</div>
 				</div>
-				<div aria-hidden="true" className="flex pt-1.5">
+				<div aria-hidden="true" className="@container flex pt-1.5">
 					{days.map((each, index) => (
 						<span className="flex min-w-0 flex-1 justify-center whitespace-nowrap" key={each.day}>
-							{(days.length - 1 - index) % step === 0 ? dayLabel(each.day) : null}
+							{(days.length - 1 - index) % step === 0 ? (
+								// A narrow pane has room for every second date.
+								<span className={((days.length - 1 - index) / step) % 2 === 1 ? "hidden @sm:inline" : undefined}>{dayLabel(each.day)}</span>
+							) : null}
 						</span>
 					))}
 				</div>
