@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- No more **Plan limits**. They came from Claude (pool), which is gone; [Subscriptions](../subscriptions) shows every
+  provider's in the sidebar.
+
 ## [0.1.0]
 
 - First version: what waits for you, what works now, your last sessions, plan limits and the ways into your Pi's

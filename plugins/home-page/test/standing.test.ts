@@ -5,7 +5,7 @@ import { groupOf } from "../../jalco-sidebar/grouping.ts";
 import type { CommandSays } from "../from-command.ts";
 import { type Request, type Session, standingOf } from "../standing.ts";
 import { isStashed } from "../stash.ts";
-import { doing, greeting, length, summary } from "../words.ts";
+import { doing, greeting, summary } from "../words.ts";
 
 const NOW = 1_000_000;
 const NOTHING: CommandSays = { tasks: [], answered: [], hidden: [] };
@@ -121,7 +121,7 @@ it("reads a stash as the sidebar does", () => {
 
 it("has the same files as the plugins it reads", async () => {
 	const read = (path: string) => readFile(new URL(path, import.meta.url), "utf8");
-	for (const [ours, theirs] of [["command", "command"], ["pool", "claude-pool"], ["sidebar", "jalco-sidebar"]])
+	for (const [ours, theirs] of [["command", "command"], ["sidebar", "jalco-sidebar"]])
 		assert.equal(await read(`../from-${ours}.ts`), await read(`../../${theirs}/for-home.ts`));
 });
 
@@ -130,7 +130,6 @@ it("says it in words", () => {
 	assert.equal(greeting(undefined, 2), "Good evening");
 	assert.equal(summary(0, 1), "Nothing waits for you. One session is working.");
 	assert.equal(summary(3, 0), "3 things wait for you. No session is working.");
-	assert.deepEqual([0, 59, 60, 200, 1440, 6600].map((minutes) => length(minutes * 60_000)), ["1m", "59m", "1h", "3h 20m", "1d", "4d 14h"]);
 	assert.equal(doing({ kind: "busy", work: { startedAt: 1 as never, rounds: 1, step: { kind: "tools", names: ["bash"] } } }), "Running bash");
 	assert.equal(doing(undefined), "Working");
 });

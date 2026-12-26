@@ -162,7 +162,7 @@ update_roam() {
 
 install_plugins() {
 	local plugin
-	for plugin in pierre-theme ask command agent-messages alerts jalco-sidebar github roam-secrets autocompact claude-pool hide-secrets guardrails; do
+	for plugin in pierre-theme ask command agent-messages alerts jalco-sidebar github roam-secrets autocompact claude-relay hide-secrets guardrails; do
 		pi_roam plugin install "$REPO/plugins/$plugin" --yes >/dev/null || fail "$plugin wasn't installed"
 	done
 	check_plugins

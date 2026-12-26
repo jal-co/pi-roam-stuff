@@ -8,7 +8,6 @@
 | GitHub | `plugins/github` | [PepijnSenders/pi-roam-plugins](https://github.com/PepijnSenders/pi-roam-plugins) by Pepijn Senders, changed | MIT (`LICENSE` in the folder) |
 | Roam Secrets | `plugins/roam-secrets` | [haytham818/pi-roam-plugins](https://github.com/haytham818/pi-roam-plugins) by haytham, changed | MIT (`LICENSE` in the folder) |
 | Autocompact | `plugins/autocompact` | [andornaut/pi-roam-context-autocompact](https://github.com/andornaut/pi-roam-context-autocompact) by andornaut, changed | MIT (`LICENSE` in the folder) |
-| Claude (pool) | `plugins/claude-pool` | [HazAT/pi-roam-plugins](https://github.com/HazAT/pi-roam-plugins) `plugins/claude-code` by Daniel Griesser, itself based on [earendil-works/pi-claude-code](https://github.com/earendil-works/pi-claude-code) by Armin Ronacher, changed | MIT (`LICENSE` in the folder) |
 | The plugin UI skill | `skills/pi-roam-plugin-ui` | Adapted from [Designing Pi Roam plugins](https://rcarmo.github.io/pi-roam-plugins/design/) by Rui Carmo | MIT |
 | Subscriptions | `plugins/subscriptions` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder, and `KINTSUGI-LICENSE.txt` by Lucas Meijer for the usage adapters) |
 | Office | `plugins/office` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder) |
@@ -22,8 +21,8 @@
 | Class names | bundled in `kit/kit.js` | [class-variance-authority](https://cva.style), [cn](https://www.npmjs.com/package/cn) | Apache-2.0, MIT |
 | Styles | `kit/kit.css` | [Tailwind CSS](https://tailwindcss.com), [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css) | MIT |
 | Geist, Geist Mono | `plugins/pierre-theme/fonts` | [Vercel](https://vercel.com/font), packed by [Fontsource](https://fontsource.org) | OFL 1.1 (`fonts/OFL.txt`) |
-| Claude relay's server and test set-up | parts of `plugins/claude-relay/server.ts` and `test/relay.test.ts` follow `plugins/claude-pool` | [HazAT/pi-roam-plugins](https://github.com/HazAT/pi-roam-plugins) by Daniel Griesser | MIT |
-| Claude's mark | `plugins/claude-pool/claude-mark.tsx`, `plugins/claude-relay/claude-mark.tsx`, `plugins/subscriptions/claude-mark.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0 |
+| Claude relay's server and test set-up | parts of `plugins/claude-relay/server.ts` and `test/relay.test.ts` follow its `plugins/claude-code` | [HazAT/pi-roam-plugins](https://github.com/HazAT/pi-roam-plugins) by Daniel Griesser | MIT |
+| Claude's mark | `plugins/claude-relay/claude-mark.tsx`, `plugins/subscriptions/claude-mark.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0 |
 | Makers' logos | `plugins/pierre-theme/provider-logos.ts` | [models.dev](https://github.com/sst/models.dev) | MIT, text in the file; the marks are their owners' |
 
 ## Ideas followed

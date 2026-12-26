@@ -34,7 +34,7 @@ list serves both. A change counts from the next command on:
 
 ## The model
 
-`reviewer.model` is asked at a provider another plugin brings, such as [Claude (pool)](../claude-pool). Pi Roam's own
+`reviewer.model` is asked at a provider another plugin brings, such as [Claude relay](../claude-relay). Pi Roam's own
 providers don't let a plugin ask for a model the chat isn't using, so there the chat's own model checks. If no check
 works, you are asked. If the rules can't be read, no command runs, and the agent is told why.
 

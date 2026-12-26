@@ -1,5 +1,5 @@
-// The page: a greeting, what waits for the person, what works now and the last sessions; beside them how much of the
-// plans is used, and the ways into this Pi's own settings.
+// The page: a greeting, what waits for the person, what works now and the last sessions; beside them the
+// ways into this Pi's own settings.
 import { PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import {
@@ -27,7 +27,6 @@ import {
 	PlusIcon,
 	Skeleton,
 } from "./kit/kit.js";
-import { PlanLimits } from "./plan-limits.tsx";
 import { Heading, Project, ROW } from "./rows.tsx";
 import { type Session, standingOf, type Wait } from "./standing.ts";
 import { useRequests } from "./use-requests.ts";
@@ -97,7 +96,6 @@ function Page({ says }: { readonly says: CommandSays | undefined }) {
 							)}
 						</div>
 						<aside className="flex min-w-0 flex-col gap-10">
-							<PlanLimits now={now} />
 							{root && <YourPi root={root} />}
 						</aside>
 					</div>

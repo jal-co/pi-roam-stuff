@@ -11,7 +11,7 @@ They are built for one person's setup and change often. Take what is useful; exp
 | Plugin | What it does |
 | --- | --- |
 | [Command](plugins/command) | One board for what waits on you: questions to answer in place, pull requests to merge, your Linear issues and every agent task. A coordinator chat dispatches work and hears the reports |
-| [Home page](plugins/home-page) | A calm page to start from: what waits for you, what works now, your last sessions, and how much of your plans is used |
+| [Home page](plugins/home-page) | A calm page to start from: what waits for you, what works now, and your last sessions |
 | [Ask](plugins/ask) | Agents stop and ask you: several questions in one form, a yes or no, a pick, a written answer. Also **Add to chat**: select words and press Cmd+L |
 | [Agent messages](plugins/agent-messages) | What agents write to each other, as one line each in the chat: a report, a request, a reply. What needs you stands out |
 | [Pierre Dark](plugins/pierre-theme) | A near-black theme with Geist, its own composer controls and model picker, and Share on the tab row |
@@ -29,7 +29,6 @@ They are built for one person's setup and change often. Take what is useful; exp
 | [GitHub](plugins/github) | A session's pull request beside its chat: checks, reviews, open threads. Watch it and the agent hears of changes | [Pepijn Senders](https://github.com/PepijnSenders/pi-roam-plugins) |
 | [Roam Secrets](plugins/roam-secrets) | An agent asks for a password or token and uses it without seeing it | [haytham](https://github.com/haytham818/pi-roam-plugins) |
 | [Autocompact](plugins/autocompact) | Summarizes long chats in the background, earlier than Pi does | [andornaut](https://github.com/andornaut/pi-roam-context-autocompact) |
-| [Claude (pool)](plugins/claude-pool) | Several Claude subscriptions as one model provider: sessions take turns, and one whose limit is reached hands the request to the next | [Daniel Griesser](https://github.com/HazAT/pi-roam-plugins) |
 | [Subscriptions](plugins/subscriptions) | How much of each provider's plan or credit is used, as one line in the sidebar. A press shows when it starts over and whether it lasts | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
 | [Office](plugins/office) | Word documents, spreadsheets, slides and CSV files open in Files, and agents read and write them | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
 | [PowerToys](plugins/powertoys) | How long each turn, tool and subagent took, meters of the machine in the sidebar, pane buttons, and files dropped into terminals | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
@@ -49,7 +48,7 @@ cd pi-roam-stuff
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, github, roam-secrets, autocompact, claude-pool, claude-relay
+# and any of: agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, github, roam-secrets, autocompact, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach
