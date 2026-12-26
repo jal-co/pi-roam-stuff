@@ -11,7 +11,6 @@ export const messages = subscriptionsPlugin.messages({
 		refreshLabel: "Refresh",
 		openPaneLabel: "Open beside the chat",
 		showSidebarPane: "Show in sidebar",
-		hideSidebarPane: "Hide from sidebar",
 		unavailable: "Unavailable",
 		ownersOnly: "Only this Pi's owners see its subscriptions.",
 		viewChatGPTUsage: "Open ChatGPT usage",
@@ -22,6 +21,7 @@ export const messages = subscriptionsPlugin.messages({
 		unusedLimits: (count: number) => `${count} unused ${count === 1 ? "limit" : "limits"}`,
 		otherAllowances: "Other allowances",
 		creditsOffLabel: "Move chats here at a limit",
+		creditsOffKnownAbout: "When another Claude account hits its limit. Extra usage is off for this one.",
 		creditsOffAbout:
 			"When another Claude account hits its limit. Turn on only if usage credits are off for this one.",
 		creditsOnAbout: "Anthropic says extra usage is on, so chats never move here by themselves.",

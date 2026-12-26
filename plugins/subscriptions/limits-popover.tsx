@@ -6,7 +6,7 @@ import { Button, PanelRightIcon, Popover, PopoverContent, PopoverTrigger } from 
 import { messages } from "./messages.ts";
 import { RefreshButton } from "./refresh-button.tsx";
 
-/** What the popover's foot does. */
+/** What the popover's buttons do. */
 export interface LimitsActions {
 	readonly loading: boolean;
 	readonly refresh: () => void;
@@ -36,46 +36,57 @@ export function LimitsPopover({
 		setOpen(false);
 		act();
 	};
+	const tools = (
+		<>
+			{openPane ? (
+				<Button
+					aria-label={t("openPaneLabel")}
+					className="text-muted-foreground"
+					onClick={leaving(openPane)}
+					size="icon-sm"
+					title={t("openPaneLabel")}
+					variant="ghost"
+				>
+					<PanelRightIcon />
+				</Button>
+			) : null}
+			<RefreshButton loading={actions.loading} onRefresh={actions.refresh} />
+		</>
+	);
 	return (
 		<Popover onOpenChange={setOpen} open={open}>
 			<PopoverTrigger asChild>{children}</PopoverTrigger>
 			<PopoverContent
 				align={side === "top" ? "start" : "end"}
 				aria-label={t("title")}
-				className="max-h-(--radix-popover-content-available-height) w-76 gap-0 p-0 font-sans"
+				className="max-h-(--radix-popover-content-available-height) w-72 gap-0 p-0 font-sans"
 				collisionPadding={8}
 				data-subscriptions-popover=""
 				side={side}
 			>
 				<div className="flex min-h-0 flex-col gap-5 overflow-y-auto p-3">
-					{accounts.map((account) => (
-						<AccountDetails account={account} key={account.providerId} now={now} />
+					{accounts.map((account, at) => (
+						<AccountDetails
+							account={account}
+							key={account.providerId}
+							now={now}
+							tools={at === 0 ? tools : undefined}
+						/>
 					))}
 				</div>
-				<div className="flex shrink-0 items-center gap-1 border-t p-1.5">
-					<Button
-						className="me-auto text-muted-foreground"
-						data-subscriptions-pop-toggle=""
-						onClick={leaving(actions.toggleSidebar)}
-						size="sm"
-						variant="ghost"
-					>
-						{t(actions.inSidebar ? "hideSidebarPane" : "showSidebarPane")}
-					</Button>
-					{openPane ? (
+				{actions.inSidebar ? null : (
+					<div className="shrink-0 border-t p-1.5">
 						<Button
-							aria-label={t("openPaneLabel")}
 							className="text-muted-foreground"
-							onClick={leaving(openPane)}
-							size="icon-sm"
-							title={t("openPaneLabel")}
+							data-subscriptions-pop-toggle=""
+							onClick={leaving(actions.toggleSidebar)}
+							size="sm"
 							variant="ghost"
 						>
-							<PanelRightIcon />
+							{t("showSidebarPane")}
 						</Button>
-					) : null}
-					<RefreshButton loading={actions.loading} onRefresh={actions.refresh} />
-				</div>
+					</div>
+				)}
 			</PopoverContent>
 		</Popover>
 	);

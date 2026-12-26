@@ -47,6 +47,7 @@ export interface LimitView {
 	/** How much of the window is over: where even use would stand. */
 	readonly elapsed: number | undefined;
 	readonly resets: string;
+	/** Only for a limit that is reached or would run out before it starts over. */
 	readonly forecast: string | undefined;
 	readonly tone: Tone;
 }
@@ -80,11 +81,9 @@ export function limitView(limit: UsageWindow, now: number): LimitView {
 					: `Resets in ${duration(untilReset / 1000)}${limit.periodBasis ? " (estimate)" : ""}`,
 		forecast: reached
 			? "Limit reached"
-			: timing.state !== "active"
-				? undefined
-				: runsOut
-					? `Runs out in ${duration(runsOutIn)}`
-					: "Lasts until then",
+			: timing.state === "active" && runsOut
+				? `Runs out in ${duration(runsOutIn)}`
+				: undefined,
 		tone: reached ? "reached" : runsOut && limit.usedPercent >= WORTH_A_WARNING ? "warning" : "neutral",
 	};
 }

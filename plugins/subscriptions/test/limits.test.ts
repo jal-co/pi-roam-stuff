@@ -29,7 +29,7 @@ it("says when a limit runs out before it starts over", () => {
 it("keeps its colour for a limit that is at least half used", () => {
 	assert.equal(limitView(limit(4, 4.9), NOW).tone, "neutral");
 	assert.equal(limitView(limit(60, 1), NOW).tone, "neutral");
-	assert.equal(limitView(limit(60, 1), NOW).forecast, "Lasts until then");
+	assert.equal(limitView(limit(60, 1), NOW).forecast, undefined);
 });
 
 it("tells a reached limit, and one that says nothing of its time", () => {

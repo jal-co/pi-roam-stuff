@@ -193,8 +193,8 @@ it("keeps a mark for each account above the sidebar's foot, with its limits on h
 		await activePage.user.hover(await waitFor(() => row(account) ?? assert.fail("no mark")));
 		await waitFor(() => assert.match(tooltip()?.textContent ?? "", says));
 	};
-	await hovered(COPILOT_ACCOUNT, /^GitHub Copilot.*35%Resets in/);
-	await hovered(RADIUS_ACCOUNT, /^Radius Credits\$84\.20/);
+	await hovered(COPILOT_ACCOUNT, /^GitHub Copilot.*35%.*Resets in/);
+	await hovered(RADIUS_ACCOUNT, /Radius Credits\$84\.20/);
 	assert.equal(row(COPILOT_ACCOUNT)?.getAttribute("aria-label"), "GitHub Copilot");
 	const fill = row(COPILOT_ACCOUNT)?.querySelector("[data-subscriptions-ring] circle:last-of-type");
 	assert.equal(fill?.getAttribute("stroke-dasharray"), "35 100");
@@ -211,7 +211,7 @@ it("keeps a mark for each account above the sidebar's foot, with its limits on h
 	assert.ok(line);
 	await activePage.user.click(line);
 	await waitFor(() => {
-		assert.match(popover()?.textContent ?? "", /35% used/);
+		assert.match(popover()?.textContent ?? "", /35%/);
 		assert.equal(popover()?.querySelectorAll("[data-subscription-account]").length, 1);
 		assert.ok(tooltip() === null, "the tooltip gives way to the popover");
 	});
@@ -268,22 +268,15 @@ it("folds into a gauge that follows the chat's provider when the sidebar is fold
 		await activePage.user.click(collapse);
 		await waitFor(() => assert.ok(gauge() === null));
 
-		const line = row(RADIUS_ACCOUNT);
-		assert.ok(line);
-		await activePage.user.click(line);
-		const hide = await waitFor(() => {
-			const button = popover()?.querySelector<HTMLElement>("[data-subscriptions-pop-toggle]");
-			assert.ok(button);
-			return button;
-		});
-		await activePage.user.click(hide);
+		const setting = document.querySelector<HTMLElement>("[data-subscriptions-rail-checkbox]");
+		assert.ok(setting);
+		await activePage.user.click(setting);
 		const ring = await waitFor(() => {
 			assert.ok(document.querySelector("[data-subscriptions-rail]") === null);
 			const button = gauge();
 			assert.ok(button);
 			return button;
 		});
-		await waitFor(() => assert.ok(popover() === null));
 		await activePage.user.click(ring);
 		await waitFor(() => {
 			const shown = [...(popover()?.querySelectorAll<HTMLElement>("[data-subscription-account]") ?? [])];
@@ -293,6 +286,10 @@ it("folds into a gauge that follows the chat's provider when the sidebar is fold
 				"the chat's own provider comes first",
 			);
 		});
+		const show = popover()?.querySelector<HTMLElement>("[data-subscriptions-pop-toggle]");
+		assert.ok(show);
+		await activePage.user.click(show);
+		await waitFor(() => assert.ok(document.querySelector("[data-subscriptions-rail]")));
 	} finally {
 		composer.remove();
 	}

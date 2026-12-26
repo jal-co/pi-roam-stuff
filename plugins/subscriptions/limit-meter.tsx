@@ -22,8 +22,8 @@ export function LimitMeter({
 	return (
 		<div className="flex flex-col gap-1.5" data-subscription-window={limit.limitName}>
 			<div className="flex items-baseline justify-between gap-3">
-				<span className="min-w-0 truncate font-medium">{view.label}</span>
-				<span className="shrink-0 text-muted-foreground tabular-nums">{percent(view.used)} used</span>
+				<span className="min-w-0 truncate">{view.label}</span>
+				<span className="shrink-0 font-medium tabular-nums">{percent(view.used)}</span>
 			</div>
 			<div className="relative">
 				<Progress
@@ -42,7 +42,7 @@ export function LimitMeter({
 			</div>
 			<div className="flex flex-wrap justify-between gap-x-3 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
 				<span>{view.resets}</span>
-				<span className={TONES[view.tone]}>{view.forecast}</span>
+				{view.forecast ? <span className={TONES[view.tone]}>{view.forecast}</span> : null}
 			</div>
 		</div>
 	);

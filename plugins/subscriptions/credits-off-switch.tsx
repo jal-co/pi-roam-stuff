@@ -5,6 +5,7 @@ import { ErrorLine, Switch } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { paysPastLimits } from "./next-account.ts";
 import { showCreditsOff } from "./usage-data.ts";
+import { EXTRA_USAGE_OFF } from "./window-math.ts";
 
 const NOTHING_READ = [] as const;
 
@@ -15,9 +16,12 @@ export function CreditsOffSwitch({ account }: { readonly account: SubscriptionAc
 	const hold = useHeld(Subscriptions, {}, NOTHING_READ);
 	const action = useAction();
 	const client = hold.kind === "ready" ? hold.held.plain : undefined;
-	const { providerId } = account;
+	const { providerId, usage } = account;
+	const knownOff = usage?.details?.some(
+		({ label, value }) => label === EXTRA_USAGE_OFF.label && value === EXTRA_USAGE_OFF.value,
+	);
 	return (
-		<div className="flex flex-col gap-1">
+		<div className="flex flex-col gap-1 border-t pt-3">
 			<div className="flex items-center justify-between gap-3">
 				<label className="flex-1 text-xs font-medium" htmlFor={id}>
 					{t("creditsOffLabel")}
@@ -40,7 +44,7 @@ export function CreditsOffSwitch({ account }: { readonly account: SubscriptionAc
 				/>
 			</div>
 			<p className="text-xs text-muted-foreground" id={`${id}-about`}>
-				{t(paysPastLimits(account) ? "creditsOnAbout" : "creditsOffAbout")}
+				{t(paysPastLimits(account) ? "creditsOnAbout" : knownOff ? "creditsOffKnownAbout" : "creditsOffAbout")}
 			</p>
 			<ErrorLine text={action.error} />
 		</div>

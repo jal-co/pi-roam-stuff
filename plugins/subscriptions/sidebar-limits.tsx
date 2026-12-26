@@ -1,10 +1,13 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
+import { AccountHeader } from "./account-details.tsx";
 import type { SubscriptionAccount } from "./contract.ts";
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./kit/kit.js";
-import { fullest, limitsOf, limitView, money, percent } from "./limits.ts";
+import { LimitMeter } from "./limit-meter.tsx";
+import { fullest, limitsOf, limitView, money } from "./limits.ts";
 import { type LimitsActions, LimitsPopover } from "./limits-popover.tsx";
 import { messages } from "./messages.ts";
 import { RingedMark } from "./ringed-mark.tsx";
+import { tintOf } from "./tint.ts";
 
 /** A row of the accounts' marks above the sidebar's foot. Hover shows an account's limits, a press everything on it. */
 export function SidebarLimits({
@@ -42,10 +45,12 @@ export function SidebarLimits({
 								</TooltipTrigger>
 							</LimitsPopover>
 							<TooltipContent
-								className="flex-col items-stretch gap-1 font-sans"
+								align="start"
+								className="w-72 flex-col items-stretch gap-3 rounded-lg bg-popover p-3 font-sans text-sm text-popover-foreground shadow-float [&_.fill-foreground]:hidden!"
 								collisionPadding={8}
 								data-subscriptions-tooltip=""
 								side="top"
+								sideOffset={4}
 							>
 								<Summary account={account} now={now} />
 							</TooltipContent>
@@ -57,28 +62,26 @@ export function SidebarLimits({
 	);
 }
 
+/** The start of what a press shows, so the press only adds to it. */
 function Summary({ account, now }: { readonly account: SubscriptionAccount; readonly now: number }) {
 	const { t } = useMessages(messages);
 	const { usage } = account;
 	const limits = limitsOf(account).shown;
 	return (
 		<>
-			<span className="font-medium break-words">{account.accountName}</span>
-			{limits.map((limit) => {
-				const view = limitView(limit, now);
-				return (
-					<span className="flex justify-between gap-4 tabular-nums" key={`${view.label}:${limit.kind}`}>
-						<span>
-							{view.label} {percent(view.used)}
-						</span>
-						<span className="shrink-0 opacity-75">{view.resets}</span>
-					</span>
-				);
-			})}
+			<AccountHeader account={account} />
+			{limits.map((limit) => (
+				<LimitMeter
+					key={`${limit.limitName}:${limit.kind}:${limit.durationSeconds}`}
+					limit={limit}
+					now={now}
+					tint={tintOf(account)}
+				/>
+			))}
 			{limits.length > 0 ? null : usage?.balance ? (
 				<span className="tabular-nums">{money(usage.balance.currency, usage.balance.available)}</span>
 			) : account.error ? (
-				<span>{t("unavailable")}</span>
+				<span className="text-muted-foreground">{t("unavailable")}</span>
 			) : null}
 		</>
 	);
