@@ -184,7 +184,7 @@ export const Board = obj({
 	/** Why Linear couldn't be read, last time. */
 	problem: opt(str({ max: 500 })),
 	/**
-	 * Each team's repository folder: on a machine where it was launched (`machine`), else from rex-linear's own config,
+	 * Each team's repository folder: on a machine where it was launched (`machine`), else from the Linear config,
 	 * within the home as `~/…` so it names the same folder on every machine.
 	 */
 	folders: opt(arr(obj({ team: str({ max: 40 }), folder: str({ max: 1000 }), machine: opt(str({ max: 200 })) }), { max: 200 })),

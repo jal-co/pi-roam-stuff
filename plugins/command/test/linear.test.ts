@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { it } from "node:test";
 import { readToken } from "../linear.ts";
 
-const NAMES = ["COMMAND_OP", "REX_LINEAR_CONFIG", "OP_SERVICE_ACCOUNT_TOKEN"] as const;
+const NAMES = ["COMMAND_OP", "COMMAND_LINEAR_CONFIG", "OP_SERVICE_ACCOUNT_TOKEN"] as const;
 
 it("hands op the service account's token when there is one, and no empty one otherwise", async () => {
 	const folder = await mkdtemp(join(tmpdir(), "command-op-"));
@@ -19,7 +19,7 @@ it("hands op the service account's token when there is one, and no empty one oth
 			{ mode: 0o755 },
 		);
 		process.env.COMMAND_OP = join(folder, "op");
-		process.env.REX_LINEAR_CONFIG = join(folder, "linear.json");
+		process.env.COMMAND_LINEAR_CONFIG = join(folder, "linear.json");
 		delete process.env.OP_SERVICE_ACCOUNT_TOKEN;
 		await assert.rejects(readToken(), /1Password didn't give the Linear key/);
 		assert.equal((await readFile(join(folder, "saw"), "utf8")).trim(), "unset");

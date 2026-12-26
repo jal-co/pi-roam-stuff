@@ -1,11 +1,11 @@
-// A task's worktree on its machine, made as Rex makes its own: fetched first, then a worktree for the task's branch
-// from the default remote branch, at `~/.rex/worktrees/<repo>-<hash of the main checkout>/<branch>-<id>`. A branch that
+// A task's worktree on its machine: fetched first, then a worktree for the task's branch
+// from the default remote branch, at `~/worktrees/<repo>-<hash of the main checkout>/<branch>-<id>`. A branch that
 // has a worktree already keeps it; the main checkout is never one. Each step is its own run, so the page can say
 // which one it is on.
 import type { Checkout } from "./contract.ts";
 
 /** Where the worktrees go on every machine, under its own home (`COMMAND_WORKTREES` on the server, for tests). */
-export const WORKTREES = "~/.rex/worktrees";
+export const WORKTREES = "~/worktrees";
 
 /**
  * `$1` the step (`find`, `fetch`, `add` or `clone`), `$2` the repository's folder, `$3` the branch, `$4` where worktrees

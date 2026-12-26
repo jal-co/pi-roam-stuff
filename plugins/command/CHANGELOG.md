@@ -43,8 +43,8 @@
 - The Command session's `settle` tool: stops a task on the board, removes its worktree (never the main checkout, never by
   force) and archives its chat, as Clean up does; `archiveOnly` archives the chat alone, for work that moved elsewhere.
   Uncommitted work leaves both alone unless `preserve` commits it. Its rules say to settle only when Justin asks.
-- Launch makes the task's worktree on the machine picked, as Rex makes its own: it fetches, then checks out the task's
-  branch from the default remote branch in `~/.rex/worktrees/<repo>-<hash>/<branch>-<id>`, or reuses the branch's
+- Launch makes the task's worktree on the machine picked: it fetches, then checks out the task's
+  branch from the default remote branch in `~/worktrees/<repo>-<hash>/<branch>-<id>`, or reuses the branch's
   worktree, and starts the session there. The modal and the dispatch card show each step and why one stopped.
 - Launch picks the machine and folder itself: it looks on each machine for the repository and the branch's worktree,
   says what it found under each machine's name, and picks the dispatch's machine, then one with the branch's
@@ -54,6 +54,10 @@
 
 ### Changed
 
+- New worktrees go in `~/worktrees`, no longer in `~/.rex/worktrees`. The ones there stay, and are reused and cleaned up
+  as before.
+- **Breaking:** the Linear setup is read from `~/.config/roam/linear.json`: copy `~/.rex/linear.json` there. For tests,
+  `REX_LINEAR_CONFIG` is now `COMMAND_LINEAR_CONFIG`.
 - Briefs ask for a short, plain outcome instead of exact commands and hashes, and Command no longer recites a launched
   task's session, branch and worktree. `report` says its note takes at most 300 characters.
 - Stash is the sidebar's Snooze, under one name: the chat leaves the list and nothing in it stops. A task stashed before

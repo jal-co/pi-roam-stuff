@@ -1,5 +1,5 @@
-// The person's Linear issues, read as rex-linear reads them: with the API key its config names, a 1Password reference
-// (`~/.rex/linear.json`). The key stays in this process's memory, and no message it can appear in is passed on.
+// The person's Linear issues, read with the API key the config names, a 1Password reference (`~/.config/roam/linear.json`).
+// The key stays in this process's memory, and no message it can appear in is passed on.
 import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -17,10 +17,10 @@ type Config = { readonly tokenRef?: string; readonly repositories?: Readonly<Rec
 
 export async function readConfig(): Promise<Config> {
 	try {
-		return JSON.parse(await readFile(process.env.REX_LINEAR_CONFIG ?? join(homedir(), ".rex", "linear.json"), "utf8")) as Config;
+		return JSON.parse(await readFile(process.env.COMMAND_LINEAR_CONFIG ?? join(homedir(), ".config", "roam", "linear.json"), "utf8")) as Config;
 	} catch (error) {
-		if ((error as { code?: string }).code === "ENOENT") throw new Error("Linear isn't set up: ~/.rex/linear.json is missing.");
-		throw new Error("~/.rex/linear.json can't be read.");
+		if ((error as { code?: string }).code === "ENOENT") throw new Error("Linear isn't set up: ~/.config/roam/linear.json is missing.");
+		throw new Error("~/.config/roam/linear.json can't be read.");
 	}
 }
 
@@ -30,7 +30,7 @@ let token: string | undefined;
 export async function readToken(): Promise<string> {
 	if (token !== undefined) return token;
 	const { tokenRef } = await readConfig();
-	if (tokenRef === undefined || !REFERENCE.test(tokenRef)) throw new Error("~/.rex/linear.json has no 1Password reference (tokenRef).");
+	if (tokenRef === undefined || !REFERENCE.test(tokenRef)) throw new Error("~/.config/roam/linear.json has no 1Password reference (tokenRef).");
 	// A server without a desktop signs `op` in with this alone.
 	const service = process.env.OP_SERVICE_ACCOUNT_TOKEN;
 	try {

@@ -96,7 +96,7 @@ It depends on how the `claude` command talks to other programs. An update of the
 Link the running Pi's packages as `node_modules` here, then:
 
 ```sh
-REX_LINEAR_CONFIG=/nonexistent node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts"
+COMMAND_LINEAR_CONFIG=/nonexistent node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts"
 ```
 
 The tests use stand-ins for `claude` and `op` (`test/fake-claude.mjs`, `test/fake.ts`): no login, no network. A token

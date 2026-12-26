@@ -41,7 +41,7 @@ Link the running Pi's packages as `node_modules` in the plugin (ignored by git),
 node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts"
 ```
 
-Set `REX_LINEAR_CONFIG=/nonexistent` so no test reads a real Linear account; browser tests also need
+Set `COMMAND_LINEAR_CONFIG=/nonexistent` so no test reads a real Linear account; browser tests also need
 `PI_ROAM_BROWSER_TESTS=1` and `CHROMIUM_BIN`. After an apply, check that each plugin says `loaded`, and look at the page.
 
 The tests run without checking types, so check those too before every commit and push: `tsc -p .` in the plugin, with Pi

@@ -30,7 +30,7 @@ it("makes a task's worktree from the default remote branch, reuses it, and clean
 		assert.equal(made.kind, "ready");
 		assert.equal(made.base, "origin/main");
 		assert.equal(made.sha, sh("git -C origin.git rev-parse main").trim());
-		assert.match(made.path!, new RegExp(`^${home}/\\.rex/worktrees/repo-[0-9a-f]{12}/jal-one-[0-9a-f]{24}$`));
+		assert.match(made.path!, new RegExp(`^${home}/worktrees/repo-[0-9a-f]{12}/jal-one-[0-9a-f]{24}$`));
 		assert.equal(sh(`git -C '${made.path}' rev-parse --abbrev-ref HEAD`).trim(), "jal/one");
 		assert.equal(sh(`git -C '${made.path}' log -1 --format=%s`).trim(), "two", "from the fetched default branch");
 
@@ -38,6 +38,13 @@ it("makes a task's worktree from the default remote branch, reuses it, and clean
 		assert.deepEqual(step("find", repo, "jal/one"), { kind: "ready", repo, path: made.path, reused: true });
 		assert.deepEqual(step("find", repo, "main"), { kind: "main", repo });
 		assert.equal(step("find", repo, "--force").kind, "failed");
+
+		// One made in the folder used before stays where it is, and is cleaned up there.
+		const old = join(home, ".rex", "worktrees", "repo-0", "jal-old");
+		sh(`git -C dev/repo worktree add -q -b jal/old '${old}' origin/main`);
+		assert.deepEqual(step("find", repo, "jal/old"), { kind: "ready", repo, path: old, reused: true });
+		assert.deepEqual(step("add", repo, "jal/old"), { kind: "ready", repo, path: old, reused: true });
+		assert.deepEqual(cleanedOf(execFileSync("sh", ["-c", CLEAN_UP, "sh", repo, "jal/old", "0"], { env }).toString()), { kind: "removed", detail: old });
 
 		// A folder from another machine: the same repository in this home, by its name.
 		assert.deepEqual(step("find", "/elsewhere/dev/repo", "jal/one"), { kind: "ready", repo, path: made.path, reused: true });

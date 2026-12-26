@@ -18,7 +18,7 @@ const running = (pid: number, parent: number, args: string, cwd?: string, more: 
 const look = (processes: readonly Process[], more: Partial<Look> = {}): Look => ({
 	host: "box", system: "Linux", home: HOME, self: 9999, uid: 1000, cores: 8, busy: 1, memory: { used: 1, total: 2 }, disk: { used: 1, total: 2 }, processes, gone: new Set(), runs: [], ...more,
 });
-const TREE = `${HOME}/.rex/worktrees/shop-1/fix-login`;
+const TREE = `${HOME}/worktrees/shop-1/fix-login`;
 const chat = (over: boolean, folder = TREE): Home => ({ folder, session: "s1" as SessionId, name: "Fix login", over });
 const PI = "node /opt/pi-roam-host/versions/1/node_modules/@earendil-works/pi-roam/dist/pi-roam.js server";
 

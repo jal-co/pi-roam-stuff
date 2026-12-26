@@ -73,7 +73,7 @@ new one doesn't start. On a Mac the Pi Roam app updates itself, and `bin/roam se
 Command works without either of these; the tabs that need them say what is missing.
 
 - **Linear.** The server reads your issues with a personal API key it gets from [1Password's CLI](https://developer.1password.com/docs/cli/).
-  Put a reference to it, never the key, in `~/.rex/linear.json`, with each team's repository folder if you like:
+  Put a reference to it, never the key, in `~/.config/roam/linear.json`, with each team's repository folder if you like:
 
   ```json
   { "tokenRef": "op://Vault/Item/credential", "repositories": { "ENG": "/Users/you/dev/app" } }
