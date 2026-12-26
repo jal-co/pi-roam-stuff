@@ -14,7 +14,7 @@
   --leading-relaxed: 1.625;
   --radius-md: calc(var(--radius) - 2px);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-spin: spin 1s linear infinite;
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -287,9 +287,6 @@
   .mt-2 {
     margin-top: calc(var(--spacing) * 2);
   }
-  .mt-3 {
-    margin-top: calc(var(--spacing) * 3);
-  }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
   }
@@ -317,6 +314,10 @@
   .size-1\.5 {
     width: calc(var(--spacing) * 1.5);
     height: calc(var(--spacing) * 1.5);
+  }
+  .size-3\.5 {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
   }
   .size-6 {
     width: calc(var(--spacing) * 6);
@@ -355,9 +356,6 @@
   }
   .h-9 {
     height: calc(var(--spacing) * 9);
-  }
-  .h-24 {
-    height: calc(var(--spacing) * 24);
   }
   .h-auto {
     height: auto;
@@ -440,8 +438,8 @@
   .transform {
     transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
-  .animate-pulse {
-    animation: var(--animate-pulse);
+  .animate-spin {
+    animation: var(--animate-spin);
   }
   .cursor-default {
     cursor: default;
@@ -1546,9 +1544,9 @@
   inherits: false;
   initial-value: 0;
 }
-@keyframes pulse {
-  50% {
-    opacity: 0.5;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 @keyframes enter {

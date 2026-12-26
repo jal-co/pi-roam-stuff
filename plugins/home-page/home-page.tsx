@@ -13,7 +13,7 @@ import {
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { OpenSessions, RecentSessions } from "./contract.ts";
 import { type CommandSays, FromCommand } from "./from-command.ts";
 import {
@@ -26,6 +26,7 @@ import {
 	ErrorLine,
 	PlusIcon,
 	Skeleton,
+	useNow,
 } from "./kit/kit.js";
 import { Heading, Project, ROW } from "./rows.tsx";
 import { type Session, standingOf, type Wait } from "./standing.ts";
@@ -224,19 +225,4 @@ function Earlier({ sessions, projectOf }: { readonly sessions: readonly Session[
 			</ul>
 		</section>
 	);
-}
-
-/** The time, again each minute and as the page is looked at again: a timer stops while a device sleeps. */
-function useNow(): number {
-	const [now, setNow] = useState(Date.now);
-	useEffect(() => {
-		const read = () => setNow(Date.now());
-		const timer = setInterval(read, 60_000);
-		document.addEventListener("visibilitychange", read);
-		return () => {
-			clearInterval(timer);
-			document.removeEventListener("visibilitychange", read);
-		};
-	}, []);
-	return now;
 }

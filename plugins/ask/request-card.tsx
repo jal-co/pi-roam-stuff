@@ -139,7 +139,7 @@ function Summary({ state, view, title }: { readonly state: State; readonly view:
 	return (
 		<div className="flex min-w-0 flex-col gap-1.5">
 			{title(state.renderDescription(view))}
-			{view.why ? <p className="text-pretty whitespace-pre-wrap wrap-anywhere text-muted-foreground">{view.why}</p> : null}
+			{view.why ? <p className="text-pretty whitespace-pre-wrap wrap-anywhere text-muted-foreground select-text">{view.why}</p> : null}
 			{view.available && (view.type === AskRole.name || view.type === AskElevation.name) ? <Access view={view} /> : null}
 			<Settled state={state} view={view} />
 		</div>
@@ -335,7 +335,7 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 	if (!canAnswer && !refreshing) {
 		return !compact && status === "resolved" && mine ? (
 			<div data-ui="ask">
-				<p className="border-t pt-3 font-sans text-sm whitespace-pre-wrap wrap-anywhere">{mine.text}</p>
+				<p className="border-t pt-3 font-sans text-sm whitespace-pre-wrap wrap-anywhere select-text">{mine.text}</p>
 			</div>
 		) : null;
 	}

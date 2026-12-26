@@ -3,6 +3,9 @@
 - A watch hears of finished checks, reviews, pushes, conflicts, merges and closes within seconds, through
   `gh event listen` on the session's machine. It still looks each minute, for what GitHub sends no event for and where
   gh, the account or the host has no events.
+## [Unreleased]
+
+- What reviewers wrote, and an error of `gh`, can be selected and copied.
 
 ## [0.4.0]
 

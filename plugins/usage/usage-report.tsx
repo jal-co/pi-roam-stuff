@@ -153,7 +153,7 @@ function ModelRow({
 					</Button>
 				</CollapsibleTrigger>
 				<CollapsibleContent>
-					<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 ps-6.5 pe-8 pt-0.5 pb-2 text-muted-foreground tabular-nums">
+					<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 ps-6.5 pe-8 pt-0.5 pb-2 text-muted-foreground tabular-nums select-text">
 						{facts.map(([label, value]) => (
 							<div className="col-span-full grid grid-cols-subgrid" key={label}>
 								<dt>{label}</dt>

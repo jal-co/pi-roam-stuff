@@ -1,7 +1,7 @@
 import { useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { AccountDetails } from "./account-details.tsx";
 import { SubscriptionsIcon } from "./icon.tsx";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, ErrorLine, Skeleton } from "./kit/kit.js";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, ErrorLine, Loading } from "./kit/kit.js";
 import { timestamp } from "./limits.ts";
 import { messages } from "./messages.ts";
 import { RefreshButton } from "./refresh-button.tsx";
@@ -27,7 +27,7 @@ export function SubscriptionsSidePane() {
 function Accounts({ state }: { readonly state: SubscriptionPollState }) {
 	const { t } = useMessages(messages);
 	const { accounts, loading, error, now, refresh } = state;
-	if (accounts.length === 0 && loading) return <Skeleton className="h-32" />;
+	if (accounts.length === 0 && loading) return <Loading>{t("loading")}</Loading>;
 	const checkedAt = accounts.find((account) => account.usage && !account.stale)?.usage?.checkedAt;
 	return (
 		<>

@@ -1,7 +1,7 @@
 import { idOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { ModelProvider, type ProviderId } from "@earendil-works/pi-roam/v1/providers";
 import { type Access, useAction, useMessages, useThings, useWatch } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { AccountRow } from "./account-row.tsx";
 import { MAX_ACCOUNTS, type RelayModels } from "./contract.ts";
 import {
@@ -14,6 +14,7 @@ import {
 	Menu,
 	PlusIcon,
 	portalRoot,
+	useNow,
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { standing } from "./standing.ts";
@@ -21,7 +22,6 @@ import { standing } from "./standing.ts";
 type Editing = NonNullable<Access<typeof RelayModels.contract, "editAccounts">>;
 
 const ANTHROPIC = "pi.providers.anthropic";
-const MINUTE_MS = 60_000;
 
 /** The accounts in their order, with whose turn it is and what keeps the others out. */
 export function AccountList({ editing, workspace }: { readonly editing: Editing; readonly workspace: WorkspaceId }) {
@@ -109,14 +109,4 @@ export function AccountList({ editing, workspace }: { readonly editing: Editing;
 			</section>
 		</div>
 	);
-}
-
-/** The time, again each minute: a limit ends without anyone telling. */
-function useNow(): number {
-	const [now, setNow] = useState(Date.now);
-	useEffect(() => {
-		const timer = setInterval(() => setNow(Date.now()), MINUTE_MS);
-		return () => clearInterval(timer);
-	}, []);
-	return now;
 }

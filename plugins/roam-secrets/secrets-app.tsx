@@ -38,9 +38,9 @@ import {
 	ItemDescription,
 	ItemTitle,
 	KeyRoundIcon,
+	Loading,
 	Modal,
 	RefreshCwIcon,
-	Spinner,
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 
@@ -131,7 +131,7 @@ export function SavedSecretsScreen({
 			)}
 			<ErrorLine text={actionError} />
 			{rows === undefined && loading ? (
-				<Loading />
+				<Loading data-secrets-loading="">{t("savedLoading")}</Loading>
 			) : rows === undefined ? null : rows.length === 0 ? (
 				<Empty data-secrets-empty="">
 					<EmptyHeader>
@@ -213,16 +213,6 @@ export function SavedSecretsScreen({
 	);
 }
 
-function Loading() {
-	const { t } = useMessages(messages);
-	return (
-		<p className="flex items-center gap-2 text-sm text-muted-foreground" data-secrets-loading="">
-			<Spinner className="size-3.5" />
-			{t("savedLoading")}
-		</p>
-	);
-}
-
 function Said({ children }: { readonly children: ReactNode }) {
 	return (
 		<Empty>
@@ -281,7 +271,7 @@ function OwnerBoard() {
 	if (board.kind === "loading") {
 		return (
 			<SecretsPage>
-				<Loading />
+				<Loading data-secrets-loading="">{t("savedLoading")}</Loading>
 			</SecretsPage>
 		);
 	}

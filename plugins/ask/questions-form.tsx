@@ -270,7 +270,7 @@ function QuestionPanel({
 	return (
 		<div className="@container flex flex-col gap-3">
 			<div className="flex flex-col gap-1">
-				<p id={`${id}-question`} className={cn("font-medium text-pretty wrap-anywhere", asked && "sr-only")}>{q.question}</p>
+				<p id={`${id}-question`} className={cn("font-medium text-pretty wrap-anywhere select-text", asked && "sr-only")}>{q.question}</p>
 				{options !== undefined && <p className="text-xs text-muted-foreground">{q.multiSelect ? t("pickMany") : t("pickOne")}</p>}
 			</div>
 			<div className={cn("grid items-start gap-3", hasPreviews && !compact && "@xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>

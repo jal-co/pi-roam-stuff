@@ -6,6 +6,7 @@
 - What a press shows starts with the same card. It says when a limit runs out, no longer that one lasts, and its buttons
   stand beside the account's name. **Your preferences > Subscriptions** hides the row, and the popover no longer does.
 - The limits popover closes on Back, and keys no longer reach the page under it.
+- The first read says that it is loading, where it showed a grey box.
 
 ## [0.3.1]
 

@@ -38,11 +38,11 @@ import {
 	EmptyDescription,
 	EmptyHeader,
 	ErrorLine,
+	Loading,
 	Menu,
 	MinusIcon,
 	PlusIcon,
 	RefreshCwIcon,
-	Skeleton,
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import {
@@ -409,7 +409,7 @@ function TimingSessionHost({
 	if (hold.kind === "loading") {
 		return (
 			<Shell state="loading">
-				<Skeleton aria-label={t("timingLoading")} className="h-24 w-full" />
+				<Loading className="p-3">{t("timingLoading")}</Loading>
 			</Shell>
 		);
 	}
@@ -777,7 +777,7 @@ export function TimingWaterfallView({
 					) : null}
 
 					{latestPage === null && !loadError ? (
-						<Skeleton aria-label={t("timingLoading")} className="mt-3 h-24 w-full" />
+						<Loading className="pt-3">{t("timingLoading")}</Loading>
 					) : null}
 
 					{hasMoreOlder ? (

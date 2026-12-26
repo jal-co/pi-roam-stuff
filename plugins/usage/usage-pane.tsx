@@ -3,7 +3,7 @@ import { type Held, useHeld, useMessages, usePageSlot } from "@earendil-works/pi
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { messages, UsageAdmin, type UsageReport, type UsageWindowDays } from "./contract.ts";
 import { UsageWindowSlot } from "./contract.web.ts";
-import { Button, ErrorLine, RefreshCwIcon, Skeleton, Tabs, TabsList, TabsTrigger } from "./kit/kit.js";
+import { Button, ErrorLine, Loading, RefreshCwIcon, Tabs, TabsList, TabsTrigger } from "./kit/kit.js";
 import { UsageReportView } from "./usage-report.tsx";
 
 const STATUS_READ = ["status"] as const;
@@ -32,18 +32,6 @@ function Pane({
 	);
 }
 
-function Loading() {
-	const { t } = useMessages(messages);
-	return (
-		<div className="flex flex-col gap-4">
-			<span className="sr-only">{t("loading")}</span>
-			<Skeleton className="h-10 w-40" />
-			<Skeleton className="h-40 w-full" />
-			<Skeleton className="h-24 w-full" />
-		</div>
-	);
-}
-
 export function UsageSidePane() {
 	const { t } = useMessages(messages);
 	const hold = useHeld(UsageAdmin, {}, STATUS_READ);
@@ -51,7 +39,7 @@ export function UsageSidePane() {
 	return (
 		<Pane busy={hold.kind === "loading"} state={hold.kind}>
 			{hold.kind === "loading" ? (
-				<Loading />
+				<Loading>{t("loading")}</Loading>
 			) : hold.kind === "failed" ? (
 				<ErrorLine text={hold.error} />
 			) : (
@@ -125,7 +113,7 @@ function UsageOf({ held }: { readonly held: Held<typeof UsageAdmin, typeof STATU
 				</Button>
 			</header>
 			<ErrorLine text={error} />
-			{report ? <UsageReportView report={report} /> : loading ? <Loading /> : null}
+			{report ? <UsageReportView report={report} /> : loading ? <Loading>{t("loading")}</Loading> : null}
 		</Pane>
 	);
 }

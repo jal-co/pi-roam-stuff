@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - An open menu closes on Back, and keys no longer reach the page under it.
+- The Timing pane says that it is loading, where it showed a grey box.
 
 ## [0.1.0]
 

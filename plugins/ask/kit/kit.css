@@ -825,6 +825,10 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  .select-text {
+    -webkit-user-select: text;
+    user-select: text;
+  }
   .zoom-in-97 {
     --tw-enter-scale: calc(97 * 1%);
   }

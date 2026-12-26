@@ -114,7 +114,7 @@ function Answer({
 			return (
 				<div className="flex flex-col gap-1" data-github-empty="failed">
 					<p>{t("failed")}</p>
-					<p className={DETAIL}>{read.detail}</p>
+					<p className={cn(DETAIL, "select-text")}>{read.detail}</p>
 				</div>
 			);
 	}
@@ -389,7 +389,7 @@ function ReviewRow({ review }: { readonly review: Review }) {
 					{verdict}
 				</span>
 			</External>
-			{review.excerpt === "" ? null : <p className={NOTE}>{review.excerpt}</p>}
+			{review.excerpt === "" ? null : <p className={cn(NOTE, "select-text")}>{review.excerpt}</p>}
 		</li>
 	);
 }
@@ -407,7 +407,7 @@ function ThreadRow({ thread }: { readonly thread: Thread }) {
 				{thread.author}
 				{thread.outdated ? ` · ${t("outdated")}` : ""}
 			</p>
-			{thread.excerpt === "" ? null : <p className="text-sm text-pretty wrap-anywhere">{thread.excerpt}</p>}
+			{thread.excerpt === "" ? null : <p className="text-sm text-pretty wrap-anywhere select-text">{thread.excerpt}</p>}
 		</li>
 	);
 }

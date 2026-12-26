@@ -9,7 +9,7 @@ import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions
 import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useState } from "react";
 import { PullRequest, type Watch } from "./contract.ts";
-import { ErrorLine, Spinner } from "./kit/kit.js";
+import { ErrorLine, Loading } from "./kit/kit.js";
 import { useLoad, useTurnEnds } from "./load.ts";
 import { messages } from "./messages.ts";
 import { PaneFrame, PaneNote, PrBody } from "./pr-body.tsx";
@@ -37,7 +37,7 @@ function ConversationPullRequest({
 	const where = useConversationLocation(session, conversation);
 	switch (where.kind) {
 		case "loading":
-			return <Loading>{t("loading")}</Loading>;
+			return <Reading>{t("loading")}</Reading>;
 		case "unavailable":
 			return <NotAvailable />;
 		case "failed":
@@ -84,7 +84,7 @@ export function PullRequestAt({
 	);
 	switch (hold.kind) {
 		case "loading":
-			return <Loading>{t("loading")}</Loading>;
+			return <Reading>{t("loading")}</Reading>;
 		case "unavailable":
 			return <NotAvailable />;
 		case "failed":
@@ -92,7 +92,7 @@ export function PullRequestAt({
 		case "ready":
 			break;
 	}
-	if (read.kind === "loading") return <Loading>{t("loading")}</Loading>;
+	if (read.kind === "loading") return <Reading>{t("loading")}</Reading>;
 	const watches = hold.held.data.watches.rows;
 	const calls = hold.held.plain;
 	return (
@@ -116,13 +116,10 @@ export function PullRequestAt({
 	);
 }
 
-function Loading({ children }: { readonly children: ReactNode }) {
+function Reading({ children }: { readonly children: ReactNode }) {
 	return (
 		<PaneFrame>
-			<p className="flex items-center gap-2 text-muted-foreground" role="status">
-				<Spinner className="size-3.5" />
-				{children}
-			</p>
+			<Loading>{children}</Loading>
 		</PaneFrame>
 	);
 }

@@ -16,6 +16,7 @@ export const messages = subscriptionsPlugin.messages({
 		viewChatGPTUsage: "Open ChatGPT usage",
 		noAccounts: "No limits to show",
 		noAccountsHint: "Sign in to a model provider that has a plan or prepaid credit.",
+		loading: "Loading limits…",
 		checked: (at: string) => `Checked ${at}`,
 		lastChecked: (at: string) => `Last checked ${at}`,
 		unusedLimits: (count: number) => `${count} unused ${count === 1 ? "limit" : "limits"}`,

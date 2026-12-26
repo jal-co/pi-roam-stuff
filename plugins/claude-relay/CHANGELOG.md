@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - An open menu closes on Back, and keys no longer reach the page under it.
+- Times are right again at once when you come back to the page.
 
 ## [0.1.0]
 

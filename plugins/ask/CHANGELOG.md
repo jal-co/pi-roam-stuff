@@ -4,6 +4,7 @@
 - What the composer holds goes along with an answer as its note; the agent gets it with every tool.
 - Another plugin's request form that carries `data-ask-dock` stands stacked on the composer while it is open, one at a
   time, the others named above it with Show.
+- The question, and why it is asked, can be selected and copied.
 
 ## [0.3.0]
 
