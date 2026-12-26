@@ -5,6 +5,7 @@
 #   roam status            every machine: versions, what is newer, plugins that aren't loaded
 #   roam open <machine>    opens that machine's Pi Roam in your browser, signed in as its owner, over ssh
 #   roam setup             Linux: install Pi Roam as a service of yours, with these plugins
+#                          Mac: put roam on your PATH and add these plugins to the Pi Roam app
 #
 #   --here                 this machine alone
 #   --yes                  don't ask before a restart that interrupts chats at work
@@ -159,8 +160,30 @@ update_roam() {
 	fail "$to didn't start: back at $from, with its data"
 }
 
+install_plugins() {
+	local plugin
+	for plugin in pierre-theme ask command agent-messages alerts jalco-sidebar github roam-secrets autocompact claude-pool hide-secrets guardrails; do
+		pi_roam plugin install "$REPO/plugins/$plugin" --yes >/dev/null || fail "$plugin wasn't installed"
+	done
+	check_plugins
+}
+
+setup_mac() {
+	open -a "Pi Roam" || { fail "install the app first: brew install --cask pi-roam"; return 1; }
+	local tries version=""
+	for tries in $(seq 60); do
+		version="$(running_version)" && [ -n "$version" ] && break
+		sleep 2
+	done
+	[ -n "$version" ] || { fail "Pi Roam didn't start: finish what its window asks, then run this again"; return 1; }
+	say "Pi Roam $version: running"
+	install_plugins
+	mkdir -p "$HOME/.local/bin"
+	ln -sfn "$REPO/bin/roam" "$HOME/.local/bin/roam"
+}
+
 setup() {
-	mac && { fail "on a Mac install the Pi Roam app"; return 1; }
+	if mac; then setup_mac; return; fi
 	command -v mise >/dev/null || { fail "it needs mise (https://mise.jdx.dev)"; return 1; }
 	mise install -q "node@$NODE_VERSION"
 	local version="${want:-$(newest_version)}"
@@ -193,11 +216,7 @@ UNIT
 	systemctl --user enable -q pi-roam.service
 	starts "$version" || { fail "it didn't start: journalctl --user -u pi-roam"; return 1; }
 	say "Pi Roam $version: running"
-	local plugin
-	for plugin in pierre-theme ask command agent-messages alerts jalco-sidebar github roam-secrets autocompact claude-pool hide-secrets guardrails; do
-		pi_roam plugin install "$REPO/plugins/$plugin" --yes >/dev/null || fail "$plugin wasn't installed"
-	done
-	check_plugins
+	install_plugins
 	say "sign in: roam open $(hostname -s), on your own computer"
 }
 

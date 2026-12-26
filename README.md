@@ -65,8 +65,8 @@ bin/roam open box # box's Pi Roam in your browser, signed in, over ssh
 
 On Linux, `bin/roam setup` installs Pi Roam as a service of yours that starts with the machine (it needs
 [mise](https://mise.jdx.dev)). An update there keeps a copy of your Pi's data and goes back to the version before if the
-new one doesn't start. On a Mac the Pi Roam app updates itself. `~/.config/roam/hosts` has an ssh name a line, with the
-checkout's folder there if it isn't `~/dev/pi-roam-stuff`.
+new one doesn't start. On a Mac the Pi Roam app updates itself, and `bin/roam setup` adds these plugins to it.
+`~/.config/roam/hosts` has an ssh name a line, with the checkout's folder there if it isn't `~/dev/pi-roam-stuff`.
 
 ### Command
 
