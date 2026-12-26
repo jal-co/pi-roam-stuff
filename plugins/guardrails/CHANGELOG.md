@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- A task may commit without asking in `~/worktrees` too, where Command now makes its worktrees, and still in
+  `~/.rex/worktrees`. Only those in a home count.
+
 ## [0.1.0]
 
 - First version, after pi-auto-permissions: risky commands are checked against what the person asked for, and wait for a

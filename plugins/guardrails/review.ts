@@ -75,12 +75,15 @@ export function answerOf(tool: string, args: unknown, result: unknown): Evidence
 	return { source: "user", text: `The assistant asked ${JSON.stringify(args)} and the person answered ${JSON.stringify(answer)}` };
 }
 
+/** In a home's `worktrees`, where Command makes them, or `.rex/worktrees`, where the older ones are. */
+const WORKTREE = /^\/(?:home|Users)\/[^/]+\/(?:\.rex\/)?worktrees\/./;
+
 /**
  * My standing permission: a task launched into its own worktree may commit there, as its brief says. Publishing it takes
  * my words.
  */
 export function standing(folder: string): Evidence[] {
-	if (!/\/\.rex\/worktrees\/./.test(folder)) return [];
+	if (!WORKTREE.test(folder)) return [];
 	return [
 		{
 			source: "user",

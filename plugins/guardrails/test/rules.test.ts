@@ -66,8 +66,8 @@ it("counts an answer to Ask as said, and a worktree's standing permission", () =
 	assert.equal(answerOf("jalco__ask__tools__confirm", { title: "Push?" }, { status: "answered", confirmed: true })?.source, "user");
 	assert.equal(answerOf("jalco__ask__tools__confirm", { title: "Push?" }, { status: "skipped" }), undefined);
 	assert.equal(answerOf("bash", {}, { status: "answered" }), undefined);
-	assert.equal(standing("/home/a/.rex/worktrees/app/fix").length, 1);
-	assert.equal(standing("/home/a/app").length, 0);
+	for (const its of ["/home/a/worktrees/app/fix", "/Users/a/worktrees/app/fix", "/home/a/.rex/worktrees/app/fix"]) assert.equal(standing(its).length, 1, its);
+	for (const not of ["/home/a/app", "/home/a/worktrees", "/home/a/dev/worktrees/app", "/home/a/dev/app/.git/worktrees/fix"]) assert.equal(standing(not).length, 0, not);
 });
 
 it("reads a verdict in or out of a code fence, and nothing else", () => {

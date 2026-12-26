@@ -42,8 +42,8 @@ It sends the reviewer your messages and the latest steps of the chat.
 
 ## Two things made for my setup
 
-- A session in a worktree under `~/.rex/worktrees` (a task from [Command](../command)) may commit there without asking.
-  Pushing still takes your words.
+- A session in a worktree under `~/worktrees` (a task from [Command](../command)), or `~/.rex/worktrees` where older ones
+  are, may commit there without asking. Pushing still takes your words.
 - Before a push or a pull request, my linter runs over the changed JavaScript and TypeScript, where
   `~/dotfiles/tools/anti-slop` exists. Its findings go back to the agent.
   `git config guardrails.lint false` in a repository leaves it out there.
