@@ -23,7 +23,7 @@ export function SidebarLimits({
 	return (
 		<section
 			aria-label={t("title")}
-			className="flex max-h-44 flex-wrap gap-1 overflow-y-auto border-t p-2 font-sans"
+			className="flex max-h-44 flex-wrap justify-center gap-1 overflow-y-auto border-t p-2 font-sans"
 			data-subscriptions-rail=""
 		>
 			<TooltipProvider delayDuration={200} disableHoverableContent>
@@ -45,7 +45,6 @@ export function SidebarLimits({
 								</TooltipTrigger>
 							</LimitsPopover>
 							<TooltipContent
-								align="start"
 								className="w-72 flex-col items-stretch gap-3 rounded-lg bg-popover p-3 font-sans text-sm text-popover-foreground shadow-float [&_.fill-foreground]:hidden!"
 								collisionPadding={8}
 								data-subscriptions-tooltip=""

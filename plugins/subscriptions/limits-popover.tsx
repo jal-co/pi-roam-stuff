@@ -57,7 +57,7 @@ export function LimitsPopover({
 		<Popover onOpenChange={setOpen} open={open}>
 			<PopoverTrigger asChild>{children}</PopoverTrigger>
 			<PopoverContent
-				align={side === "top" ? "start" : "end"}
+				align={side === "top" ? "center" : "end"}
 				aria-label={t("title")}
 				className="max-h-(--radix-popover-content-available-height) w-72 gap-0 p-0 font-sans"
 				collisionPadding={8}
