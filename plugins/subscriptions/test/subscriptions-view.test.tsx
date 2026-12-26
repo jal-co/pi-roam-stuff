@@ -165,6 +165,7 @@ const row = (account: SubscriptionAccount) =>
 		`[data-subscriptions-rail] [data-subscription-row="${account.providerId}"]`,
 	);
 const gauge = () => document.querySelector<HTMLButtonElement>("[data-coding-sidebar] [data-subscriptions-foot-gauge]");
+const tooltip = () => document.querySelector<HTMLElement>("[data-subscriptions-tooltip]");
 const popover = () => document.querySelector<HTMLElement>("[data-subscriptions-popover]");
 
 /** Stands in for the composer's model picker, whose provider the gauge follows. */
@@ -186,12 +187,15 @@ it("shows nothing in the sidebar while no account reports a limit", async () => 
 	assert.deepEqual(activePage.errors, []);
 });
 
-it("keeps one line for each account above the sidebar's foot and shows the rest on a press", async () => {
+it("keeps a mark for each account above the sidebar's foot, with its limits on hover and the rest on a press", async () => {
 	const activePage = await startPage([RADIUS_ACCOUNT, COPILOT_ACCOUNT]);
-	await waitFor(() => {
-		assert.match(row(COPILOT_ACCOUNT)?.textContent ?? "", /GitHub Copilot30d35%/);
-		assert.match(row(RADIUS_ACCOUNT)?.textContent ?? "", /Radius Credits\$84\.20/);
-	});
+	const hovered = async (account: SubscriptionAccount, says: RegExp) => {
+		await activePage.user.hover(await waitFor(() => row(account) ?? assert.fail("no mark")));
+		await waitFor(() => assert.match(tooltip()?.textContent ?? "", says));
+	};
+	await hovered(COPILOT_ACCOUNT, /^GitHub Copilot.*35%Resets in/);
+	await hovered(RADIUS_ACCOUNT, /^Radius Credits\$84\.20/);
+	assert.equal(row(COPILOT_ACCOUNT)?.getAttribute("aria-label"), "GitHub Copilot");
 	const fill = row(COPILOT_ACCOUNT)?.querySelector("[data-subscriptions-ring] circle:last-of-type");
 	assert.equal(fill?.getAttribute("stroke-dasharray"), "35 100");
 	assert.ok(
@@ -209,6 +213,7 @@ it("keeps one line for each account above the sidebar's foot and shows the rest 
 	await waitFor(() => {
 		assert.match(popover()?.textContent ?? "", /35% used/);
 		assert.equal(popover()?.querySelectorAll("[data-subscription-account]").length, 1);
+		assert.ok(tooltip() === null, "the tooltip gives way to the popover");
 	});
 	await activePage.user.keyboard("{Escape}");
 	await waitFor(() => assert.ok(popover() === null));

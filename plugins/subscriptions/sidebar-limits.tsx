@@ -1,15 +1,12 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { SubscriptionAccount } from "./contract.ts";
-import { Button, cn } from "./kit/kit.js";
-import { TONES } from "./limit-meter.tsx";
+import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./kit/kit.js";
 import { fullest, limitsOf, limitView, money, percent } from "./limits.ts";
 import { type LimitsActions, LimitsPopover } from "./limits-popover.tsx";
 import { messages } from "./messages.ts";
 import { RingedMark } from "./ringed-mark.tsx";
 
-const MOST_LIMITS = 2;
-
-/** One line for each account above the sidebar's foot. A press shows the rest. */
+/** A row of the accounts' marks above the sidebar's foot. Hover shows an account's limits, a press everything on it. */
 export function SidebarLimits({
 	accounts,
 	now,
@@ -23,52 +20,66 @@ export function SidebarLimits({
 	return (
 		<section
 			aria-label={t("title")}
-			className="max-h-44 overflow-y-auto border-t p-2 font-sans"
+			className="flex max-h-44 flex-wrap gap-1 overflow-y-auto border-t p-2 font-sans"
 			data-subscriptions-rail=""
 		>
-			{accounts.map((account) => {
-				const [limit] = fullest(limitsOf(account).shown, 1);
-				return (
-					<LimitsPopover accounts={[account]} actions={actions} key={account.providerId} now={now} side="top">
-						<Button
-							className="w-full justify-start gap-2 px-1 font-normal text-sidebar-foreground"
-							data-subscription-row={account.providerId}
-							variant="ghost"
-						>
-							<RingedMark account={account} limit={limit && limitView(limit, now)} size={26} />
-							<span className="min-w-0 flex-1 truncate text-start">{account.accountName}</span>
-							<Figures account={account} now={now} />
-						</Button>
-					</LimitsPopover>
-				);
-			})}
+			<TooltipProvider delayDuration={200} disableHoverableContent>
+				{accounts.map((account) => {
+					const [limit] = fullest(limitsOf(account).shown, 1);
+					return (
+						<Tooltip key={account.providerId}>
+							<LimitsPopover accounts={[account]} actions={actions} now={now} side="top">
+								<TooltipTrigger asChild>
+									<Button
+										aria-label={account.accountName}
+										className="size-9 text-sidebar-foreground"
+										data-subscription-row={account.providerId}
+										size="icon"
+										variant="ghost"
+									>
+										<RingedMark account={account} limit={limit && limitView(limit, now)} size={26} />
+									</Button>
+								</TooltipTrigger>
+							</LimitsPopover>
+							<TooltipContent
+								className="flex-col items-stretch gap-1 font-sans"
+								collisionPadding={8}
+								data-subscriptions-tooltip=""
+								side="top"
+							>
+								<Summary account={account} now={now} />
+							</TooltipContent>
+						</Tooltip>
+					);
+				})}
+			</TooltipProvider>
 		</section>
 	);
 }
 
-function Figures({ account, now }: { readonly account: SubscriptionAccount; readonly now: number }) {
+function Summary({ account, now }: { readonly account: SubscriptionAccount; readonly now: number }) {
 	const { t } = useMessages(messages);
 	const { usage } = account;
-	const limits = fullest(limitsOf(account).shown, MOST_LIMITS);
-	if (limits.length === 0) {
-		const said = usage?.balance
-			? money(usage.balance.currency, usage.balance.available)
-			: account.error
-				? t("unavailable")
-				: undefined;
-		return said ? <span className="text-xs text-muted-foreground tabular-nums">{said}</span> : null;
-	}
+	const limits = limitsOf(account).shown;
 	return (
-		<span className={cn("flex shrink-0 gap-3 text-xs tabular-nums", account.stale && "opacity-60")}>
+		<>
+			<span className="font-medium break-words">{account.accountName}</span>
 			{limits.map((limit) => {
 				const view = limitView(limit, now);
 				return (
-					<span className="flex gap-1" key={`${view.label}:${limit.kind}`}>
-						<span className="max-w-16 truncate text-muted-foreground">{view.short}</span>
-						<span className={view.tone === "neutral" ? undefined : TONES[view.tone]}>{percent(view.used)}</span>
+					<span className="flex justify-between gap-4 tabular-nums" key={`${view.label}:${limit.kind}`}>
+						<span>
+							{view.label} {percent(view.used)}
+						</span>
+						<span className="shrink-0 opacity-75">{view.resets}</span>
 					</span>
 				);
 			})}
-		</span>
+			{limits.length > 0 ? null : usage?.balance ? (
+				<span className="tabular-nums">{money(usage.balance.currency, usage.balance.available)}</span>
+			) : account.error ? (
+				<span>{t("unavailable")}</span>
+			) : null}
+		</>
 	);
 }

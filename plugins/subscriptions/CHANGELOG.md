@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The sidebar's accounts stand in one row, as their circles alone. Hover shows an account's name, limits and resets.
+
 ## [0.3.1]
 
 - The logos in the sidebar's circles are smaller and have one colour, their circle's, in its yellow and red too.
