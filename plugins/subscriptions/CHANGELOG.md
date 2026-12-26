@@ -7,6 +7,7 @@
   stand beside the account's name. **Your preferences > Subscriptions** hides the row, and the popover no longer does.
 - The limits popover closes on Back, and keys no longer reach the page under it.
 - The first read says that it is loading, where it showed a grey box.
+- **Install [Components](../kit) first.** The plugin draws with it instead of carrying a copy.
 
 ## [0.3.1]
 

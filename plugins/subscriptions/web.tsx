@@ -21,7 +21,6 @@ import { useEffect } from "react";
 import { RailPanelPreference, SubscriptionsPaneClose } from "./contract.ts";
 import { SubscriptionsPane } from "./contract.web.ts";
 import { SubscriptionsIcon } from "./icon.tsx";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 import { closableSidePaneIds } from "./pane-close.ts";
 import { subscriptionsPlugin } from "./plugin.ts";

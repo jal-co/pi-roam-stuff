@@ -14,7 +14,7 @@ export function SubscriptionsSidePane() {
 	const owner = me?.kind === "person" && me.owner;
 	const state = useSubscriptionsData(owner);
 	return (
-		<div data-ui="subscriptions" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<div className="h-full overflow-y-auto font-sans text-sm text-foreground" data-subscriptions-pane="">
 				<div className="mx-auto flex min-h-full max-w-xl flex-col gap-6 px-5 py-4">
 					{owner ? <Accounts state={state} /> : <ErrorLine text={t("ownersOnly")} />}

@@ -20,7 +20,7 @@ export function SubscriptionsPreferences() {
 					onChange={(next) => void action.run((ctx) => setShown(next, ctx))}
 				/>
 			</RowList>
-			<div data-ui="subscriptions">
+			<div data-ui="kit">
 				<ErrorLine text={action.error} />
 			</div>
 		</div>

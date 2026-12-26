@@ -12,6 +12,7 @@ import { waitFor } from "@testing-library/dom";
 import { selectFeaturedAccount } from "../active-chat.tsx";
 import { type CreditsOffMark, RailPanelPreference, type SubscriptionAccount, Subscriptions } from "../contract.ts";
 import subscriptionsWeb from "../web.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 const pi = ids.workspace("pi");
 const ownerPerson = ids.person("owner");
@@ -137,7 +138,7 @@ async function startPage(
 				"layout",
 				"coding",
 			],
-			facets: [{ name: "jalco.subscriptions", facet: subscriptionsWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.subscriptions", facet: subscriptionsWeb }],
 			address,
 			viewport,
 		},
@@ -154,7 +155,7 @@ beforeEach(() => {
 afterEach(async () => {
 	if (page !== undefined) {
 		// The kit keeps one element for its popups, and jsdom keeps a closed window's elements connected.
-		for (const root of document.querySelectorAll('body > [data-ui="subscriptions"]')) root.remove();
+		for (const root of document.querySelectorAll('body > [data-ui="kit"]')) root.remove();
 		await page.close(context);
 		page = undefined;
 	}

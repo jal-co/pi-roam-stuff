@@ -3,8 +3,7 @@
 The shadcn/ui components of [`ui/`](../../ui), running as one plugin that others draw with. They read their colours, fonts and
 sizes from Pi Roam's theme, so Pierre Dark or any other theme reaches them all.
 
-It shows nothing of its own. Every plugin here that draws something needs it, except [Subscriptions](../subscriptions), which
-still carries a copy.
+It shows nothing of its own. Every plugin here that draws something needs it.
 
 ## Install
 

@@ -6,6 +6,7 @@
 	"description": "How much of each model provider's plan or credit is used, in the sidebar and beside a chat.",
 	"icon": "speed",
 	"requires": [
+		"jalco.kit",
 		"pi.chrome",
 		"pi.coding",
 		"pi.commands",

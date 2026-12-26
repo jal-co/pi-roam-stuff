@@ -405,7 +405,7 @@ it("builds, loads the server facet, and executes jalco__subscriptions__pane__clo
 		await tested.close(context);
 	}
 
-	const server = await testServer({ plugins: [pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
+	const server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
 	try {
 		const harness = await testHarness(server, { plugins: [pluginDir, TEST_PLACES] }, context);
 		try {
