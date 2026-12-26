@@ -85,7 +85,7 @@ class World {
 			recursive: true,
 			filter: (path) => basename(path) !== "node_modules",
 		});
-		this.server = await testServer({ plugins: [plugin] }, context);
+		this.server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), plugin] }, context);
 		this.owner = await owner(this.server, context);
 		const by = { kind: "person", person: this.owner.person } as const;
 		await this.server.host.root(async (ctx) => {

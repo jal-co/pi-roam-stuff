@@ -25,7 +25,6 @@ import { OfficeDocumentViewer } from "./document-viewer.tsx";
 import { OfficeGridViewer } from "./grid-viewer.tsx";
 import { OfficeIcon } from "./icon.tsx";
 import { closableSidePaneIds } from "./pane-close.ts";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 import { officePlugin } from "./plugin.ts";
 import { OfficePresentationViewer } from "./presentation-viewer.tsx";

@@ -29,6 +29,7 @@ import { computeFittedSlideSize } from "../slides.ts";
 import { OfficeSpreadsheetViewer } from "../spreadsheet-viewer.tsx";
 import officeWeb from "../web.tsx";
 import { sidePaneId, TabNameReporters, tabArea } from "./tabs.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 const pi = ids.workspace("pi");
 const testSession = ids.session("office-demo");
@@ -121,7 +122,7 @@ beforeEach(() => {
 afterEach(async () => {
 	if (page !== undefined) {
 		// The kit keeps one element for its popups, and jsdom keeps a closed window's elements connected.
-		for (const root of document.querySelectorAll('body > [data-ui="office"]')) root.remove();
+		for (const root of document.querySelectorAll('body > [data-ui="kit"]')) root.remove();
 		await page.close(context);
 		page = undefined;
 	}
@@ -148,7 +149,7 @@ it("attaches resize listener after async PPTX load and auto-fits the slide when 
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
 			serve: [PI_KEYS],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -218,7 +219,7 @@ it("registers all four FileViewers and renders sortable/filterable CSV/TSV grids
 			},
 			serve: [PI_KEYS],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -328,7 +329,7 @@ it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanit
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
 			serve: [PI_KEYS],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -441,7 +442,7 @@ it("says a cut-off file is damaged", async () => {
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
 			serve: [PI_KEYS],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -468,7 +469,7 @@ it("shows the empty CSV state without sortable headers or paging", async () => {
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
 			serve: [PI_KEYS],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -502,7 +503,7 @@ for (const format of ["CSV", "XLSX"] as const) {
 				tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
 				serve: [PI_KEYS],
 				builtIns: PAGE_BUILT_INS,
-				facets: [{ name: "jalco.office", facet: officeWeb }],
+				facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 				address: "/",
 			},
 			context,
@@ -608,7 +609,7 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
 			serve: [PI_KEYS],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -755,7 +756,7 @@ it("displays refusal state in OfficeSidePane when machine Files access is denied
 				},
 			],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -838,7 +839,7 @@ it("renders allowed TSV files inside OfficeSidePane when Files access is granted
 				},
 			],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 			address: "/",
 		},
 		context,
@@ -889,7 +890,7 @@ it("closes both Office route forms for the exact path", async () => {
 				},
 			],
 			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.office", facet: officeWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
 		},
 		context,
 	);

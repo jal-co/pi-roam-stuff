@@ -11,6 +11,7 @@ import type { RequestFormProps } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { SecretAnswer, type SecretAsk } from "../contract.ts";
 import { SecretForm } from "../web.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 const WORKSPACE = ids.workspace("w1");
 const REQUEST = "req-1" as RequestFormProps<never, never>["request"];
@@ -71,7 +72,7 @@ beforeEach(async () => {
 	submitted = [];
 	answered = [];
 	declined = false;
-	page = await pageStandIns({ serve: [answerStandIn] }, context);
+	page = await pageStandIns({ facets: [{ name: "jalco.kit", facet: kitWeb }], serve: [answerStandIn] }, context);
 });
 afterEach(() => page.close(context));
 

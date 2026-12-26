@@ -56,7 +56,7 @@ export function QuestionsForm(props: Props) {
 	const { t } = useMessages(messages);
 	return (
 		<Docked form={props} label={t("questionsTitle")} withNote={(answer, note) => ({ ...answer, note })} sheet={(form, hint) => <QuestionsBody {...form} compact={false} docked={hint} />}>
-			<div data-ui="ask">
+			<div data-ui="kit">
 				<QuestionsBody {...props} />
 			</div>
 		</Docked>

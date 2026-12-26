@@ -10,10 +10,10 @@ import { build } from "esbuild";
 
 const here = new URL("./", import.meta.url);
 /** Each plugin by its scope's name: its folder under `plugins/`. */
-const PLUGINS = { ask: "ask", autocompact: "autocompact", command: "command", github: "github", guardrails: "guardrails", home: "home-page", kit: "kit", messages: "agent-messages", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
+const PLUGINS = { ask: "ask", autocompact: "autocompact", command: "command", github: "github", guardrails: "guardrails", home: "home-page", kit: "kit", messages: "agent-messages", controls: "pi-controls", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
 /** The plugins that draw with the running `jalco.kit` instead of a copy: their `kit.js` only names its components, and its
  * sheet holds their classes. */
-const SHARING = ["usage"];
+const SHARING = ["ask", "autocompact", "relay", "command", "controls", "github", "guardrails", "home", "messages", "office", "pierre", "powertoys", "secrets", "systemmap", "threads", "usage"];
 /** `npm run build -- <scope> <folder>`: only the plugin in that folder, which may be outside this repository. */
 const [only, elsewhere] = process.argv.slice(2);
 const targets = elsewhere === undefined ? Object.entries(PLUGINS).map(([name, at]) => [name, new URL(`../plugins/${at}/`, here)]) : [[only, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", elsewhere)}/`)]];
@@ -51,10 +51,11 @@ function usedBy(folder) {
 const kebab = (name) => name.replace(/(?!^)([A-Z])/g, "-$1").toLowerCase();
 /** What `kit.js` is built from. */
 function contentsOf(name, folder) {
-	if (name === "kit") return 'export * from "./src/index.ts";';
+	if (name === "kit") return readFileSync(new URL("src/index.ts", here), "utf8").replace('export * from "./icons.ts"', "").replaceAll('"./', '"./src/');
 	const used = usedBy(folder);
 	if (!SHARING.includes(name)) return `export { ${used.join(", ")} } from "./src/index.ts";`;
-	const components = used.filter((each) => /^[A-Z]/.test(each));
+	// An icon is smaller than a component that looks it up.
+	const components = used.filter((each) => /^[A-Z]/.test(each) && !each.endsWith("Icon"));
 	const rest = used.filter((each) => !components.includes(each));
 	return [
 		'import { plugin } from "@earendil-works/pi-roam/v1/web";',
@@ -79,7 +80,7 @@ for (const [name, folder] of targets) {
 		minify: true,
 		legalComments: "eof",
 		external: ["react", "react-dom", "react/jsx-runtime"],
-		define: { "process.env.NODE_ENV": '"production"', KIT_SCOPE: JSON.stringify(name) },
+		define: { "process.env.NODE_ENV": '"production"', KIT_SCOPE: JSON.stringify(SHARING.includes(name) ? "kit" : name) },
 		logLevel: "warning",
 	});
 	writeFileSync(new URL("kit.d.ts", out), readFileSync(new URL("node_modules/.kit.d.ts", here)));

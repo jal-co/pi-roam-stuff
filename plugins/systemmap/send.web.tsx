@@ -3,7 +3,6 @@ import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type EntryRendererProps, MessageMention } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useMemo } from "react";
 import { MapKind, messages } from "./contract.ts";
-import "./kit/kit.css";
 import type { MapSendData } from "./send.contract.ts";
 
 const mapMention = thingMentionType(MapKind).name;
@@ -19,7 +18,7 @@ export function MapSendBody({ entry, session }: EntryRendererProps<MapSendData>)
 	if (point) details.push(t("sentPoint", point));
 	if (highlights.length) details.push(t("sentHighlights", highlights.join(", ")));
 	return (
-		<div data-ui="systemmap" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<div className="flex min-w-0 flex-col gap-1 wrap-anywhere">
 				<div>
 					<MessageMention label={name} subject={subject} type={mapMention} />{" "}

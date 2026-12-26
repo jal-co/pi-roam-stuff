@@ -35,7 +35,6 @@ import {
 	RadioGroupItem,
 	Spinner,
 } from "./kit/kit.js";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 import { roamSecretsPlugin } from "./plugin.ts";
 import { SecretsAppView } from "./secrets-app.tsx";
@@ -69,7 +68,7 @@ export function SecretForm(props: Props) {
 	if (compact) {
 		if (!canAnswer && !refreshing) return null;
 		return (
-			<div data-ui="secrets">
+			<div data-ui="kit">
 				<Button className="font-sans" data-secret-open="" disabled={!canAnswer} onClick={openSheet}>
 					{t("enter")}
 				</Button>
@@ -92,7 +91,7 @@ export function SecretForm(props: Props) {
 		});
 	};
 	return (
-		<div data-secret-form="" data-ui="secrets" hidden={refreshing} inert={refreshing || busy}>
+		<div data-secret-form="" data-ui="kit" hidden={refreshing} inert={refreshing || busy}>
 			<form
 				className="font-sans"
 				onSubmit={(event) => {

@@ -66,7 +66,7 @@ async function looks({ browser }: Page, name: string) {
 }
 
 it("says all is calm, without the plugins it can read from", { skip: BROWSER_SKIP, timeout: 180_000 }, async () => {
-	const page = await openPage({ plugins: [at("../")], as: owner, viewport: DESKTOP, colorScheme: "light" }, context);
+	const page = await openPage({ plugins: [at("../../kit/"), at("../")], as: owner, viewport: DESKTOP, colorScheme: "light" }, context);
 	const { browser, server } = page;
 	try {
 		await page.open(HOME);
@@ -103,7 +103,7 @@ it("says all is calm, without the plugins it can read from", { skip: BROWSER_SKI
 it("shows what waits, works and was", { skip: BROWSER_SKIP, timeout: 300_000 }, async () => {
 	const page = await openPage(
 		{
-			plugins: [
+			plugins: [at("../../kit/"),
 				at("../"),
 				at("../../command/"),
 				at("../../jalco-sidebar/"),
@@ -169,7 +169,7 @@ it("reads the sidebar's repositories", { skip: BROWSER_SKIP, timeout: 180_000 },
 	execFileSync("git", ["init", "-q", shop]);
 	try {
 		const page = await openPage(
-			{ plugins: [at("../"), at("../../jalco-sidebar/"), TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP },
+			{ plugins: [at("../../kit/"), at("../"), at("../../jalco-sidebar/"), TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP },
 			context,
 		);
 		const { server, browser } = page;

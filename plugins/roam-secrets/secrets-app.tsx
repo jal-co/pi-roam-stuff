@@ -367,7 +367,7 @@ function SecretsBackButton() {
 /** The app page: the top-left back control and the centered content column. */
 function SecretsPage({ children, away }: { readonly children: ReactNode; readonly away?: string }) {
 	return (
-		<main className="contents" data-secrets-app="" data-secrets-away={away} data-ui="secrets">
+		<main className="contents" data-secrets-app="" data-secrets-away={away} data-ui="kit">
 			<div className="flex min-h-full w-full flex-col font-sans text-sm text-foreground">
 				<div className="p-2 text-muted-foreground">
 					<SecretsBackButton />

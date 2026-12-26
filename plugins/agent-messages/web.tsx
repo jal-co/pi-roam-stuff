@@ -2,7 +2,6 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Components, componentOf } from "@earendil-works/pi-roam/v1/web";
 import { SenderLine } from "@earendil-works/pi-roam/v1/web/transcript";
-import "./kit/kit.css";
 import "./messages.css";
 import { AgentSenderLine } from "./received.tsx";
 import { messages, sentCards } from "./sent.tsx";

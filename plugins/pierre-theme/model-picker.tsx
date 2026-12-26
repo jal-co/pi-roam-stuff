@@ -100,7 +100,7 @@ export function PierreModelPicker({ models, value, onChange, onNone, returnFocus
 
 /** The kit's styles reach what is in here. */
 function Shell({ children }: { readonly children: ReactNode }) {
-	return <span className="contents" data-ui="pierre">{children}</span>;
+	return <span className="contents" data-ui="kit">{children}</span>;
 }
 
 type Offered = { readonly providerName: string; readonly providerType: string; readonly model: ProviderRows["models"][number] };

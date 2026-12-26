@@ -92,7 +92,7 @@ function Received({ sender }: { readonly sender: Extract<MessageSender, { kind: 
 	return (
 		<div
 			ref={line}
-			data-ui="messages"
+			data-ui="kit"
 			data-agent-line={quiet ? "quiet" : "needs"}
 			data-tone={tone}
 			data-from={name}

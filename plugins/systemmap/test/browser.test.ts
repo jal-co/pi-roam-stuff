@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -33,7 +34,7 @@ it(
 		await stagePlugin(root, "systemmap");
 		const page = await openPage(
 			{
-				plugins: [join(root, "systemmap"), TEST_MODEL_PROVIDER],
+				plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), join(root, "systemmap"), TEST_MODEL_PROVIDER],
 				as: owner,
 				viewport: { ...DESKTOP, width: 1660, height: 845 },
 			},

@@ -488,7 +488,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 	};
 
 	return (
-		<div data-ui="command" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<div className="flex min-h-full">
 			<div className="@container mx-auto flex w-full max-w-5xl flex-col gap-3 font-sans text-sm text-foreground">
 				<h1 className="sr-only">Board</h1>

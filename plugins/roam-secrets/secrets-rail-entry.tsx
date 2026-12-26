@@ -16,7 +16,7 @@ export function SecretsRailEntry({ root }: { readonly root: WorkspaceId }) {
 	const target =
 		route.kind === "target" || route.kind === "at" ? route.target : ({ kind: "workspace", workspace: root } as const);
 	return (
-		<div className="font-sans" data-ui="secrets">
+		<div className="font-sans" data-ui="kit">
 			<SidebarMenuButton
 				data-secrets-rail-entry=""
 				onClick={() => links.open(target, { kind: "app", app: SecretsApp })}

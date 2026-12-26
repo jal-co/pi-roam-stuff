@@ -76,7 +76,7 @@ export function ComposerControls({ insert }: Pick<ComposerButtonProps, "insert">
 	const chat = has.find((each) => each.startsWith("chat-"));
 	const chatOn = chat === "chat-on";
 	return (
-		<span className="contents" data-ui="pierre" ref={root}>
+		<span className="contents" data-ui="kit" ref={root}>
 			<span className="flex items-center gap-1 font-sans" data-jalco-controls="">
 				{has.includes("line") ? (
 					<Round label="New line" onClick={() => insert("\n")}>

@@ -12,7 +12,7 @@ export function RunForm({ input, canAnswer, refreshing, pending, failed, answer 
 	if (!canAnswer && !refreshing) return null;
 	const disabled = pending || refreshing;
 	return (
-		<div data-ask-dock="" data-ui="guardrails" style={{ display: "contents" }}>
+		<div data-ask-dock="" data-ui="kit" style={{ display: "contents" }}>
 			<div className="flex w-full min-w-0 flex-col gap-3 font-sans text-sm text-foreground">
 				<ErrorLine text={failed ? t("failed") : undefined} />
 				<div className="flex min-w-0 flex-col gap-1.5">

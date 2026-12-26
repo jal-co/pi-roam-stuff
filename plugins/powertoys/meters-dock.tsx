@@ -133,7 +133,7 @@ export function SystemMetersDockController() {
 		<>
 			{activeMounts.map((mount) =>
 				createPortal(
-					<div data-ui="powertoys">
+					<div data-ui="kit">
 						<SystemMetersRailSection
 							collapsed={collapsed}
 							onRefresh={() => void refreshNow()}

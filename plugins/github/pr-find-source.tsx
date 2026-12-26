@@ -149,7 +149,7 @@ function markIcon(found: FoundPullRequest): ComponentType | undefined {
 /** A mark in the command menu, which is outside the plugin's own elements: it brings its own. */
 function RowMark({ mark, said }: { readonly mark: Mark; readonly said: string }) {
 	return (
-		<span className="contents" data-github-find-mark={said} data-ui="github">
+		<span className="contents" data-github-find-mark={said} data-ui="kit">
 			<CheckMark className="size-4" mark={mark} />
 		</span>
 	);

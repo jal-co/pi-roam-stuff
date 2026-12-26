@@ -43,7 +43,7 @@ export function MapMake({ blocked, prefill, onState }: MakeProps<InputOf<typeof 
 		setChoice(next);
 	}
 	return (
-		<div data-ui="systemmap" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<div className="flex flex-col gap-4 text-sm" inert={blocked}>
 				<Field>
 					<FieldLabel>{t("start")}</FieldLabel>

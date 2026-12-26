@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- It draws with the Components plugin, which has to be installed first.
 - A request's form comes up out of the composer and stays stacked on it until it is answered, a yes or no's too.
 - What the composer holds goes along with an answer as its note; the agent gets it with every tool.
 - Another plugin's request form that carries `data-ask-dock` stands stacked on the composer while it is open, one at a

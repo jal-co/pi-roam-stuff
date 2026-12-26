@@ -12,7 +12,6 @@ import { AccountList } from "./account-list.tsx";
 import { ClaudeMark } from "./claude-mark.tsx";
 import { RelayModels } from "./contract.ts";
 import { ErrorLine } from "./kit/kit.js";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 
 const READ = ["info", "models", "modelsRefreshedAt", "promptCache"] as const;
@@ -59,7 +58,7 @@ function Settings({ held, readOnly, thing, workspace }: ThingSettingsProps<typeo
 					}
 				/>
 			</RowList>
-			<div data-ui="relay">
+			<div data-ui="kit">
 				<ErrorLine text={refreshing.error} />
 			</div>
 			<PromptCacheSettings promptCache={promptCache} provider={thing} set={manage?.setPromptCache} />

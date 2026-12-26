@@ -18,7 +18,7 @@ const SHOTS = process.env.COMMAND_SHOTS;
 it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER_SKIP }, async () => {
 	const folder = await realpath(await mkdtemp(join(tmpdir(), "command-endings-")));
 	const page = await openPage(
-		{ plugins: [at("../"), at("../../jalco-sidebar/"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
+		{ plugins: [at("../../kit/"), at("../"), at("../../jalco-sidebar/"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
 		context,
 	);
 	const { server: t, browser } = page;

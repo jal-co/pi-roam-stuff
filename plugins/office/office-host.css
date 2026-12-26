@@ -1,5 +1,5 @@
 /* Files' own page around a viewer: no padding, and the viewer as high as the pane. What Files says itself keeps its own. */
-[data-files-shown^="jalco.office."]:has([data-ui="office"]) {
+[data-files-shown^="jalco.office."]:has([data-office-frame]) {
 	display: flex;
 	flex-direction: column;
 	padding: 0;

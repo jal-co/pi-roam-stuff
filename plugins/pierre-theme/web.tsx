@@ -7,7 +7,6 @@ import { composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { SessionHere } from "@earendil-works/pi-roam/v1/web/coding";
 import { ComposerControls } from "./composer-controls.tsx";
 import "./fonts.css";
-import "./kit/kit.css";
 import { PierreModelPicker } from "./model-picker.tsx";
 import { pierrePlugin } from "./plugin.ts";
 import { SessionShare } from "./share.tsx";

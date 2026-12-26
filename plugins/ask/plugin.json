@@ -6,6 +6,7 @@
 	"description": "Agents stop and ask you: several questions in one form, a yes or no, a pick from a list, or a written answer. Also Add to chat: quote any words of a conversation with Cmd+L.",
 	"icon": "forum",
 	"requires": [
+		"jalco.kit",
 		"pi.harness",
 		"pi.things"
 	]

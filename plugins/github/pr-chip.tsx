@@ -92,7 +92,7 @@ function ChipAt({
 		</>
 	);
 	return (
-		<span className="contents" data-ui="github">
+		<span className="contents" data-ui="kit">
 			{side === undefined ? (
 				// Where the session shows without an area (its own view) there is no pane to open: the chip only says.
 				<Badge className="font-sans text-muted-foreground" data-github-chip={mark} title={label} variant="ghost">

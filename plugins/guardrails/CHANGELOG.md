@@ -4,6 +4,7 @@
 
 - A task may commit without asking in `~/worktrees` too, where Command now makes its worktrees, and still in
   `~/.rex/worktrees`. Only those in a home count.
+- It draws with the Components plugin, which has to be installed first.
 
 ## [0.1.0]
 

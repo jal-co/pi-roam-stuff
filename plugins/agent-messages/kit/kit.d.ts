@@ -3,8 +3,8 @@
 import * as CLSX from 'clsx';
 import { Command as CommandPrimitive } from 'cmdk';
 import { cn } from 'cn';
-import { ArrowLeftIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, CircleStopIcon, ClockIcon, EyeIcon, EyeOffIcon, FolderGit2Icon, FolderIcon, GitBranchIcon, InboxIcon, InfoIcon, KeyRoundIcon, LaptopIcon, Layers2Icon, LayersIcon, LayoutListIcon, LockIcon, MessageSquareIcon, MessagesSquareIcon, MoreHorizontalIcon, PanelLeftIcon, PlusIcon, RadioTowerIcon, RefreshCwIcon, SearchIcon, ServerIcon, SettingsIcon, SquareIcon, TextQuoteIcon, Trash2Icon, TriangleAlertIcon, Undo2Icon, UserPlusIcon, XIcon } from 'lucide-react';
-import { Checkbox as CheckboxPrimitive, Collapsible as CollapsiblePrimitive, Dialog as DialogPrimitive, DropdownMenu as DropdownMenuPrimitive, HoverCard as HoverCardPrimitive, Label as LabelPrimitive, Popover as PopoverPrimitive, Progress as ProgressPrimitive, RadioGroup as RadioGroupPrimitive, Separator as SeparatorPrimitive, Tabs as TabsPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui';
+import { ActivityIcon, ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, CircleStopIcon, ClockIcon, CodeIcon, CornerDownLeftIcon, DownloadIcon, EyeIcon, EyeOffIcon, FolderGit2Icon, FolderIcon, GitBranchIcon, InboxIcon, InfoIcon, KeyRoundIcon, LaptopIcon, Layers2Icon, LayersIcon, LayoutListIcon, LockIcon, MessageSquareIcon, MessagesSquareIcon, MinusIcon, MoreHorizontalIcon, PanelLeftIcon, PanelRightIcon, PlusIcon, RadioTowerIcon, RefreshCwIcon, SearchIcon, ServerIcon, SettingsIcon, SquareIcon, TextQuoteIcon, Trash2Icon, TriangleAlertIcon, Undo2Icon, UserPlusIcon, XIcon } from 'lucide-react';
+import { Checkbox as CheckboxPrimitive, Collapsible as CollapsiblePrimitive, Dialog as DialogPrimitive, DropdownMenu as DropdownMenuPrimitive, HoverCard as HoverCardPrimitive, Label as LabelPrimitive, Popover as PopoverPrimitive, Progress as ProgressPrimitive, RadioGroup as RadioGroupPrimitive, Separator as SeparatorPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui';
 import * as React$1 from 'react';
 
 type ClassValue = CLSX.ClassValue;
@@ -245,6 +245,9 @@ export declare function SidebarMenuSubButton({ asChild, size, isActive, classNam
 }): React$1.JSX.Element;
 export declare function Skeleton({ className, ...props }: React$1.ComponentProps<"div">): import("react").React$1.JSX.Element;
 export declare function Spinner({ className, ...props }: React$1.ComponentProps<"svg">): import("react").React$1.JSX.Element;
+export declare function Switch({ className, size, ...props }: React$1.ComponentProps<typeof SwitchPrimitive.Root> & {
+	size?: "sm" | "default";
+}): React$1.JSX.Element;
 export declare function Tabs({ className, orientation, ...props }: React$1.ComponentProps<typeof TabsPrimitive.Root>): React$1.JSX.Element;
 export declare const tabsListVariants: (props?: ({
 	variant?: "default" | "line" | null | undefined;
@@ -257,19 +260,36 @@ export declare function Textarea({ className, ...props }: React$1.ComponentProps
 export declare function ErrorLine({ text }: {
 	readonly text: string | undefined;
 }): import("react").React$1.JSX.Element | null;
+export declare function Loading({ className, children, ...props }: React$1.ComponentProps<"p">): React$1.JSX.Element;
+export declare function Menu({ onOpenChange, ...props }: Omit<React$1.ComponentProps<typeof DropdownMenu>, "open" | "defaultOpen">): React$1.JSX.Element;
+export declare function Modal({ onClose, busy, children, }: {
+	readonly onClose: () => void;
+	/** Escape and a click outside wait for what is under way; Back can't. */
+	readonly busy?: boolean;
+	readonly children: React$1.ReactNode;
+}): React$1.JSX.Element;
+export declare function Popup(props: Omit<React$1.ComponentProps<typeof Popover>, "open" | "defaultOpen" | "onOpenChange">): React$1.JSX.Element;
 export declare function portalRoot(): HTMLElement;
+/** The time, again each minute and as the page is looked at again: a timer stops while a device sleeps. */
+export declare function useNow(): number;
 
 export {
+	ActivityIcon,
+	ArrowDownIcon,
 	ArrowLeftIcon,
 	ArrowUpIcon,
 	CheckIcon,
 	ChevronDownIcon,
+	ChevronLeftIcon,
 	ChevronRightIcon,
 	CircleAlertIcon,
 	CircleCheckIcon,
 	CircleDashedIcon,
 	CircleStopIcon,
 	ClockIcon,
+	CodeIcon,
+	CornerDownLeftIcon,
+	DownloadIcon,
 	EyeIcon,
 	EyeOffIcon,
 	FolderGit2Icon,
@@ -285,8 +305,10 @@ export {
 	LockIcon,
 	MessageSquareIcon,
 	MessagesSquareIcon,
+	MinusIcon,
 	MoreHorizontalIcon,
 	PanelLeftIcon,
+	PanelRightIcon,
 	PlusIcon,
 	RadioTowerIcon,
 	RefreshCwIcon,

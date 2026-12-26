@@ -4,6 +4,7 @@
 
 - No more **Plan limits**. They came from Claude (pool), which is gone; [Subscriptions](../subscriptions) shows every
   provider's in the sidebar.
+- It draws with the Components plugin, which has to be installed first.
 
 ## [0.1.0]
 

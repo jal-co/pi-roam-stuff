@@ -32,7 +32,8 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | Plugin | What it does |
 | --- | --- |
 | [Pierre Dark](plugins/pierre-theme) | A near-black theme with Geist, its own composer controls and model picker, and Share on the tab row |
-| [Components](plugins/kit) | The shadcn/ui components, running once for the plugins that draw with them. Usage needs it |
+| [Components](plugins/kit) | The shadcn/ui components, running once for the plugins that draw with them. Install it first |
+| [Pi controls](plugins/pi-controls) | Pi's own switches, choices, fields, search and confirmations drawn with those components, in Settings and in plugins you install |
 
 **Models and limits**
 
@@ -68,10 +69,11 @@ You need Pi Roam 1.10 or later, running on macOS or Linux.
 ```sh
 git clone https://github.com/jal-co/pi-roam-stuff
 cd pi-roam-stuff
+pi-roam plugin install "$PWD/plugins/kit"           # the components the others draw with
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, github, roam-secrets, autocompact, claude-pool, claude-relay
+# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, github, roam-secrets, autocompact, claude-pool, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach

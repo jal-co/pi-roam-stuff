@@ -48,7 +48,7 @@ export function AccountList({ editing, workspace }: { readonly editing: Editing;
 		return next.toSpliced(to, 0, order[from]!);
 	};
 	return (
-		<div data-ui="relay">
+		<div data-ui="kit">
 			<section aria-busy={action.pending} className="mb-8 flex flex-col gap-3 font-sans" data-relay-accounts="">
 				<div className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-1.5">
 					<h3 className="text-sm font-medium text-muted-foreground">{t("accounts")}</h3>

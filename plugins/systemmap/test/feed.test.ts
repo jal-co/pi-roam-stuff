@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { link, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -134,7 +135,7 @@ it("saves disabled feeds, tests without writing, runs on the clock and rejects s
 	const root = await mkdtemp(join(tmpdir(), "map-job-"));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	const plugin = await stagePlugin(root, "systemmap");
-	const server = await testServer({ plugins: [join(root, "systemmap"), TEST_MODEL_PROVIDER] }, context);
+	const server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), join(root, "systemmap"), TEST_MODEL_PROVIDER] }, context);
 	try {
 		const machine = await server.host.root(
 			async (ctx) => (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value as MachineId,

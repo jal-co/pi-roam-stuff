@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- It draws with the Components plugin, which has to be installed first.
 - An open menu closes on Back, and keys no longer reach the page under it.
 - Times are right again at once when you come back to the page.
 

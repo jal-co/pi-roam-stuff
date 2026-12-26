@@ -10,7 +10,7 @@ const TOOLTIP = 600;
 function SelectionChip({ subject, label, WithTooltip }: ChipProps<{ readonly text: string }>) {
 	const { text } = subject;
 	return (
-		<span className="contents" data-ui="ask">
+		<span className="contents" data-ui="kit">
 			<WithTooltip
 				render={<Badge className="max-w-full align-middle font-sans" data-chip-kind="quote" variant="secondary" />}
 				tooltip={text.length > TOOLTIP ? `${text.slice(0, TOOLTIP)}…` : text}

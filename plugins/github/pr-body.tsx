@@ -74,7 +74,7 @@ export function PrBody({ read, folder, refreshing, onRefresh, control }: PrBodyP
 /** The pane itself: one scrolling column. */
 export function PaneFrame({ children }: { readonly children: ReactNode }) {
 	return (
-		<div className="contents" data-ui="github">
+		<div className="contents" data-ui="kit">
 			<div className="flex h-full min-w-0 flex-col gap-5 overflow-auto p-4 font-sans text-sm text-foreground" data-github-pane="">
 				{children}
 			</div>

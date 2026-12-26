@@ -3,7 +3,6 @@ import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { BuildIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { CompactionSettingsForm, SETTINGS_READ } from "./compaction-settings.tsx";
 import { CompactionSettingsKind } from "./contract.ts";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 
 export default defineFacet((_host, self) => {

@@ -163,7 +163,7 @@ export function Docked<Input, Answer>({
 				{t("answerBelow")}
 			</span>
 			{createPortal(
-				<section ref={section} className={styles.sheet} aria-label={label} data-ui="ask">
+				<section ref={section} className={styles.sheet} aria-label={label} data-ui="kit">
 					<div className={styles.scroll}>{sheet(answering, <NoteHint has={hasNote} />)}</div>
 				</section>,
 				slot,

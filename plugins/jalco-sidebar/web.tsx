@@ -5,7 +5,6 @@ import { CodingRailActions, RailFootView, RailView } from "@earendil-works/pi-ro
 import { ACTIONS } from "./actions.ts";
 import { ThreadsFoot } from "./foot.tsx";
 import { FromSidebar } from "./for-home.ts";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 import { ThreadsRail } from "./rail.tsx";
 import { Repository } from "./repository.tsx";

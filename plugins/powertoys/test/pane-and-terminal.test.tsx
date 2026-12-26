@@ -31,6 +31,7 @@ import {
 } from "../contract.ts";
 import { dispatchPasteToTerminalField } from "../terminal-upload.ts";
 import powertoysWeb, { PowertoysHold } from "../web.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 const pi = ids.workspace("pi");
 const testSession = ids.session("pt-panes-demo");
@@ -196,7 +197,7 @@ it("injects desktop PaneTabBar Zoom/Restore & Split buttons and uploads dropped 
 				"coding",
 				"files",
 			],
-			facets: [{ name: "jalco.powertoys", facet: powertoysWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.powertoys", facet: powertoysWeb }],
 			address: "/",
 		},
 		context,

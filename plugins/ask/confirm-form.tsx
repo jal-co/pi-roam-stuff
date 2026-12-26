@@ -28,7 +28,7 @@ export function ConfirmForm(props: Props) {
 				</div>
 			)}
 		>
-			<div className="contents" data-ui="ask">
+			<div className="contents" data-ui="kit">
 				{props.mine?.note ? <p className="whitespace-pre-wrap text-sm text-muted-foreground wrap-anywhere">{props.mine.note}</p> : null}
 				<ConfirmActions {...props} />
 			</div>

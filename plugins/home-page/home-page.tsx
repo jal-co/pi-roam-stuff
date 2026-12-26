@@ -62,7 +62,7 @@ function Page({ says }: { readonly says: CommandSays | undefined }) {
 			: undefined;
 	const projectOf = (session: Session) => says?.tasks.find((task) => task.session === session.row)?.project;
 	return (
-		<div data-ui="home" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<main className="@container h-full overflow-y-auto font-sans text-foreground" data-home-page="">
 				<div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 @3xl:px-10 @3xl:pt-16">
 					<header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">

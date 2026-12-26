@@ -6,7 +6,6 @@ import { CheckRow, command, Components, componentOf, ForumIcon, RequestCard, req
 import { TranscriptDock } from "@earendil-works/pi-roam/v1/web/transcript";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { ASK_SWITCHES, AskToolsKind, Confirm, Questions } from "./contract.ts";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 import { AddSelection } from "./add-to-chat.tsx";
 import { ConfirmDescription, ConfirmForm } from "./confirm-form.tsx";

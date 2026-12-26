@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- It draws with the Components plugin, which has to be installed first.
 - On a phone, the keyboard's Return is labelled Send and sends, where it added a line. It leaves the keyboard up. A New line button stands in the composer while you write. A tablet does the same with its on-screen keyboard; a hardware keyboard's keys are as they were.
 - The model picker ends before the composer's buttons, also with chat mode's among them.
 - Step rows are lines in the shape of a message between agents: an icon, what it did, to what, then the count and the chevron at the end. They stand on the same columns, at the same height and as close to each other.

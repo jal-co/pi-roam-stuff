@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- It draws with the Components plugin, which has to be installed first.
+
 ### Added
 
 - The Home page plugin can show what the tasks report: ready, stuck, or a pull request to merge.

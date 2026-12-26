@@ -120,7 +120,7 @@ before(async () => {
 	repo = join(fake, "repo");
 	await mkdir(repo);
 	await copyPlugin();
-	t = await testServer({ plugins: [COPY, TEST_MODEL_PROVIDER] }, context);
+	t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), COPY, TEST_MODEL_PROVIDER] }, context);
 	const one = await t.host.get(OneThing, { kind: ThisDevice.name }, context);
 	machine = ids.thing(await until(one.thing, (id) => id !== "", within("This device", context)), ThisDevice);
 });

@@ -52,7 +52,7 @@ let home: WorkspaceId;
 
 beforeEach(async () => {
 	folder = ids.folder(await mkdtemp(join(tmpdir(), "roam-secrets-e2e-")));
-	t = await testServer({ plugins: [ROOT, TEST_MODEL_PROVIDER] }, context);
+	t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER] }, context);
 	owner = await machineOwner(t, context);
 	home = await asServer(async (ctx) => {
 		const things = await ctx.get(Things, {});

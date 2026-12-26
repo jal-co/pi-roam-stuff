@@ -5,6 +5,7 @@
   gh, the account or the host has no events.
 ## [Unreleased]
 
+- It draws with the Components plugin, which has to be installed first.
 - What reviewers wrote, and an error of `gh`, can be selected and copied.
 
 ## [0.4.0]

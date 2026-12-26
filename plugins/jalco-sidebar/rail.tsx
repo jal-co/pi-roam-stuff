@@ -32,7 +32,7 @@ export function ThreadsRail({ model: given }: { readonly model: RailModel }) {
 	const { root, sections } = model;
 	useMarksForMenus();
 	return (
-		<nav aria-label={t("rail")} className={styles.rail} data-coding-rail={root} data-ui="threads">
+		<nav aria-label={t("rail")} className={styles.rail} data-coding-rail={root} data-ui="kit">
 			<TooltipProvider>
 			<Sidebar className="h-auto min-h-full w-full flex-1 font-sans" collapsible="none">
 				<SidebarHeader>

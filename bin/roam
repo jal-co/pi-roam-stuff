@@ -160,9 +160,12 @@ update_roam() {
 	fail "$to didn't start: back at $from, with its data"
 }
 
+# The others don't load without it, and an install from before it was a plugin doesn't have it.
+install_kit() { [ ! -d "$REPO/plugins/kit" ] || pi_roam plugin install "$REPO/plugins/kit" --yes >/dev/null || fail "kit wasn't installed"; }
+
 install_plugins() {
 	local plugin
-	for plugin in pierre-theme ask command agent-messages alerts jalco-sidebar github roam-secrets autocompact claude-relay hide-secrets guardrails; do
+	for plugin in kit pierre-theme ask command agent-messages alerts jalco-sidebar github roam-secrets autocompact claude-relay hide-secrets guardrails; do
 		pi_roam plugin install "$REPO/plugins/$plugin" --yes >/dev/null || fail "$plugin wasn't installed"
 	done
 	check_plugins
@@ -234,7 +237,7 @@ open_machine() {
 this_machine() {
 	echo "$(hostname -s)"
 	case "$command" in
-		update) update_roam; pull_plugins; pi_roam apply >/dev/null; check_plugins ;;
+		update) update_roam; pull_plugins; install_kit; pi_roam apply >/dev/null; check_plugins ;;
 		status)
 			local now new
 			now="$(running_version)"; new="$(newest_version)"

@@ -67,7 +67,7 @@ function SentLine(props: { readonly call: ItemCall; readonly word: string; reado
 		if (conversation && step) side?.open(StepsPane, { conversation: conversation as ConversationKey, run: step, step });
 	};
 	return (
-		<div ref={line} data-ui="messages" data-agent-line="sent">
+		<div ref={line} data-ui="kit" data-agent-line="sent">
 			<Line sent tone="quiet" word={word} name={name} summary={summary} open={open} onOpen={setOpen}>
 				<Body text={`${text || "No note."}${cut ? "…" : ""}`} />
 				<Acts session={session}>

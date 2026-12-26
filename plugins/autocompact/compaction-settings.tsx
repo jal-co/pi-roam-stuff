@@ -27,7 +27,7 @@ export function CompactionSettingsForm({
 	const blocking = useAction(held);
 	const { t } = useMessages(messages);
 	return (
-		<div data-compaction-settings="" data-ui="autocompact">
+		<div data-compaction-settings="" data-ui="kit">
 			<FieldGroup className="max-w-md font-sans">
 			<FieldDescription>{t("settingsNote")}</FieldDescription>
 			<ThresholdField

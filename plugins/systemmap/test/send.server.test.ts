@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -34,7 +35,7 @@ it("places one attributed selection in the owning session, never on a map read g
 	const root = await mkdtemp(join(tmpdir(), "systemmap-send-"));
 	test.after(() => rm(root, { recursive: true, force: true }));
 	await stagePlugin(root, "systemmap");
-	const server = await testServer({ plugins: [join(root, "systemmap"), TEST_MODEL_PROVIDER] }, ctx);
+	const server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), join(root, "systemmap"), TEST_MODEL_PROVIDER] }, ctx);
 	test.after(() => server.close(ctx));
 	const admin = await owner(server, ctx);
 	const pi = await server.host.root(async (call) => (await call.get(Things, {})).pi({}, call), ctx);

@@ -64,7 +64,7 @@ export function ThreadsFoot({ model }: { readonly model: RailFootModel }) {
 	);
 	// Its slot stays the same in both states, so the button keeps its focus through a press.
 	return (
-		<div data-ui="threads">
+		<div data-ui="kit">
 			<TooltipProvider>
 				<SidebarFooter
 					className={cn("items-center gap-1 font-sans", compact ? "flex-col" : "flex-row")}

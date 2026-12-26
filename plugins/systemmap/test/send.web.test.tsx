@@ -7,12 +7,13 @@ import { EntryRenderers } from "@earendil-works/pi-roam/v1/web/transcript";
 import { MapKind } from "../contract.ts";
 import { MapSend, type MapSendData } from "../send.contract.ts";
 import web from "../web.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 it("renders queued selections from transcript data, even when the map cannot be opened", async (test) => {
 	const page = await pageStandIns(
 		{
 			builtIns: ["things", "chrome", "commands", "preferences", "sessions", "transcript", "mentions", "layout"],
-			facets: [{ name: "jalco.systemmap", facet: web }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.systemmap", facet: web }],
 			viewport: PHONE,
 			colorScheme: "dark",
 		},

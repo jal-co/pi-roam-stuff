@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- It draws with the Components plugin, which has to be installed first.
 - Back closes the open dialog and keeps the page.
 
 ## [0.2.0]

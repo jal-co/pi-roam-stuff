@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- It draws with the Components plugin, which has to be installed first.
+
 ## [0.2.0]
 
 - In jal-co/pi-roam-stuff from here on, for Pi Roam 1.10.

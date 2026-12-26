@@ -26,7 +26,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 let server: TestServer;
 before(async () => {
-	server = await testServer({ plugins: [ROOT] }, context);
+	server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT] }, context);
 	// The built-in file vault is seeded when its kind registers; a put waits for it.
 	await server.host.root(async (root) => {
 		const vault = (await root.get(OneThing, { kind: FileVaultKind.name })).thing;

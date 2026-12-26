@@ -5,5 +5,5 @@
 	"title": "Home page",
 	"description": "A calm page to start from: what waits for you, what is working now and your last sessions.",
 	"icon": "home",
-	"requires": ["pi.things", "pi.sessions", "pi.coding"]
+	"requires": ["jalco.kit", "pi.things", "pi.sessions", "pi.coding"]
 }

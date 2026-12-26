@@ -60,7 +60,7 @@ beforeEach(async () => {
 	config = join(folder, "config.json");
 	process.env.PI_AUTO_PERMISSIONS_CONFIG = config;
 	await writeFile(config, JSON.stringify(RULES));
-	t = await testServer({ plugins: [ROOT, TEST_MODEL_PROVIDER] }, context);
+	t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER] }, context);
 	owner = await machineOwner(t, context);
 	home = await asServer(async (ctx) => {
 		const things = await ctx.get(Things, {});

@@ -77,7 +77,7 @@ export function AskRequestCard({ request, at }: ComponentProps<typeof RequestCar
 	const label = title === undefined ? t("request") : typeof title === "string" ? title : text(title);
 	const elsewhere = view && view.workspace !== at.session ? placeOf(view) : undefined;
 	return (
-		<div className="contents" data-ui="ask">
+		<div className="contents" data-ui="kit">
 			<div className="flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 font-sans text-sm text-card-foreground" data-request-card={view ? statusOf(state) : "hidden"} data-reveal-border="">
 				<div className="flex min-w-0 items-center gap-2 text-muted-foreground">
 					{view && Icon ? <span aria-hidden className="flex [&_svg]:size-4"><Icon /></span> : null}
@@ -115,16 +115,16 @@ export function AskRequestSheet({ state, requester, navigation }: ComponentProps
 	const { shown } = state;
 	const status = statusOf(state);
 	return (
-		<div className="contents" data-ui="ask">
+		<div className="contents" data-ui="kit">
 			<div className="flex min-w-0 flex-col gap-4 font-sans text-sm text-foreground">
 				{shown === undefined ? (
 					state.failed || state.unavailable ? <p className="text-muted-foreground">{t("gone")}</p> : <Spinner className="size-4 text-muted-foreground" />
 				) : (
 					<header className="flex flex-col gap-3">
-						<div data-guest-of="ask">{requester ?? <span className="text-xs text-muted-foreground">{shown.asker}</span>}</div>
+						<div data-guest-of="kit">{requester ?? <span className="text-xs text-muted-foreground">{shown.asker}</span>}</div>
 						<Summary state={state} title={(words) => <h2 className={TITLE}>{words}</h2>} view={shown} />
 						{status === "open" ? null : <div><StatusBadge status={status} /></div>}
-						{navigation ? <div data-guest-of="ask">{navigation}</div> : null}
+						{navigation ? <div data-guest-of="kit">{navigation}</div> : null}
 					</header>
 				)}
 				{shown?.available && !state.supported ? <p>{t("unsupported")}</p> : null}
@@ -201,7 +201,7 @@ function Form({ state, onOpen, docks }: { readonly state: State; readonly onOpen
 	const question = state.shown?.type === Question.name;
 	const drawn = question ? <QuestionForm key={state.shown?.request} {...(form as unknown as ReactElement<QuestionProps>).props} /> : form;
 	return docks === undefined ? (
-		<div className="empty:hidden" data-guest-of="ask" data-request-form="">
+		<div className="empty:hidden" data-guest-of="kit" data-request-form="">
 			{drawn}
 		</div>
 	) : (
@@ -292,7 +292,7 @@ function GuestDocked({ id, status, label, title, children }: { readonly id: stri
 	);
 	if (!live || !slot)
 		return (
-			<div className="empty:hidden" data-guest-of="ask" data-request-form="" ref={anchor}>
+			<div className="empty:hidden" data-guest-of="kit" data-request-form="" ref={anchor}>
 				{children}
 			</div>
 		);
@@ -303,7 +303,7 @@ function GuestDocked({ id, status, label, title, children }: { readonly id: stri
 			</div>
 			{first &&
 				createPortal(
-					<section aria-label={label} className={styles.sheet} data-ui="ask" ref={section}>
+					<section aria-label={label} className={styles.sheet} data-ui="kit" ref={section}>
 						<div className={cn(styles.scroll, "flex flex-col gap-3 font-sans text-sm text-foreground")}>
 							{others.map((other) => (
 								<div className="flex min-w-0 items-center gap-2 border-b pb-2 text-muted-foreground" key={other.id}>
@@ -314,7 +314,7 @@ function GuestDocked({ id, status, label, title, children }: { readonly id: stri
 								</div>
 							))}
 							<h3 className={TITLE}>{title}</h3>
-							<div data-guest-of="ask" data-request-form="">
+							<div data-guest-of="kit" data-request-form="">
 								{children}
 							</div>
 						</div>
@@ -334,7 +334,7 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 	const [invalid, setInvalid] = useState(false);
 	if (!canAnswer && !refreshing) {
 		return !compact && status === "resolved" && mine ? (
-			<div data-ui="ask">
+			<div data-ui="kit">
 				<p className="border-t pt-3 font-sans text-sm whitespace-pre-wrap wrap-anywhere select-text">{mine.text}</p>
 			</div>
 		) : null;
@@ -348,7 +348,7 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 		setDraft({ text: next });
 	};
 	return (
-		<div className="contents" data-ui="ask">
+		<div className="contents" data-ui="kit">
 			<form
 				className="flex flex-col gap-3 font-sans text-sm"
 				onSubmit={(event) => {

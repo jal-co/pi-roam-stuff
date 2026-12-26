@@ -20,6 +20,7 @@ import {
 import { SystemMetersPopoverContent } from "../meters-dock.tsx";
 import { useRailSlots } from "../rail-slot.ts";
 import powertoysWeb from "../web.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 const pi = ids.workspace("pi");
 
@@ -248,7 +249,7 @@ async function startPage() {
 				"layout",
 				"coding",
 			],
-			facets: [{ name: "jalco.powertoys", facet: powertoysWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.powertoys", facet: powertoysWeb }],
 			address: "/",
 		},
 		context,
@@ -398,7 +399,7 @@ for (const [first, second] of [
 	[METERS_NAME, SUB_NAME],
 ] as const) {
 	it(`mounts and releases ${first} before ${second} across separate bundles and rails`, async () => {
-		page = await pageStandIns({}, context);
+		page = await pageStandIns({ facets: [{ name: "jalco.kit", facet: kitWeb }] }, context);
 		const activePage = page;
 		const sidebar = addRail("data-coding-sidebar");
 		const drawer = addRail("data-coding-drawer-kept");
@@ -462,7 +463,7 @@ for (const [first, second] of [
 }
 
 it("does not borrow a live name or let a stale observer recreate its slot after cleanup", async () => {
-	page = await pageStandIns({}, context);
+	page = await pageStandIns({ facets: [{ name: "jalco.kit", facet: kitWeb }] }, context);
 	const activePage = page;
 	const { host } = addRail("data-coding-sidebar");
 	const observers: { deliver: () => void; disconnected: boolean }[] = [];

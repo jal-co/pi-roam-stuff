@@ -9,6 +9,7 @@ import { waitFor } from "@testing-library/dom";
 import type { ReactNode } from "react";
 import { CompactionSettingsForm, SETTINGS_READ } from "../compaction-settings.tsx";
 import { CompactionSettingsKind } from "../contract.ts";
+import kitWeb from "../../kit/web.tsx";
 
 const pi = ids.workspace("pi");
 const settings = ids.thing("settings", CompactionSettingsKind);
@@ -40,6 +41,7 @@ async function opened(
 					},
 				],
 			},
+			facets: [{ name: "jalco.kit", facet: kitWeb }],
 			serve: [
 				standIn(CompactionSettingsKind, ({ self }) => ({
 					backgroundKiB: () => backgroundKiB.watch(self),

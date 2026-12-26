@@ -27,7 +27,7 @@ function CommandRows({ root, model }: { readonly root: WorkspaceId; readonly mod
 	const shown = model.state.useSelected({ kind: "thing", workspace: root, thing: board ?? "" } as RailRow);
 	if (board === undefined) return null;
 	return (
-		<div data-ui="command">
+		<div data-ui="kit">
 			<Dots root={root} thing={board as BoardId} />
 			<SidebarMenu className="font-sans">
 				<SidebarMenuItem>

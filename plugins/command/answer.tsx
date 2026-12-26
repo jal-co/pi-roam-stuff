@@ -80,12 +80,12 @@ export function Answer({
 					</div>
 				) : (
 					// Ask's, where it is installed; Pi Roam's own otherwise.
-					<div data-guest-of="command">
+					<div data-guest-of="kit">
 						<RequestSheet
 							state={state}
 							requester={
 								shown && (
-									<div data-ui="command">
+									<div data-ui="kit">
 										<p className="flex flex-wrap items-center gap-x-1.5 pr-8 font-sans text-xs text-muted-foreground">
 											<span>{shown.asker} · {ago(shown.raisedAt)}</span>
 											{href && (

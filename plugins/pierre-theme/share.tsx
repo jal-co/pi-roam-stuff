@@ -52,7 +52,7 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 		.filter(Boolean)
 		.join(" · ");
 	const button = (
-		<span className="contents" data-ui="pierre">
+		<span className="contents" data-ui="kit">
 			<TooltipProvider>
 				<Tooltip>
 					<TooltipTrigger asChild>
@@ -101,7 +101,7 @@ function ShareWithHere({ session, reader }: { readonly session: SessionId; reado
 	const here = useMemo(() => new Set<PersonId>([...(reader === undefined ? [] : [reader]), ...(rows ?? []).map((row) => row.person)]), [rows, reader]);
 	return (
 		<>
-			<div data-ui="pierre">
+			<div data-ui="kit">
 				<ErrorLine text={hold.kind === "failed" ? hold.error : undefined} />
 			</div>
 			<Share here={here} inSheet workspace={session} />

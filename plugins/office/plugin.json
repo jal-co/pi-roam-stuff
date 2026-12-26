@@ -6,6 +6,7 @@
 	"description": "Shows Word documents, spreadsheets, slides and CSV files in Files, and lets agents read and write them.",
 	"icon": "description",
 	"requires": [
+		"jalco.kit",
 		"pi.chrome",
 		"pi.coding",
 		"pi.commands",

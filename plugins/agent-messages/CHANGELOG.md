@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- It draws with the Components plugin, which has to be installed first.
+
 ## [0.1.0]
 
 ### Added

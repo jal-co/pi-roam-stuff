@@ -385,7 +385,7 @@ export function DispatchForm(props: DispatchProps) {
 	const root = pi.kind === "ready" ? pi.held.data.info.workspace : undefined;
 	if (!refreshing && status === "resolved" && mine)
 		return (
-			<div data-ui="command">
+			<div data-ui="kit">
 				<Button asChild size="sm" variant="outline">
 					<a href={links.href({ kind: "workspace", workspace: mine.session }, IN_CODING)}>Open the session</a>
 				</Button>
@@ -395,7 +395,7 @@ export function DispatchForm(props: DispatchProps) {
 	if (!(canAnswer || refreshing) || root === undefined) return null;
 	return (
 		// `data-ask-dock`: Ask stands it stacked on the composer while it waits, where it can't scroll away.
-		<div data-ask-dock="" data-ui="command" style={{ display: "contents" }}>
+		<div data-ask-dock="" data-ui="kit" style={{ display: "contents" }}>
 			<div className="flex w-full flex-col gap-3 font-sans text-sm text-foreground">
 			<ErrorLine text={failed ? "Launched, but the coordinator wasn't told. Press Finish launching." : undefined} />
 			<OnBoard

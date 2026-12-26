@@ -10,7 +10,6 @@ import { FromCommand } from "./for-home.ts";
 import { DispatchForm } from "./launch.tsx";
 import { Says } from "./board-says.tsx";
 import { TeardownForm } from "./teardown.tsx";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 import { BOARD_ROW, COMMAND_SECTION, ENDINGS_SECTION } from "./rail.tsx";
 

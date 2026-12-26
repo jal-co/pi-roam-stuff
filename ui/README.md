@@ -1,6 +1,7 @@
 # The kit
 
-shadcn/ui in Pi Roam's colours, for every plugin here. `npm run build` puts into each plugin's `kit/` only what it imports.
+shadcn/ui in Pi Roam's colours, for every plugin here. The components run once, in the [`jalco.kit`](../plugins/kit) plugin, and
+`npm run build` gives each plugin a `kit/` that names the ones it imports. A plugin not in `SHARING` in `build.mjs` gets a copy.
 `npm run build -- <scope> <folder>` builds it into one plugin that lives elsewhere; `<scope>` is its `data-ui`.
 
 `src/components/ui` is shadcn's own code. These are made here, in `src/components` and `src/lib`:

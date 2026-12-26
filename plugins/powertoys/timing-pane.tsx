@@ -442,7 +442,7 @@ function TimingSessionHost({
 
 function Shell({ state, children }: { readonly state: string; readonly children: ReactNode }) {
 	return (
-		<div data-ui="powertoys" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<div className="flex h-full flex-col gap-3 bg-background p-4 text-sm text-foreground" data-timing-pane={state}>
 				{children}
 			</div>
@@ -729,7 +729,7 @@ export function TimingWaterfallView({
 	const hasAnySubagents = totalSubagents > 0 || (latestPage?.conversations?.some((c) => !c.main) ?? false);
 
 	return (
-		<div data-ui="powertoys" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<section aria-label={t("timingPaneTitle")} className={styles.pane} data-timing-pane="ready">
 				<header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b py-1.5 ps-3 pe-2">
 					<span

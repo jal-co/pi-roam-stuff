@@ -1,4 +1,3 @@
-import "./kit/kit.css";
 import "./powertoys.css";
 import {
 	BACKGROUND_CONTEXT,
@@ -509,7 +508,7 @@ function PowertoysPreferenceSection() {
 	const owner = me?.kind === "person" && me.owner;
 	return (
 		<div data-powertoys-settings="">
-			<div data-ui="powertoys">
+			<div data-ui="kit">
 				<p className="px-1.5 pb-4 text-muted-foreground text-sm">{t("sectionLead")}</p>
 			</div>
 			<RowList>

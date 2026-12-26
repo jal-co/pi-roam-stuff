@@ -19,7 +19,6 @@ import { cards } from "./map-interaction.ts";
 import type { SystemMapFocus, SystemMapSpec } from "./map-schema.ts";
 import { renderSystemMapSvg } from "./map-svg.ts";
 import { cursorColor } from "./presence-cursor.tsx";
-import "./kit/kit.css";
 import { ActivityIcon, Button, CodeIcon, DownloadIcon } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { Presence, useLiveCursors } from "./presence.web.tsx";
@@ -195,7 +194,7 @@ function MapPane({ held, session }: Pick<Props, "held"> & { session: boolean }) 
 	const resolvedAgentIdentity =
 		guide?.identity ?? streamedAgentIdentity ?? viewers.find((v) => v.by.kind === "agent")?.identity ?? "agent";
 	return (
-		<div data-ui="systemmap" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<div
 				className="@container/map flex size-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background text-sm text-foreground"
 				data-systemmap=""

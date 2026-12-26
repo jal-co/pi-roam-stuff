@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // The forms in a conversation's dock, in a real page: stacked on the composer, and back down behind it once settled.
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -16,7 +17,7 @@ const SHEET = `document.querySelector("${SLOT} > section:not([data-leaving])")`;
 it("a form comes out of the composer, takes its words as a note and goes back down", { skip: BROWSER_SKIP, timeout: 120_000 }, async () => {
 	const folder = await mkdtemp(join(tmpdir(), "ask-dock-"));
 	const page = await openPage(
-		{ plugins: [new URL("..", import.meta.url).pathname.replace(/\/$/, ""), TEST_MODEL_PROVIDER], as: machineOwner, viewport: { width: 1280, height: 860, phone: false }, colorScheme: "dark" },
+		{ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), new URL("..", import.meta.url).pathname.replace(/\/$/, ""), TEST_MODEL_PROVIDER], as: machineOwner, viewport: { width: 1280, height: 860, phone: false }, colorScheme: "dark" },
 		context,
 	);
 	const { server, browser } = page;

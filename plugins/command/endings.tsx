@@ -104,7 +104,7 @@ export function Endings({ root, thing }: { readonly root: WorkspaceId; readonly 
 	};
 
 	return (
-		<div data-ui="command" data-command-endings="">
+		<div data-ui="kit" data-command-endings="">
 			<SidebarMenu className="font-sans">
 				<SidebarMenuItem>
 					<SidebarMenuButton size="sm" className="text-muted-foreground pointer-coarse:h-11" onClick={() => setFinding(true)}>

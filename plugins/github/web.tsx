@@ -8,7 +8,6 @@ import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { composerPart, SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { GithubToolsKind, WATCH_SWITCHES } from "./contract.ts";
 import { PullRequestPane } from "./contract.web.ts";
-import "./kit/kit.css";
 import { messages } from "./messages.ts";
 import { paneRoute } from "./pane-route.ts";
 import { githubPlugin } from "./plugin.ts";

@@ -15,6 +15,7 @@ import { type FoundPullRequest, PullRequestFinder } from "../contract.ts";
 import { PullRequestSource, type PullRequestSubject } from "../pr-find-source.tsx";
 import githubWeb from "../web.tsx";
 import { mentionTypesFacet, piKeysStandIn } from "./page-registries.ts";
+import kitWeb from "../../kit/web.tsx";
 
 const session = ids.session("s-fix");
 
@@ -66,7 +67,7 @@ async function opened(answer: (query: string) => FoundPullRequest[]): Promise<{ 
 				},
 			],
 			builtIns: ["things", "transcript", "preferences", "commands"],
-			facets: [mentionTypesFacet, { name: "atlas.github", facet: githubWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, mentionTypesFacet, { name: "atlas.github", facet: githubWeb }],
 		},
 		context,
 	);

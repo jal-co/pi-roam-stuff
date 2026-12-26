@@ -11,6 +11,7 @@ import { waitFor } from "@testing-library/dom";
 import { type SavedSecret, SecretsApp, SecretsBoard } from "../contract.ts";
 import { SavedSecretsScreen, SecretsAppView } from "../secrets-app.tsx";
 import { SecretsRailEntry } from "../secrets-rail-entry.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 const NOW = Date.parse("2026-12-22T02:12:00Z");
 const ROWS: readonly SavedSecret[] = [
@@ -43,7 +44,7 @@ const ROWS: readonly SavedSecret[] = [
 	},
 ];
 
-const PAGE_OPTIONS = { builtIns: ["things"] } as const;
+const PAGE_OPTIONS = { builtIns: ["things"], facets: [{ name: "jalco.kit", facet: kitWeb }] };
 // Radix listens through `EventTarget.prototype`, which is Node's here and refuses the page's elements.
 globalThis.EventTarget = document.defaultView!.EventTarget;
 
@@ -180,6 +181,7 @@ it("loads saved secrets once, without reloading when the pending state settles",
 	page = await pageStandIns(
 		{
 			as: { person: ids.person("owner"), name: "Owner", owner: true },
+			facets: PAGE_OPTIONS.facets,
 			serve: [board],
 		},
 		context,

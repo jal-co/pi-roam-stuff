@@ -19,7 +19,7 @@ const SHOTS = process.env.COMMAND_SHOTS;
 
 it("shows a goal's plan among the tasks", { skip: BROWSER_SKIP }, async () => {
 	const folder = await realpath(await mkdtemp(join(tmpdir(), "command-goals-")));
-	const page = await openPage({ plugins: [ROOT, THEME], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const page = await openPage({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, THEME], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" }, context);
 	const { server: t, browser } = page;
 	try {
 		const by = { kind: "person", person: page.as.person } as const;

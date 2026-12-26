@@ -15,6 +15,7 @@ import { PullRequestAt } from "../pr-pane.tsx";
 import githubWeb from "../web.tsx";
 import { DETAILS, OPEN_VIEW } from "./fixtures.ts";
 import { mentionTypesFacet } from "./page-registries.ts";
+import kitWeb from "../../kit/web.tsx";
 
 const session = ids.session("s1");
 const conversation = ids.conversation("1");
@@ -103,7 +104,7 @@ async function open(
 			// The registries the plugin's page facet contributes to (session and composer parts), and theirs.
 			builtIns: ["things", "transcript", "preferences"],
 			// The mentions plugin's registry, which the plugin's page facet adds its pull request rows to.
-			facets: [mentionTypesFacet, { name: "atlas.github", facet: githubWeb }],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, mentionTypesFacet, { name: "atlas.github", facet: githubWeb }],
 			viewport,
 		},
 		context,

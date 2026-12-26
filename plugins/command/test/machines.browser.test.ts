@@ -42,7 +42,7 @@ it("shows what runs by who started it, and stops only what it may", { skip: BROW
 	const [sale, long] = [folder("worktrees/shop/spring-sale"), folder(`worktrees/shop/${"averylongunbrokenname".repeat(5)}`)];
 	const pids: number[] = [];
 	const page = await openPage(
-		{ plugins: [at("../"), at("../../jalco-sidebar/"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: { ...DESKTOP, width: 1280, height: 800 }, colorScheme: "dark" },
+		{ plugins: [at("../../kit/"), at("../"), at("../../jalco-sidebar/"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: { ...DESKTOP, width: 1280, height: 800 }, colorScheme: "dark" },
 		context,
 	);
 	const { server: t, browser } = page;
@@ -112,10 +112,10 @@ it("shows what runs by who started it, and stops only what it may", { skip: BROW
 		const link = `[...document.querySelectorAll("[data-coding-rail] a")].find((each) => each.textContent.startsWith("Board"))`;
 		await browser.wait(`${link} !== undefined`);
 		await browser.evaluate(`${link}.click()`);
-		const tab = `[...document.querySelectorAll("[data-ui=command] [role=tab]")].find((each) => each.textContent === "Machines")`;
+		const tab = `[...document.querySelectorAll("[data-ui=kit] [role=tab]")].find((each) => each.textContent === "Machines")`;
 		await browser.wait(`${tab} !== undefined`);
 		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
-		const section = (title: string) => `document.querySelector('[data-ui=command] section[aria-label="${title}"]')`;
+		const section = (title: string) => `document.querySelector('[data-ui=kit] section[aria-label="${title}"]')`;
 		const card = (name: string) => `document.querySelector('[data-machine="${name}"]')`;
 		await browser.wait(`${section("old-banner")} !== null && ${section("Fix the login")} !== null`);
 		await browser.wait(`${card("Laptop")}?.textContent.includes("Offline")`);
@@ -124,7 +124,7 @@ it("shows what runs by who started it, and stops only what it may", { skip: BROW
 		assert.doesNotMatch((await browser.evaluate(`${section("Fix the login")}.textContent`)) as string, /Stale/);
 		assert.equal(await browser.evaluate(`${section("Pi Roam")}.querySelectorAll("button").length`), 0, "no Stop for Pi Roam");
 		const fits = async (name: string) =>
-			assert.equal(await browser.evaluate(`[...document.querySelectorAll('[data-ui=command] main *, [data-machine] *, [data-ui=command] section *, [role=dialog] *')].some((each) => each.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(each).position !== "absolute")`), false, `fits: ${name}`);
+			assert.equal(await browser.evaluate(`[...document.querySelectorAll('[data-ui=kit] main *, [data-machine] *, [data-ui=kit] section *, [role=dialog] *')].some((each) => each.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(each).position !== "absolute")`), false, `fits: ${name}`);
 		for (const [name, size] of [["1280", { ...DESKTOP, width: 1280, height: 800 }], ["962", { ...DESKTOP, width: 962, height: 676 }], ["320", { ...PHONE, width: 320 }], ["390", { ...PHONE, width: 390 }]] as const) {
 			await browser.size(size);
 			await browser.evaluate(`document.activeElement?.blur()`);
@@ -132,7 +132,7 @@ it("shows what runs by who started it, and stops only what it may", { skip: BROW
 			await fits(name);
 		}
 
-		const pick = (name: string) => `[...document.querySelectorAll("[data-ui=command] [role=tab]")].find((each) => each.textContent.startsWith("${name}"))`;
+		const pick = (name: string) => `[...document.querySelectorAll("[data-ui=kit] [role=tab]")].find((each) => each.textContent.startsWith("${name}"))`;
 		// Every tab can be scrolled to on a phone.
 		for (const name of ["Inbox", "Machines"]) {
 			await browser.evaluate(`${pick(name)}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
@@ -157,7 +157,7 @@ it("shows what runs by who started it, and stops only what it may", { skip: BROW
 		await browser.settled("[role=dialog]");
 		await shot("stop-1280");
 		await press("Stop");
-		await browser.wait(`[...document.querySelectorAll("[data-ui=command] [role=status]")].some((each) => each.textContent.includes("is stopped."))`);
+		await browser.wait(`[...document.querySelectorAll("[data-ui=kit] [role=status]")].some((each) => each.textContent.includes("is stopped."))`);
 		assert.deepEqual([chats, left, roam].map(alive), [true, false, true]);
 		await browser.wait(`${section("old-banner")} === null && ${section("Fix the login")} !== null`);
 		await shot("stopped-1280");
