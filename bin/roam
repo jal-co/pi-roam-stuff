@@ -165,7 +165,7 @@ install_kit() { [ ! -d "$REPO/plugins/kit" ] || pi_roam plugin install "$REPO/pl
 
 install_plugins() {
 	local plugin
-	for plugin in kit pierre-theme ask command agent-messages alerts jalco-sidebar github roam-secrets autocompact claude-relay hide-secrets guardrails; do
+	for plugin in kit pierre-theme ask command agent-messages alerts jalco-sidebar github onepassword roam-secrets autocompact claude-relay hide-secrets guardrails; do
 		pi_roam plugin install "$REPO/plugins/$plugin" --yes >/dev/null || fail "$plugin wasn't installed"
 	done
 	check_plugins

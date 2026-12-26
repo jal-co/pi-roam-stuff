@@ -57,6 +57,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [PowerToys](plugins/powertoys) | How long each turn, tool and subagent took, meters of the machine in the sidebar, pane buttons, and files dropped into terminals | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
 | [Guardrails](plugins/guardrails) | A small model checks commits, pushes, deletes and the like against what you asked for. What you didn't ask for waits for your yes |  |
 | [Hide secrets](plugins/hide-secrets) | API keys, tokens and passwords are hidden before a chat stores them or a model reads them |  |
+| [1Password](plugins/onepassword) | Agents use what is in your 1Password without seeing it: they name an item, and you allow it once, for the chat or always |  |
 | [Roam Secrets](plugins/roam-secrets) | An agent asks for a password or token and uses it without seeing it | [haytham](https://github.com/haytham818/pi-roam-plugins) |
 
 [`ui/`](ui) is the shadcn/ui kit they are all drawn with, and [`shared/`](shared) the code several of them have a copy
@@ -73,7 +74,7 @@ pi-roam plugin install "$PWD/plugins/kit"           # the components the others 
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, github, roam-secrets, autocompact, claude-pool, claude-relay
+# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, github, onepassword, roam-secrets, autocompact, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach
@@ -96,13 +97,7 @@ new one doesn't start. On a Mac the Pi Roam app updates itself, and `bin/roam se
 
 Command works without either of these; the tabs that need them say what is missing.
 
-- **Linear.** The server reads your issues with a personal API key it gets from [1Password's CLI](https://developer.1password.com/docs/cli/).
-  Put a reference to it, never the key, in `~/.rex/linear.json`, with each team's repository folder if you like:
-
-  ```json
-  { "tokenRef": "op://Vault/Item/credential", "repositories": { "ENG": "/Users/you/dev/app" } }
-  ```
-
+- **Linear.** On **Issues**, press **Set up Linear**: choose your personal API key from [1Password](plugins/onepassword), or paste it.
 - **Pull requests.** Their states come from the [GitHub CLI](https://cli.github.com): `gh auth login`.
 
 Then open **Board** in the sidebar and press **Make the coordinator**. Its rules (`plugins/command/brief.ts`) are written

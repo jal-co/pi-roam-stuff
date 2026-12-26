@@ -2,6 +2,9 @@
 
 - It draws with the Components plugin, which has to be installed first.
 - Back closes the open dialog and keeps the page.
+- With the 1Password plugin installed, the saved secrets are listed on its Secrets page, and this one's entry is gone from
+  the sidebar.
+- Agents are told to use that plugin first.
 
 ## [0.2.0]
 

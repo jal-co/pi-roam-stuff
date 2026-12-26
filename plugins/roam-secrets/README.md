@@ -6,11 +6,11 @@ An agent asks you for a password or a token in a dialog and uses it in a command
 
 The request waits until you answer or its time runs out. You choose where the value is remembered (this conversation, or
 Global) and for how long: one use (the default), 10 minutes, a day, a month, or for good. Values live in Pi's vault
-(`pi.secrets`); only the session's worker gets one, for `run`, which hides it in the output. Agents are told to read
-[1Password](https://developer.1password.com/docs/cli/) with `op` first and to ask here only when it can't help.
+(`pi.secrets`); only the session's worker gets one, for `run`, which hides it in the output. Agents are told to try
+[1Password](../onepassword) first and to ask here only when it can't help.
 
 **Saved secrets**, in the sidebar, lists what is remembered: names, places and when each ends, never a value. Only the
-Pi's owner can open it, and remove one.
+Pi's owner can open it, and remove one. With [1Password](../onepassword) installed they are on its **Secrets** page instead.
 
 ## Tools
 
