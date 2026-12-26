@@ -1,7 +1,6 @@
 ---
 name: pi-roam-plugin-ui
 description: Decide where a Pi Roam plugin's interface lives, which control it uses and how it behaves on Back, focus, loading and send. Use when building, changing or reviewing what a Pi Roam plugin draws.
-disable-model-invocation: true
 ---
 
 # Pi Roam plugin UI
