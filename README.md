@@ -36,7 +36,8 @@ They are built for one person's setup and change often. Take what is useful; exp
 | [Usage](plugins/usage) | Tokens, cost and prompt cache of the last 7 or 30 days, by model | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
 | [System Map](plugins/systemmap) | Maps of how services connect, which people and agents read and change together | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
 
-[`ui/`](ui) is the shadcn/ui kit they are all drawn with.
+[`ui/`](ui) is the shadcn/ui kit they are all drawn with. [`skills/`](skills) has what I have agents read before they
+draw anything in a plugin.
 
 ## Setup
 
