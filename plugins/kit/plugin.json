@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jalco.kit",
+	"version": "0.1.0",
+	"title": "Components",
+	"description": "The shadcn/ui components other plugins draw with, in the colours of the theme that is on. Plugins that require it show nothing while it is off.",
+	"icon": "widgets"
+}

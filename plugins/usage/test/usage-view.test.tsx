@@ -18,6 +18,7 @@ import {
 } from "../contract.ts";
 import { scaleFor } from "../numbers.ts";
 import { UsageSidePane } from "../usage-pane.tsx";
+import kitWeb from "../../kit/web.tsx";
 import usageWeb from "../web.tsx";
 
 const pi = ids.workspace("pi");
@@ -151,7 +152,7 @@ let page: PageStandIns | undefined;
 afterEach(async () => {
 	await page?.close(context);
 	page = undefined;
-	for (const portal of document.querySelectorAll('body > [data-ui="usage"]')) portal.remove();
+	for (const portal of document.querySelectorAll('body > [data-ui="kit"]')) portal.remove();
 });
 
 async function mountUsage(
@@ -180,7 +181,10 @@ async function mountUsage(
 				},
 			],
 			builtIns: ["things", "chrome", "preferences", "sessions", "transcript", "mentions", "layout", "coding"],
-			facets: [{ name: "jalco.usage", facet: usageWeb }],
+			facets: [
+				{ name: "jalco.kit", facet: kitWeb },
+				{ name: "jalco.usage", facet: usageWeb },
+			],
 			address,
 		},
 		context,

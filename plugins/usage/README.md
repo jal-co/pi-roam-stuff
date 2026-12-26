@@ -10,6 +10,8 @@ still have been cached.
 
 ## Install
 
+It draws with [Components](../kit), so install that first.
+
 ```sh
 pi-roam plugin install "$PWD/plugins/usage"
 ```

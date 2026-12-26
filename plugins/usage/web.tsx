@@ -30,7 +30,6 @@ import { useLayoutEffect } from "react";
 import { messages, UsagePaneClose, UsagePanePreference } from "./contract.ts";
 import { UsagePane } from "./contract.web.ts";
 import { UsageIcon } from "./icon.tsx";
-import "./kit/kit.css";
 import { ErrorLine } from "./kit/kit.js";
 import { closableSidePaneIds } from "./pane-close.ts";
 import { usagePlugin } from "./plugin.ts";
@@ -134,7 +133,7 @@ function UsagePreferenceSection() {
 	const action = useAction();
 	return (
 		<div data-usage-settings="">
-			<div data-ui="usage">
+			<div data-ui="kit">
 				<p className="px-1.5 pb-4 text-muted-foreground text-sm">{t("sectionLead")}</p>
 			</div>
 			<RowList>

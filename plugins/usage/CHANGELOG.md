@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - The numbers of a model can be selected and copied. The first read says that it is loading, where it showed grey boxes.
+- It draws with the Components plugin, which has to be installed first.
 
 ## [0.1.0]
 

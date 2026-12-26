@@ -10,7 +10,10 @@ import { build } from "esbuild";
 
 const here = new URL("./", import.meta.url);
 /** Each plugin by its scope's name: its folder under `plugins/`. */
-const PLUGINS = { ask: "ask", autocompact: "autocompact", command: "command", github: "github", guardrails: "guardrails", home: "home-page", messages: "agent-messages", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
+const PLUGINS = { ask: "ask", autocompact: "autocompact", command: "command", github: "github", guardrails: "guardrails", home: "home-page", kit: "kit", messages: "agent-messages", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
+/** The plugins that draw with the running `jalco.kit` instead of a copy: their `kit.js` only names its components, and its
+ * sheet holds their classes. */
+const SHARING = ["usage"];
 /** `npm run build -- <scope> <folder>`: only the plugin in that folder, which may be outside this repository. */
 const [only, elsewhere] = process.argv.slice(2);
 const targets = elsewhere === undefined ? Object.entries(PLUGINS).map(([name, at]) => [name, new URL(`../plugins/${at}/`, here)]) : [[only, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", elsewhere)}/`)]];
@@ -45,12 +48,27 @@ function usedBy(folder) {
 	}
 	return [...names].sort();
 }
+const kebab = (name) => name.replace(/(?!^)([A-Z])/g, "-$1").toLowerCase();
+/** What `kit.js` is built from. */
+function contentsOf(name, folder) {
+	if (name === "kit") return 'export * from "./src/index.ts";';
+	const used = usedBy(folder);
+	if (!SHARING.includes(name)) return `export { ${used.join(", ")} } from "./src/index.ts";`;
+	const components = used.filter((each) => /^[A-Z]/.test(each));
+	const rest = used.filter((each) => !components.includes(each));
+	return [
+		'import { plugin } from "@earendil-works/pi-roam/v1/web";',
+		'const kit = plugin("jalco.kit");',
+		...components.map((each) => `export const ${each} = kit.component("${kebab(each)}");`),
+		`export { ${rest.join(", ")} } from "./src/index.ts";`,
+	].join("\n");
+}
 for (const [name, folder] of targets) {
 	const out = new URL("kit/", folder);
 	mkdirSync(out, { recursive: true });
 	const { metafile } = await build({
 		absWorkingDir: new URL(here).pathname,
-		stdin: { contents: `export { ${usedBy(folder).join(", ")} } from "./src/index.ts";`, resolveDir: new URL(here).pathname },
+		stdin: { contents: contentsOf(name, folder), resolveDir: new URL(here).pathname },
 		metafile: true,
 		plugins: [unused, host],
 		outfile: new URL("kit.js", out).pathname,
@@ -65,14 +83,19 @@ for (const [name, folder] of targets) {
 		logLevel: "warning",
 	});
 	writeFileSync(new URL("kit.d.ts", out), readFileSync(new URL("node_modules/.kit.d.ts", here)));
+	if (SHARING.includes(name)) {
+		rmSync(new URL("kit.css", out), { force: true });
+		continue;
+	}
 	// Only the components that made it into the bundle: the others' classes would go unused.
 	const [{ inputs }] = Object.values(metafile.outputs);
 	const sources = Object.entries(inputs)
 		.filter(([file, { bytesInOutput }]) => file.startsWith("src/components/") && bytesInOutput > 100)
 		.map(([file]) => `@source "./${file.slice(4)}";`)
 		.join("\n");
+	const scanned = name === "kit" ? SHARING.map((each) => new URL(`../plugins/${PLUGINS[each]}/`, here)) : [folder];
 	const input = new URL("src/.build.css", here);
-	writeFileSync(input, `@import "./theme.css";\n${sources}\n@source "${folder.pathname}*.tsx";\n`);
+	writeFileSync(input, `@import "./theme.css";\n${sources}\n${scanned.map((each) => `@source "${each.pathname}*.tsx";`).join("\n")}\n`);
 	run("tailwindcss", "-i", "src/.build.css", "-o", new URL("kit.css", out).pathname);
 	rmSync(input);
 	const css = readFileSync(new URL("kit.css", out), "utf8").replace(/:root,\s*:host/g, "[data-ui]").replaceAll("[data-ui]", `[data-ui="${name}"]`).replaceAll("kit-scope", name);

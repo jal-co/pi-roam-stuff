@@ -6,6 +6,7 @@
 	"description": "Tokens and cost of the last 30 days by model, and prompts paid for twice, counted on this machine.",
 	"icon": "monitoring",
 	"requires": [
+		"jalco.kit",
 		"pi.chrome",
 		"pi.coding",
 		"pi.commands",

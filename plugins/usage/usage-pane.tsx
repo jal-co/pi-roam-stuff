@@ -19,7 +19,7 @@ function Pane({
 }) {
 	const { t } = useMessages(messages);
 	return (
-		<div data-ui="usage" style={{ display: "contents" }}>
+		<div data-ui="kit" style={{ display: "contents" }}>
 			<section
 				aria-busy={busy}
 				aria-label={t("paneTitle")}

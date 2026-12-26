@@ -32,6 +32,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | Plugin | What it does |
 | --- | --- |
 | [Pierre Dark](plugins/pierre-theme) | A near-black theme with Geist, its own composer controls and model picker, and Share on the tab row |
+| [Components](plugins/kit) | The shadcn/ui components, running once for the plugins that draw with them. Usage needs it |
 
 **Models and limits**
 
