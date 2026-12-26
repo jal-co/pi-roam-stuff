@@ -1,6 +1,5 @@
 /**
- * Claude's bloom from Simple Icons (https://simpleicons.org, `claude.svg`, CC0 1.0), in the colour the Claude (pool)
- * provider's own mark has.
+ * Claude's bloom from Simple Icons (https://simpleicons.org, `claude.svg`, CC0 1.0), in Claude's own colour.
  */
 export const CLAUDE = "#D97757";
 

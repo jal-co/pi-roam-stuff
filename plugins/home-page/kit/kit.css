@@ -245,9 +245,6 @@
   .mt-1\.5 {
     margin-top: calc(var(--spacing) * 1.5);
   }
-  .mt-3 {
-    margin-top: calc(var(--spacing) * 3);
-  }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
   }
@@ -313,9 +310,6 @@
   .h-9 {
     height: calc(var(--spacing) * 9);
   }
-  .h-10 {
-    height: calc(var(--spacing) * 10);
-  }
   .h-60 {
     height: calc(var(--spacing) * 60);
   }
@@ -354,9 +348,6 @@
   }
   .shrink-0 {
     flex-shrink: 0;
-  }
-  .-rotate-90 {
-    rotate: calc(90deg * -1);
   }
   .animate-pulse {
     animation: var(--animate-pulse);
@@ -510,9 +501,6 @@
   .bg-clip-padding {
     background-clip: padding-box;
   }
-  .stroke-input {
-    stroke: var(--input);
-  }
   .p-2 {
     padding: calc(var(--spacing) * 2);
   }
@@ -628,9 +616,6 @@
   }
   .text-secondary-foreground {
     color: var(--foreground);
-  }
-  .text-warning {
-    color: var(--warning);
   }
   .tabular-nums {
     --tw-numeric-spacing: tabular-nums;

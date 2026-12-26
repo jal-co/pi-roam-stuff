@@ -1,6 +1,6 @@
 // The model that checks. Pi Roam gives a session's code only the models its chats run on, so the reviewer's is asked of
 // its provider here, as Pi Roam's own requests are: the kind's request code, the model's definition, the provider's auth.
-// That works for providers other plugins bring (the Claude pool). Where none has it or it fails, the chat's own model
+// That works for providers other plugins bring (Claude relay). Where none has it or it fails, the chat's own model
 // checks.
 
 import type { Context, contribute, Provider } from "@earendil-works/pi-roam/v1";

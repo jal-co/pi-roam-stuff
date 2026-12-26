@@ -1,7 +1,5 @@
 import type { ConversationInfo } from "@earendil-works/pi-roam/v1/sessions";
 
-const MINUTE = 60_000;
-
 export function greeting(name: string | undefined, hour: number): string {
 	const hello = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
 	const first = name?.trim().split(/\s+/)[0];
@@ -22,15 +20,6 @@ export function summary(waiting: number, working: number): string {
 				? "One session is working."
 				: `${working} sessions are working.`;
 	return `${waits} ${works}`;
-}
-
-/** How long `ms` is, in its two largest units. */
-export function length(ms: number): string {
-	const minutes = Math.max(1, Math.round(ms / MINUTE));
-	if (minutes < 60) return `${minutes}m`;
-	const hours = Math.floor(minutes / 60);
-	if (hours < 24) return minutes % 60 === 0 ? `${hours}h` : `${hours}h ${minutes % 60}m`;
-	return hours % 24 === 0 ? `${hours / 24}d` : `${Math.floor(hours / 24)}d ${hours % 24}h`;
 }
 
 /** What a working conversation does now. */
