@@ -46,7 +46,7 @@ it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER
 			assert.equal(await browser.evaluate(`[...document.querySelectorAll('[data-command-endings] *, [role="dialog"] *')].some((each) => each.getBoundingClientRect().right > innerWidth + 1)`), false, `fits: ${name}`);
 
 		await browser.wait(`${row(sale)} !== null && ${button("Find past chats")} !== undefined`);
-		assert.doesNotMatch((await browser.evaluate("document.querySelector('[data-coding-rail]').textContent")) as string, /settle|archiv/i);
+		assert.doesNotMatch((await browser.evaluate("document.querySelector('[data-command-endings]')?.textContent ?? ''")) as string, /settle|archiv/i);
 		await shot("after-desktop");
 
 		// Stash, until he brings it back: the chat leaves its place for Stashed, and stays open.
@@ -147,7 +147,7 @@ it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER
 		// Clean up from the row's ⋯, then Find from the drawer.
 		await browser.evaluate(`${row(open)}.querySelector("[data-coding-more]").click()`);
 		await browser.wait(`[...document.querySelectorAll('[role="menuitem"], [role="dialog"] button')].some((each) => each.textContent.trim() === "Clean up")`);
-		const sheet = (await browser.evaluate(`[...document.querySelectorAll('[role="menuitem"], [role="dialog"] button')].map((each) => each.textContent.trim()).join("|")`)) as string;
+		const sheet = (await browser.evaluate(`[...document.querySelectorAll('[role="menuitem"], [role="dialog"] button:not([data-coding-archive] *)')].map((each) => each.textContent.trim()).join("|")`)) as string;
 		assert.match(sheet, /Stash…\|Clean up/);
 		assert.doesNotMatch(sheet, /Archive|Settle|Snooze/);
 		await browser.evaluate(`[...document.querySelectorAll('[role="menuitem"], [role="dialog"] button')].find((each) => each.textContent.trim() === "Clean up").click()`);

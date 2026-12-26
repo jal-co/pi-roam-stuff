@@ -4,6 +4,7 @@ import {
 	allow,
 	checkValue,
 	constant,
+	contribute,
 	defineFacet,
 	deny,
 	invalid,
@@ -13,11 +14,13 @@ import {
 	type Static,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
-import { admitOwner, serveRequestTypes, thingServer } from "@earendil-works/pi-roam/v1/server";
+import { admitOwner, ServerRuntime, serveRequestTypes, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { AccountKind, Allow, Page, Use, UseItem } from "./contract.ts";
 import { serveKeeper } from "./keeper.ts";
 import { messages } from "./messages.ts";
 import { Keeper } from "./own.server.ts";
+import { onePasswordPlugin } from "./plugin.ts";
+import { ReadSecret } from "./read-secret.ts";
 
 const WORKER: Admission<Record<never, never>> = allow({});
 const NOT_WORKER = deny("onepassword: only this session's worker uses its secrets", messages.message("notWorker"));
@@ -29,35 +32,41 @@ export default defineFacet((host, self) => {
 	thingServer(host, AccountKind, { implement: () => ({}) });
 	serveKeeper(host);
 
+	contribute(host, onePasswordPlugin.id("reader"), (self) => {
+		const keeper = self.get(Keeper, {});
+		const runtime = self.registry(ServerRuntime);
+		self.contribute(ReadSecret, (reference, context) => runtime.value.host.root((server) => keeper.read({ reference }, server), context));
+	});
+
 	host.serve(
 		Allow,
 		(_params, _principal, _admitted, self) => {
 			const keeper = self.get(Keeper, {});
 			return {
-			allow: async ({ request, how }, ctx) => {
-				const asked = await ctx.get(Request, { request });
-				try {
-					const view = await withTicks(asked, "view")?.read({}, ctx);
-					const respond = withTicks(asked, "respond");
-					if (respond === undefined || !view || view.type !== UseItem.name || view.outcome !== null || !view.canAnswer) throw notOpen();
-					if (checkValue(UseItem.input, view.input) !== undefined) throw notOpen();
-					const { items, command } = view.input as Static<typeof UseItem.input>;
-					const yes = { session: view.workspace as SessionId, how, command, items };
-					// Kept before the answer, which wakes the command.
-					await keeper.allow(yes, ctx);
-					const outcome = await respond.answer({ answer: { allow: how } }, ctx).catch(async (error: unknown) => {
-						await keeper.takeBack(yes, ctx);
-						throw error;
-					});
-					if (outcome?.kind !== "resolved") {
-						await keeper.takeBack(yes, ctx);
-						throw notOpen();
+				allow: async ({ request, how }, ctx) => {
+					const asked = await ctx.get(Request, { request });
+					try {
+						const view = await withTicks(asked, "view")?.read({}, ctx);
+						const respond = withTicks(asked, "respond");
+						if (respond === undefined || !view || view.type !== UseItem.name || view.outcome !== null || !view.canAnswer) throw notOpen();
+						if (checkValue(UseItem.input, view.input) !== undefined) throw notOpen();
+						const { items, command } = view.input as Static<typeof UseItem.input>;
+						const yes = { session: view.workspace as SessionId, how, command, items };
+						// Kept before the answer, which wakes the command.
+						await keeper.allow(yes, ctx);
+						const outcome = await respond.answer({ answer: { allow: how } }, ctx).catch(async (error: unknown) => {
+							await keeper.takeBack(yes, ctx);
+							throw error;
+						});
+						if (outcome?.kind !== "resolved") {
+							await keeper.takeBack(yes, ctx);
+							throw notOpen();
+						}
+						return null;
+					} finally {
+						asked.release();
 					}
-					return null;
-				} finally {
-					asked.release();
-				}
-			},
+				},
 			};
 		},
 		{ admit: admitOwner, untraced: true },

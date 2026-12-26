@@ -17,14 +17,16 @@ the **Coordinator**, the chat that runs it ("the Command session" in the code an
 - **Keys** are rex-linear's; `?` lists them, and each row's menu has its own. Not here: Force clean up, Machine, goals and
   delivery batches, and Today's brief and list modes.
 
-The server reads Linear itself (`linear.ts`), every five minutes while the board shows, with the key behind the
-1Password reference in `~/.config/roam/linear.json`, read with `op` and kept in memory. Pull requests come from `gh`.
+The server reads Linear itself (`linear.ts`), every five minutes while the board shows, with the key set
+in **Linear settings** on the Issues tab (`linear-keep.ts`): a 1Password item where [1Password](../onepassword) is installed, else
+a key you paste, kept in Pi's vault. Each team's repository folder is set there too. Without a key there, the file
+`~/.config/roam/linear.json` counts (`tokenRef`, `repositories`). Pull requests come from `gh`.
 
 **Worktrees** (`checkout.ts`). Launch runs each step on the machine picked and shows it: find the repository, `git fetch`,
 then `git worktree add` for the task's branch from the default remote branch, in
 `~/worktrees/<repo>-<first 12 of the main checkout's sha256>/<branch>-<random id>`. A branch with a worktree keeps
 it, wherever that is; one whose main checkout is on it stops, since a task never works there. The folder is remembered per team and
-machine; the config's are read within the home (`~/dev/platform`), and one not on the machine is looked for in `~/dev`,
+machine; Linear settings' are read within the home (`~/dev/platform`), and one not on the machine is looked for in `~/dev`,
 `~/code`, `~/src` and `~` by name and origin, or cloned from the address of the checkout on this device. When the modal opens it looks on each machine (the same find
 step, which changes nothing) and picks one: the dispatch's, else one with the branch's worktree, else the one the team
 last launched on, else the first with the repository; each machine's card says what it found. The task keeps

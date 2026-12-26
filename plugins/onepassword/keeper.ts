@@ -104,6 +104,15 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 					if (!spent) throw refuse();
 					return values;
 				},
+				read: async ({ reference }, ctx) => {
+					const [vault, name, ...rest] = reference.replace(/^op:\/\//, "").split("/");
+					const of = (all: readonly ItemRow[]) => all.find((row) => (row.vault === vault || row.vaultName === vault) && (row.item === name || row.title === name));
+					const row = of(await items(false, ctx)) ?? of(await items(true, ctx));
+					if (row === undefined) throw no("no item has this reference");
+					const field = fieldOf(await readFields(row, await signInToken(ctx)), rest.at(-1));
+					if (typeof field === "string") throw no(`"${row.title}": ${field}`);
+					return field.value;
+				},
 				allow: async ({ session, how, command, items: rows }, ctx) => {
 					await change((draft) => allow(draft, how, session, command, rows, epochNow()), ctx);
 					return null;

@@ -15,7 +15,7 @@ import {
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { type InstructionsId, InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
 import { AgentConversation, ROOT_MAIN, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { useAction, useHeld, useLinks, useSelection, useThings, useWorkspace } from "@earendil-works/pi-roam/v1/web";
+import { useAction, useHeld, useLinks, useMe, useSelection, useThings, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { reasonOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { Answer, endOf, type Requests, useRequests } from "./answer.tsx";
@@ -26,6 +26,8 @@ import { goalBrief, isClosed, standingOf, waitsOf } from "./goals.ts";
 import { Alert, AlertAction, AlertDescription, Badge, Button, CircleStopIcon, ErrorLine, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Kbd, PlusIcon, SearchIcon, Tabs, TabsContent, TabsList, TabsTrigger } from "./kit/kit.js";
 import { Busy, type Draft, goalDraft, IN_CODING, issueDraft, LaunchModal, type Outgoing, Sender, useStartModel } from "./launch.tsx";
 import { type Act, ago, List, type Row, type Section } from "./list.tsx";
+import { LinearForm } from "./linear-form.tsx";
+import { NOT_SET_UP } from "./linear-setup.ts";
 import { Machines } from "./machines.tsx";
 import { Confirm, Doing, Keys, Prompt, type Question } from "./prompts.tsx";
 import { FOREVER, stashedUntil } from "./stash.ts";
@@ -76,6 +78,9 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 	const [asking, setAsking] = useState<"task" | "fix">();
 	const [question, setQuestion] = useState<Question>();
 	const [keys, setKeys] = useState(false);
+	const [linear, setLinear] = useState(false);
+	const me = useMe();
+	const owner = me?.kind === "person" && me.owner;
 	const [found, setFound] = useState<Found>();
 	const [outgoing, setOutgoing] = useState<Outgoing>();
 	const [stopping, setStopping] = useState<{ readonly row: SelectionRow; readonly then?: () => void }>();
@@ -462,7 +467,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 			: {
 					inbox: "Nothing needs you right now.",
 					today: "Nothing in flight.",
-					issues: later.length > 0 ? undefined : board.refreshedAt > 0 ? "No open issues assigned to you." : "Reading Linear…",
+					issues: later.length > 0 ? undefined : board.problem === NOT_SET_UP ? undefined : board.refreshedAt > 0 ? "No open issues assigned to you." : "Reading Linear…",
 					tasks: away.length > 0 ? undefined : "No tasks yet. Press n to start one, or w to queue a fix.",
 					machines: undefined,
 					search: found?.status ?? "Search by words, or paste an issue's link or id.",
@@ -535,7 +540,13 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 				{rules && <Rules workspace={rules} onDone={() => setRules(undefined)} />}
 				{!rules && board.coordinator && <RulesCheck workspace={board.coordinator} />}
 				<ErrorLine text={error} />
-				{board.problem && ["issues", "today"].includes(tab) && <ErrorLine text={board.problem} />}
+				{board.problem === NOT_SET_UP && owner && tab === "issues" ? (
+					<Notice text="See your Linear issues here and start tasks from them.">
+						<Button size="xs" variant="outline" onClick={() => setLinear(true)}>Set up Linear</Button>
+					</Notice>
+				) : (
+					board.problem && ["issues", "today"].includes(tab) && <ErrorLine text={board.problem} />
+				)}
 				<Tabs value={tab} onValueChange={(next: string) => change(next as Tab)} className="flex-1">
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<TabsList ref={tabs} className="max-w-full justify-start overflow-x-auto [scrollbar-width:none]">
@@ -587,6 +598,9 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 							{moreLabel && !showHidden && (
 								<Button size="sm" variant="ghost" className="text-muted-foreground" onClick={toggleMore}>{moreLabel}</Button>
 							)}
+							{tab === "issues" && owner && !showHidden && board.problem !== NOT_SET_UP && (
+								<Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setLinear(true)}>Linear settings</Button>
+							)}
 							{hiddenRows.length > 0 && !showHidden && (
 								<Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setShowHidden(true)}>{hiddenRows.length} hidden</Button>
 							)}
@@ -621,6 +635,14 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 				/>
 			)}
 			{question && <Confirm question={question} onClose={() => setQuestion(undefined)} />}
+			{linear && (
+				<LinearForm
+					board={thing}
+					teams={board.issues.flatMap((issue) => issue.team ?? [])}
+					onSaved={() => read(true)}
+					onClose={() => setLinear(false)}
+				/>
+			)}
 			{keys && <Keys onClose={() => setKeys(false)} />}
 		</div>
 	);

@@ -6,6 +6,8 @@
 
 ### Added
 
+- **Linear settings** on the Issues tab: the API key, chosen from 1Password or pasted, and each team's repository folder. A
+  key is tried at Linear before it is kept, in Pi's vault. `~/.config/roam/linear.json` still works until you set one here.
 - The Home page plugin can show what the tasks report: ready, stuck, or a pull request to merge.
 - Machines, a tab of its own: the CPU, memory and disk each machine has in use, and what runs there by the chat or
   worktree that started it. What a removed worktree or a cleaned up chat left comes first, marked stale. Stop asks, then

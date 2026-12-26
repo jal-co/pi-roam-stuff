@@ -10,6 +10,7 @@ const COPIES = {
 	"shown-elsewhere.ts": ["command", "jalco-sidebar"],
 	"dom.d.ts": ["powertoys", "subscriptions", "systemmap", "usage"],
 	"redact.ts": ["onepassword", "roam-secrets"],
+	"read-secret.ts": ["command", "onepassword"],
 	"pick-secret.ts": ["command", "onepassword"],
 	"test/tabs.tsx": ["office", "powertoys", "subscriptions", "usage"],
 	"test/stage.ts": ["powertoys", "systemmap"],

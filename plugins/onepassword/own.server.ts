@@ -33,6 +33,8 @@ export const Keeper = onePasswordPlugin.local("keeper", {
 		fieldsOf: method(ItemRef, arr(FieldRow)),
 		missing: method(obj({ session: SessionId, wanted: arr(Wanted), command: str() }), arr(ItemRow)),
 		take: method(obj({ session: SessionId, wanted: arr(Wanted), command: str() }), arr(str())),
+		/** The value `op://vault/item/field` names, for another plugin's server. */
+		read: method(obj({ reference: str() }), str()),
 		allow: method(obj({ session: SessionId, how: HowLong, command: str(), items: arr(ItemRow) })),
 		takeBack: method(obj({ session: SessionId, how: HowLong, command: str(), items: arr(ItemRow) })),
 		askFirst: method(obj({}), bool()),

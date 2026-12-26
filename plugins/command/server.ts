@@ -62,7 +62,8 @@ import {
 import { dependencyProblem, goalBrief, isClosed, organize, planOf } from "./goals.ts";
 import { answeredWith, coveredBy, withApproval, wordsOf } from "./approvals.ts";
 import { noted, reviewOf } from "./friction.ts";
-import { findIssues, myIssues, readConfig, TOOLS } from "./linear.ts";
+import { serveLinearSetup } from "./linear-keep.ts";
+import { findIssues, myIssues, teamFolders, TOOLS } from "./linear.ts";
 import { commandPlugin } from "./plugin.ts";
 import { PULL } from "./linear.ts";
 import { groupsOf, type Home, unitsOf } from "./owners.ts";
@@ -103,7 +104,7 @@ export function homeless(folder: string, home = homedir()): string {
 /** The address team `team`'s repository is fetched from, as its checkout on this device has it. */
 async function addressOf(team: string | undefined): Promise<string | undefined> {
 	if (team === undefined) return undefined;
-	const folder = await readConfig().then(({ repositories }) => repositories?.[team], () => undefined);
+	const folder = await teamFolders().then((folders) => folders[team], () => undefined);
 	if (folder === undefined) return undefined;
 	try {
 		const { stdout } = await run("git", ["-C", folder.replace(/^~(?=\/|$)/, homedir()), "remote", "get-url", "origin"], {
@@ -160,7 +161,7 @@ let delivering: Promise<unknown> = Promise.resolve();
 
 async function readLinear(): Promise<void> {
 	try {
-		const { repositories = {} } = await readConfig();
+		const repositories = await teamFolders();
 		const { open, finished } = await myIssues();
 		const folders = Object.entries(repositories).map(([team, folder]) => ({ team, folder: homeless(folder) }));
 		latest = { kind: "read", open, finished, folders };
@@ -173,6 +174,7 @@ export default defineFacet((host, facet) => {
 	serveRequestTypes(facet, [ApprovalAsk, Dispatch, Teardown]);
 	serveSelections(host, [AllSessions]);
 	serveChatWords(host);
+	serveLinearSetup(host);
 	// The pull requests' sweep and the follow-ups' delivery, while the server runs, as the server.
 	contribute(host, commandPlugin.id("sweeper"), (self) => {
 		const runtime = self.registry(ServerRuntime);
