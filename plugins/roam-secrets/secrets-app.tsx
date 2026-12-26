@@ -92,7 +92,6 @@ export function SavedSecretsScreen({
 	onRemove,
 }: SavedSecretsScreenProps) {
 	const { t } = useMessages(messages);
-	const [confirming, setConfirming] = useState<SavedSecret>();
 	const busy = refreshing || removing;
 	return (
 		<>
@@ -143,45 +142,64 @@ export function SavedSecretsScreen({
 					</EmptyHeader>
 				</Empty>
 			) : (
-				<ul className="-mx-2.5 flex flex-col">
-					{rows.map((row) => (
-						<Item asChild data-secret-row={rowKey(row)} key={rowKey(row)} size="xs">
-							<li className="pointer-fine:hover:bg-muted/60">
-								<ItemContent className="min-w-0">
-									<ItemTitle className="max-w-full">
-										<span className="truncate font-mono text-[13px]" data-secret-row-name="">
-											{row.name}
-										</span>
-										<Badge data-secret-row-scope={row.scope} variant="secondary">
-											{t(SCOPE_LABEL[row.scope])}
-										</Badge>
-									</ItemTitle>
-									<ItemDescription className="line-clamp-none [&>*+*]:before:mx-1.5 [&>*+*]:before:content-['·']">
-										{row.scope !== "global" && row.location !== "" && <span data-secret-row-location="">{row.location}</span>}
-										<span data-secret-row-lifetime={row.lifetime}>{t(LIFETIME_LABEL[row.lifetime])}</span>
-										<span className="tabular-nums" data-secret-row-expiry={row.expiresAt === null ? "none" : String(row.expiresAt)}>
-											{row.expiresAt === null ? expiryText(row, t) : `${t("savedExpires")} ${expiryText(row, t)}`}
-										</span>
-									</ItemDescription>
-								</ItemContent>
-								<ItemActions>
-									<Button
-										aria-label={`${t("savedRemove")} ${row.name}`}
-										className="text-muted-foreground"
-										data-secret-remove=""
-										disabled={busy}
-										onClick={() => setConfirming(row)}
-										size="sm"
-										variant="ghost"
-									>
-										{t("savedRemove")}
-									</Button>
-								</ItemActions>
-							</li>
-						</Item>
-					))}
-				</ul>
+				<Rows busy={busy} onRemove={onRemove} rows={rows} />
 			)}
+		</>
+	);
+}
+
+/** The remembered secrets, each with Remove, which asks first. */
+function Rows({
+	rows,
+	busy,
+	onRemove,
+}: {
+	readonly rows: readonly SavedSecret[];
+	readonly busy: boolean;
+	readonly onRemove: SavedSecretsScreenProps["onRemove"];
+}) {
+	const { t } = useMessages(messages);
+	const [confirming, setConfirming] = useState<SavedSecret>();
+	return (
+		<>
+			<ul className="-mx-2.5 flex flex-col">
+				{rows.map((row) => (
+					<Item asChild data-secret-row={rowKey(row)} key={rowKey(row)} size="xs">
+						<li className="pointer-fine:hover:bg-muted/60">
+							<ItemContent className="min-w-0">
+								<ItemTitle className="max-w-full">
+									<span className="truncate font-mono text-[13px]" data-secret-row-name="">
+										{row.name}
+									</span>
+									<Badge data-secret-row-scope={row.scope} variant="secondary">
+										{t(SCOPE_LABEL[row.scope])}
+									</Badge>
+								</ItemTitle>
+								<ItemDescription className="line-clamp-none [&>*+*]:before:mx-1.5 [&>*+*]:before:content-['·']">
+									{row.scope !== "global" && row.location !== "" && <span data-secret-row-location="">{row.location}</span>}
+									<span data-secret-row-lifetime={row.lifetime}>{t(LIFETIME_LABEL[row.lifetime])}</span>
+									<span className="tabular-nums" data-secret-row-expiry={row.expiresAt === null ? "none" : String(row.expiresAt)}>
+										{row.expiresAt === null ? expiryText(row, t) : `${t("savedExpires")} ${expiryText(row, t)}`}
+									</span>
+								</ItemDescription>
+							</ItemContent>
+							<ItemActions>
+								<Button
+									aria-label={`${t("savedRemove")} ${row.name}`}
+									className="text-muted-foreground"
+									data-secret-remove=""
+									disabled={busy}
+									onClick={() => setConfirming(row)}
+									size="sm"
+									variant="ghost"
+								>
+									{t("savedRemove")}
+								</Button>
+							</ItemActions>
+						</li>
+					</Item>
+				))}
+			</ul>
 			{confirming && (
 				<Modal onClose={() => setConfirming(undefined)}>
 					<DialogContent className="font-sans sm:max-w-md" data-secret-confirm={rowKey(confirming)}>
@@ -238,7 +256,8 @@ export function SecretsAppView(_props: AppProps) {
 	return <OwnerBoard />;
 }
 
-function OwnerBoard() {
+/** The remembered secrets, read as the page opens, and what it can do with them. */
+function useSaved() {
 	const { t } = useMessages(messages);
 	const board = useHeld(SecretsBoard, {}, NO_READ);
 	const boardRef = board.kind === "ready" ? board.held.plain : undefined;
@@ -267,28 +286,6 @@ function OwnerBoard() {
 		};
 		// `load.run` stays one function for the visit: depending on `load` itself would rerun on every pending flip and loop.
 	}, [boardRef, load.run]);
-
-	if (board.kind === "loading") {
-		return (
-			<SecretsPage>
-				<Loading data-secrets-loading="">{t("savedLoading")}</Loading>
-			</SecretsPage>
-		);
-	}
-	if (board.kind === "failed") {
-		return (
-			<SecretsPage>
-				<ErrorLine text={board.error} />
-			</SecretsPage>
-		);
-	}
-	if (board.kind === "unavailable") {
-		return (
-			<SecretsPage>
-				<Said>{board.why ?? t("savedNotAvailable")}</Said>
-			</SecretsPage>
-		);
-	}
 
 	const onRefresh = () => {
 		if (boardRef === undefined || load.pending || remove.pending) return;
@@ -325,19 +322,66 @@ function OwnerBoard() {
 		return false;
 	};
 
+	return {
+		board,
+		screen: {
+			actionError,
+			error: loadError,
+			loading: rows === undefined,
+			onRefresh,
+			onRemove,
+			refreshing: load.pending,
+			removing: remove.pending,
+			rows,
+		} satisfies SavedSecretsScreenProps,
+	};
+}
+
+function OwnerBoard() {
+	const { t } = useMessages(messages);
+	const { board, screen } = useSaved();
+	if (board.kind === "loading") {
+		return (
+			<SecretsPage>
+				<Loading data-secrets-loading="">{t("savedLoading")}</Loading>
+			</SecretsPage>
+		);
+	}
+	if (board.kind === "failed") {
+		return (
+			<SecretsPage>
+				<ErrorLine text={board.error} />
+			</SecretsPage>
+		);
+	}
+	if (board.kind === "unavailable") {
+		return (
+			<SecretsPage>
+				<Said>{board.why ?? t("savedNotAvailable")}</Said>
+			</SecretsPage>
+		);
+	}
+
 	return (
 		<SecretsPage>
-			<SavedSecretsScreen
-				actionError={actionError}
-				error={loadError}
-				loading={rows === undefined}
-				onRefresh={onRefresh}
-				onRemove={onRemove}
-				refreshing={load.pending}
-				removing={remove.pending}
-				rows={rows}
-			/>
+			<SavedSecretsScreen {...screen} />
 		</SecretsPage>
+	);
+}
+
+/** The same secrets on another plugin's page: nothing while there is none. */
+export function SavedList() {
+	const { t } = useMessages(messages);
+	const { rows, error, actionError, refreshing, removing, onRemove } = useSaved().screen;
+	if (error === undefined && (rows === undefined || rows.length === 0)) return null;
+	return (
+		<section className="contents" data-secrets-typed="" data-ui="kit">
+			<div className="flex flex-col gap-2 font-sans text-sm text-foreground">
+				<h2 className="font-medium">{t("typedTitle")}</h2>
+				<ErrorLine text={actionError ?? error} />
+				<Rows busy={refreshing || removing} onRemove={onRemove} rows={rows ?? []} />
+			</div>
+		</section>
 	);
 }
 

@@ -1,11 +1,12 @@
 // A header action in the coding rail, directly under AI Quota/Search, opening the saved-secrets app.
 
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useComponent, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { SecretsApp } from "./contract.ts";
 import { KeyRoundIcon, SidebarMenuButton } from "./kit/kit.js";
 import { messages } from "./messages.ts";
+import { Entry } from "./parts.ts";
 
 /** The rail's entry to saved secrets; `root` is the place the rail is drawn from. */
 export function SecretsRailEntry({ root }: { readonly root: WorkspaceId }) {
@@ -26,4 +27,10 @@ export function SecretsRailEntry({ root }: { readonly root: WorkspaceId }) {
 			</SidebarMenuButton>
 		</div>
 	);
+}
+
+/** The entry, or what a plugin whose page lists these secrets too puts in its place. */
+export function RailEntry(props: { readonly root: WorkspaceId }) {
+	const Drawn = useComponent(Entry);
+	return Drawn === undefined ? null : <Drawn {...props} />;
 }

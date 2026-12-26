@@ -43,11 +43,13 @@ import {
 	SecretUse,
 } from "./contract.ts";
 import { roamSecretsPlugin } from "./plugin.ts";
+import { redactorFor } from "./redact.ts";
 
 /** What the model is told about secrets (English: prompts are never translated). */
 const SECRETS_TEXT =
-	"This person keeps secrets in 1Password: when one is there, read it with the `op` CLI inside the command that " +
-	"needs it, never printing it. Only when `op` can't give it, use Roam Secrets. " +
+	"This person keeps secrets in 1Password. When you have the `jalco__onepassword__item` tools, get a secret with " +
+	"them; without them, read it with the `op` CLI inside the command that needs it, never printing it. Only when " +
+	"1Password doesn't have it, use Roam Secrets. " +
 	"When a task needs a value the person must not type into the conversation (a root password, an API key, a token), " +
 	'ask them for it with the `roam__secrets__secret` tools (`api("roam__secrets__secret")`): ' +
 	"`roam__secrets__secret__request({ name, reason, timeoutSeconds? })` opens a dialog for the person and waits " +
@@ -250,38 +252,6 @@ function forgetTool(session: SessionId) {
 
 /** The most output characters the run tool keeps (the tail). */
 const MAX_OUTPUT_CHARS = 20_000;
-
-/** Replaces `secret` in streamed output with a placeholder, keeping a suffix so a value split across chunks is caught. */
-function redactorFor(secret: string) {
-	const placeholder = "••••••";
-	let pending = "";
-	const emit = (text: string, last: boolean): string => {
-		const data = pending + text;
-		pending = "";
-		let out = "";
-		let at = 0;
-		for (;;) {
-			const found = data.indexOf(secret, at);
-			if (found === -1) break;
-			out += data.slice(at, found) + placeholder;
-			at = found + secret.length;
-		}
-		const rest = data.slice(at);
-		if (last) return out + rest;
-		// Keep the longest suffix of `rest` that could start a secret split across the next chunk.
-		let keep = 0;
-		for (let size = Math.min(secret.length - 1, rest.length); size > 0; size--) {
-			if (secret.startsWith(rest.slice(rest.length - size))) {
-				keep = size;
-				break;
-			}
-		}
-		if (keep === 0) return out + rest;
-		pending = rest.slice(rest.length - keep);
-		return out + rest.slice(0, rest.length - keep);
-	};
-	return { push: (text: string) => emit(text, false), flush: () => emit("", true) };
-}
 
 function runTool(session: SessionId) {
 	return defineTool({

@@ -1,0 +1,12 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jalco.onepassword",
+	"version": "0.1.0",
+	"title": "1Password",
+	"description": "Agents use what is in your 1Password without seeing it: they name an item, you allow it once, for the chat or always, and the value goes straight into their command.",
+	"icon": "key",
+	"requires": [
+		"jalco.kit",
+		"pi.secrets"
+	]
+}

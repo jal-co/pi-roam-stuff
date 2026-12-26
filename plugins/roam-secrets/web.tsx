@@ -6,6 +6,8 @@
 import { defineFacet, type Static, Translations } from "@earendil-works/pi-roam/v1";
 import {
 	appView,
+	Components,
+	componentOf,
 	KeyIcon,
 	type RequestFormProps,
 	requestForm,
@@ -36,9 +38,10 @@ import {
 	Spinner,
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
+import { Entry, SavedListPart } from "./parts.ts";
 import { roamSecretsPlugin } from "./plugin.ts";
-import { SecretsAppView } from "./secrets-app.tsx";
-import { SecretsRailEntry } from "./secrets-rail-entry.tsx";
+import { SavedList, SecretsAppView } from "./secrets-app.tsx";
+import { RailEntry, SecretsRailEntry } from "./secrets-rail-entry.tsx";
 
 type Props = RequestFormProps<Static<typeof SecretAsk.input>, Static<typeof SecretAsk.answer>>;
 
@@ -205,8 +208,9 @@ export default defineFacet((_host, self) => {
 			part: roamSecretsPlugin.id("rail-entry"),
 			// AI Quota is 3 (under Search, 2): this sits directly below it.
 			order: 4,
-			component: SecretsRailEntry,
+			component: RailEntry,
 		},
 	]);
+	self.contribute(Components, [componentOf(Entry, SecretsRailEntry), componentOf(SavedListPart, SavedList)]);
 	self.contribute(Translations, messages.translations);
 });

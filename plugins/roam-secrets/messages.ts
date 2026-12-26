@@ -36,6 +36,7 @@ export const messages = roamSecretsPlugin.messages({
 		badRequest: "This is not a secret request.",
 		appTitle: "Saved secrets",
 		savedTitle: "Saved secrets",
+		typedTitle: "Typed in for agents",
 		savedSubtitle:
 			"Secrets remembered for agents. Only their names, places and lifetimes are shown; values stay encrypted in Pi's vault.",
 		savedLoading: "Loading saved secrets…",
@@ -94,6 +95,7 @@ export const messages = roamSecretsPlugin.messages({
 		badRequest: "这不是一个密钥请求。",
 		appTitle: "已保存的密钥",
 		savedTitle: "已保存的密钥",
+		typedTitle: "为代理输入的密钥",
 		savedSubtitle: "代理记住的密钥。这里只显示名称、位置与期限；密钥值加密保存在 Pi 的 Vault 中。",
 		savedLoading: "正在加载已保存的密钥…",
 		savedEmpty: "还没有已保存的密钥。",
