@@ -15,6 +15,7 @@ import { useHeld } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { useEffect, useState } from "react";
 import { sidePaneId, TabNameReporters, tabArea } from "./tabs.tsx";
+import kitWeb from "../../kit/web.tsx";
 
 export function closeTabFixture(part: string) {
 	const bare = sidePaneId(part);
@@ -84,7 +85,7 @@ export function closePage(
 				"layout",
 				"coding",
 			],
-			facets: [facet],
+			facets: [{ name: "jalco.kit", facet: kitWeb }, facet],
 		},
 		context,
 	);

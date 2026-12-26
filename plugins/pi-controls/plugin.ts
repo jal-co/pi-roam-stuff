@@ -1,0 +1,5 @@
+// The maker of the plugin's names. It imports nothing of the plugin's, so every file imports it without a cycle.
+import { plugin } from "@earendil-works/pi-roam/v1";
+
+export const controlsPlugin = plugin("jalco.pi-controls");
+export const messages = controlsPlugin.messages({ en: { cancel: "Cancel" } });
