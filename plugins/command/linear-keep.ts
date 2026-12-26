@@ -75,11 +75,11 @@ export function serveLinearSetup(host: FacetHost<PiRoamPrincipal>): void {
 				read: () => state(),
 				save: async ({ board, reference, pasted, folders }, ctx) => {
 					const wrong = folders.find(({ folder }) => !/^(\/|~(\/|$))/.test(folder));
-					if (wrong) throw invalid("args", `${wrong.team}'s folder is a full path, or one in ~`);
+					if (wrong) throw invalid("args", `${wrong.team}'s folder must be a full path, or start with ~/.`);
 					const key = pasted.trim();
 					if (key !== "") await tryKey(key);
 					else if (reference !== "") {
-						if (!REFERENCE.test(reference)) throw invalid("args", "that is no 1Password reference");
+						if (!REFERENCE.test(reference)) throw invalid("args", "That is no 1Password reference.");
 						await tryKey(await valueOf(reference));
 					}
 					const file = (await fileConfig().catch(() => undefined))?.repositories ?? {};

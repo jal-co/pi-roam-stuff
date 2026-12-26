@@ -77,9 +77,9 @@ async function readKey(): Promise<string> {
 
 /** Refuses a key Linear doesn't take. */
 export async function tryKey(key: string): Promise<void> {
-	if (/\s/.test(key.trim())) throw invalid("args", "that is no Linear API key");
+	if (/\s/.test(key.trim())) throw invalid("args", "That is no Linear API key.");
 	await ask<{ viewer: { id: string } }>("{ viewer { id } }", {}, key.trim()).catch((error: unknown) => {
-		throw invalid("args", /answered 40[013]/.test(String(error)) ? "Linear doesn't take this key" : "Linear can't be reached to try this key");
+		throw invalid("args", /answered 40[013]/.test(String(error)) ? "Linear doesn't take this key." : "Linear can't be reached to try this key.");
 	});
 }
 
