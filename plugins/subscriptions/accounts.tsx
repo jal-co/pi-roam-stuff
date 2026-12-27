@@ -17,7 +17,7 @@ function Accounts() {
 	const { accounts, loading, error, now, refresh } = useSubscriptionsData(true);
 	const checkedAt = accounts.find((account) => account.usage && !account.stale)?.usage?.checkedAt;
 	return (
-		<section aria-label={t("title")} className="@container flex flex-col gap-6" data-subscriptions-accounts="">
+		<section aria-label={t("title")} className="@container flex flex-col gap-4" data-subscriptions-accounts="">
 			<header className="flex min-h-8 items-center gap-2">
 				<h2 className="me-auto text-base font-medium">{t("title")}</h2>
 				{checkedAt ? <span className="hidden text-muted-foreground @md:inline">{t("checked", timestamp(checkedAt))}</span> : null}
@@ -25,9 +25,11 @@ function Accounts() {
 			</header>
 			<ErrorLine text={error} />
 			{accounts.length > 0 ? (
-				<div className="grid grid-cols-1 gap-x-10 gap-y-8 @xl:grid-cols-2">
+				<div className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
 					{accounts.map((account) => (
-						<AccountDetails account={account} key={account.providerId} now={now} />
+						<div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground" key={account.providerId}>
+							<AccountDetails account={account} now={now} />
+						</div>
 					))}
 				</div>
 			) : loading ? (
