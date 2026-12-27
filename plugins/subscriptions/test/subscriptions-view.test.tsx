@@ -181,7 +181,7 @@ function pickCopilot(): HTMLElement {
 it("shows nothing in the sidebar while no account reports a limit", async () => {
 	const activePage = await startPage([]);
 	await waitFor(() => {
-		assert.ok(document.querySelector("[data-subscriptions-settings]"));
+		assert.ok(document.querySelector("[data-subscriptions-rail-checkbox]"));
 		assert.equal(listCalls, 1);
 	});
 	assert.equal(document.querySelectorAll("[data-subscriptions-rail], [data-subscriptions-foot-gauge]").length, 0);

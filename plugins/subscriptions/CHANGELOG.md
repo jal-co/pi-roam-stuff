@@ -2,11 +2,13 @@
 
 ## [Unreleased]
 
+- Its one setting stands under Subscriptions in Your preferences > Preferences, no longer in a section of its own. Links to
+  the old one lead there.
 - The pane beside a chat is gone, with the command and the agents' tools for it. Every account has a card on
   [Usage](../usage)'s page, and the popover has a button to it.
 - The sidebar's accounts stand in one centered row, as their circles alone. Hover shows an account's name, limits and resets.
 - What a press shows starts with the same card. It says when a limit runs out, no longer that one lasts, and its buttons
-  stand beside the account's name. **Your preferences > Subscriptions** hides the row, and the popover no longer does.
+  stand beside the account's name. **Your preferences > Preferences** hides the row, and the popover no longer does.
 - The limits popover closes on Back, and keys no longer reach the page under it.
 - The first read says that it is loading, where it showed a grey box.
 - **Install [Components](../kit) first.** The plugin draws with it instead of carrying a copy.

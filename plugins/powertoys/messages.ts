@@ -5,7 +5,6 @@ import { powertoysPlugin } from "./plugin.ts";
 export const messages = powertoysPlugin.messages({
 	en: {
 		sectionTitle: "PowerToys",
-		sectionLead: "Small extras for sessions, panes and the sidebar. Each one works as soon as you turn it on.",
 		commandOpenSettings: "Open PowerToys settings…",
 		commandOpenTiming: "Open timing pane",
 		commandCloseTiming: "Close timing pane",
@@ -14,7 +13,7 @@ export const messages = powertoysPlugin.messages({
 		commandShowSubscriptionsDock: "Show subscriptions in the sidebar",
 		commandHideSubscriptionsDock: "Hide subscriptions in the sidebar",
 		timingPaneTitle: "Timing",
-		localImagesLabel: "Show images from files in the chat",
+		localImagesLabel: "Show images in the chat",
 		localImagesDescription:
 			"Small pictures for image files a message names, if you may open them. Nothing is fetched from the web.",
 		timingPaneLabel: "Timing pane",
@@ -24,14 +23,14 @@ export const messages = powertoysPlugin.messages({
 		metersTitle: "System",
 		metersRefresh: "Refresh system meters",
 		metersInspectDetails: "Show all system figures",
-		hideInviteLabel: 'Hide "Invite people" above the message box',
-		hideInviteDescription: "People who are in the session still show.",
-		focusTitleLabel: "Name the session in the browser tab",
+		hideInviteLabel: 'Hide "Invite people"',
+		hideInviteDescription: "Above the message box. People who are in the session still show.",
+		focusTitleLabel: "Session in the browser tab",
 		focusTitleDescription: "The tab says which session and pane you are in, and whether it is working.",
-		paneControlsLabel: "Zoom, split and move buttons on panes",
-		paneControlsDescription: "On a wide screen. Shift+Mod+Enter zooms a pane too.",
-		terminalDropPasteLabel: "Drop files and paste images in terminals",
-		terminalDropPasteDescription: "Saves them with the session's uploads and types their paths. You press Enter.",
+		paneControlsLabel: "Zoom, split and move panes",
+		paneControlsDescription: "Buttons on a wide screen. Shift+Mod+Enter zooms a pane too.",
+		terminalDropPasteLabel: "Drop files in terminals",
+		terminalDropPasteDescription: "Pasted images too. Saves them with the session's uploads and types their paths. You press Enter.",
 		terminalUploadUnknownTarget: "This session has more than one machine. Upload the file in Files instead.",
 		terminalUploadInactiveTarget: "This terminal takes no input now. Open a running one and try again.",
 		terminalUploadTargetChanged:

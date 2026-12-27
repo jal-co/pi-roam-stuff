@@ -1,6 +1,6 @@
 # PowerToys
 
-Small extras for sessions, panes and the sidebar. Turn each on or off in **Your preferences, PowerToys**.
+Small extras for sessions, panes and the sidebar. Turn each on or off in **Your preferences > Preferences**.
 
 | Extra | What it does |
 | --- | --- |

@@ -9,8 +9,7 @@ it("reads Executor's apps with their accounts, tools and calls", async () => {
 	const asked: string[] = [];
 	const apps = appsOf(await execute(LIST_APPS, executorTools(asked)));
 	assert.ok(typeof apps !== "string", String(apps));
-	const [own, boards, mail, maps, notes] = apps;
-	assert.equal(own?.calls, null);
+	const [boards, mail, maps, notes] = apps;
 	assert.deepEqual(asked, ["app_boards"]);
 	assert.deepEqual(boards?.accounts, [{ label: "Team workspace", status: "healthy" }]);
 	assert.deepEqual(boards?.icons.map(({ theme }) => theme), ["light", "dark"]);

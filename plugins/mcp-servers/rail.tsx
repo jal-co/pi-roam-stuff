@@ -5,14 +5,15 @@ import { type Command, useCommand, useLinks, useMessages, useThings, useWorkspac
 import type { CodingRailRow, CodingRailSection } from "@earendil-works/pi-roam/v1/web/coding";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { McpPageKind } from "./contract.ts";
-import { ServerIcon, SidebarMenuButton } from "./kit/kit.js";
+import { SidebarMenuButton } from "./kit/kit.js";
+import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { mcpPagePlugin } from "./plugin.ts";
 import styles from "./rail.module.css";
 
 const IN_CODING = { kind: "app", app: CodingApp } as const;
 
-export const OpenMcpPage: Command = { id: mcpPagePlugin.id("open"), title: messages.message("open"), icon: ServerIcon };
+export const OpenMcpPage: Command = { id: mcpPagePlugin.id("open"), title: messages.message("open"), icon: McpIcon };
 
 /** The page's address, `undefined` while it is being found. */
 function usePage() {
@@ -37,7 +38,7 @@ function McpEntry() {
 		<div className="font-sans" data-ui="kit">
 			<SidebarMenuButton asChild isActive={page?.shown === true}>
 				<a aria-current={page?.shown ? "page" : undefined} data-mcp-entry="" href={page?.href}>
-					<ServerIcon />
+					<McpIcon />
 					<span className="flex-1 truncate">{t("title")}</span>
 				</a>
 			</SidebarMenuButton>

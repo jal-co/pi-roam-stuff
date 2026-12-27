@@ -1,16 +1,16 @@
-import { compareNames, idOf, PI_WORKSPACE, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { idOf, PI_WORKSPACE, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { McpServerKind } from "@earendil-works/pi-roam/v1/mcp";
 import { useHeldEach, useMe, useMessages, useThings, useWorkspace } from "@earendil-works/pi-roam/v1/web";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { isExecutor } from "./executor.ts";
-import { ExecutorSection } from "./executor-apps.tsx";
+import { AppRow, appFound, ExecutorRefresh, useExecutorApps } from "./executor-apps.tsx";
 import { ErrorLine, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Loading, SearchIcon, XIcon } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { PiServerRow, SERVER_READ, toolsOf } from "./pi-servers.tsx";
 import { searched } from "./search.ts";
 import { Rows } from "./server-row.tsx";
 
-/** The servers Pi is connected to, then what is behind each Executor among them. */
+/** The servers Pi is connected to and the apps behind each Executor among them, in one list. */
 export function McpPage() {
 	const { t } = useMessages(messages);
 	const pi = useWorkspace(PI_WORKSPACE, ["info"]);
@@ -42,7 +42,7 @@ function Servers({ pi }: { readonly pi: WorkspaceId }) {
 		() =>
 			list.kind !== "ready"
 				? []
-				: [...list.rows].sort(compareNames).flatMap((row) => {
+				: list.rows.flatMap((row) => {
 						const thing = idOf(McpServerKind, row);
 						return thing === undefined ? [] : [{ row, thing }];
 					}),
@@ -51,13 +51,17 @@ function Servers({ pi }: { readonly pi: WorkspaceId }) {
 	const params = useMemo(() => rows.map(({ thing }) => ({ workspace: pi, thing })), [rows, pi]);
 	const holds = useHeldEach(McpServerKind.contract, params, SERVER_READ);
 	const servers = rows.map((each, index) => ({ ...each, hold: holds[index] ?? ({ kind: "loading" } as const) }));
-	const shown = servers.filter((server) => searched(query, [server.row.name], toolsOf(server)).shown);
 	const owner = me?.kind === "person" && me.owner;
-	const executors = owner ? servers.filter((server) => isExecutor(toolsOf(server))) : [];
+	const { apps, readAt, asking, error, refresh } = useExecutorApps(pi, owner ? servers.filter((server) => isExecutor(toolsOf(server))).map(({ thing }) => thing) : []);
+	const shown = [
+		...servers.filter((server) => searched(query, [server.row.name], toolsOf(server)).shown).map((server) => ({ name: server.row.name, key: server.thing as string, row: <PiServerRow pi={pi} query={query} server={server} /> })),
+		...apps.filter((app) => appFound(app, query).shown).map((app) => ({ name: app.name, key: app.id, row: <AppRow app={app} query={query} /> })),
+	].sort((a, b) => a.name.localeCompare(b.name));
 	return (
 		<>
 			<header className="flex flex-wrap items-center gap-3">
 				<h1 className="me-auto text-lg font-semibold">{t("title")}</h1>
+				{refresh ? <ExecutorRefresh asking={asking} readAt={readAt} refresh={refresh} /> : null}
 				<InputGroup className="sm:w-72">
 					<InputGroupAddon>
 						<SearchIcon />
@@ -84,21 +88,18 @@ function Servers({ pi }: { readonly pi: WorkspaceId }) {
 					<p className="text-muted-foreground">{t("emptyNote")}</p>
 				</div>
 			) : (
-				<div className="flex flex-col gap-8">
+				<div aria-busy={asking} className="flex flex-col gap-3" data-mcp-list="">
+					<ErrorLine text={error} />
 					{shown.length > 0 ? (
-						<section aria-label={t("inPi")} className="flex flex-col gap-3" data-mcp-pi="">
-							<h2 className="flex min-h-8 items-center text-base font-medium">{t("inPi")}</h2>
-							<Rows>
-								{shown.map((server) => (
-									<PiServerRow key={server.thing} pi={pi} query={query} server={server} />
-								))}
-							</Rows>
-						</section>
-					) : null}
-					{executors.map(({ row, thing }) => (
-						<ExecutorSection key={thing} name={row.name} query={query} server={thing} workspace={pi} />
-					))}
-					{query === "" ? null : <p className="hidden text-muted-foreground only:block" role="status">{t("noMatch", query)}</p>}
+						<Rows>
+							{shown.map(({ key, row }) => (
+								<Fragment key={key}>{row}</Fragment>
+							))}
+						</Rows>
+					) : asking ? null : (
+						<p className="text-muted-foreground" role="status">{t("noMatch", query)}</p>
+					)}
+					{asking && readAt === undefined ? <Loading>{t("loadingApps")}</Loading> : null}
 				</div>
 			)}
 		</>

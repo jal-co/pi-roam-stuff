@@ -11,13 +11,11 @@ import { type MachineId, Machines } from "@earendil-works/pi-roam/v1/environment
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import {
-	CheckRow,
 	type Command,
 	command,
 	DockToRightIcon,
 	PageConnection,
 	pageHold,
-	RowList,
 	useAction,
 	useCommand,
 	useErrorText,
@@ -30,9 +28,7 @@ import {
 	useRegistry,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
-import { MeModalRoute } from "@earendil-works/pi-roam/v1/web/chrome";
-import { openModalRoute } from "@earendil-works/pi-roam/v1/web/kit";
-import { preferenceSection, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
+import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import {
 	type SessionPart,
@@ -54,11 +50,12 @@ import {
 import { TimingPane, timingPaneRoute } from "./contract.web.ts";
 import { PowertoysIcon } from "./icon.tsx";
 import { ImagePreviews } from "./image-previews.tsx";
-import { ErrorLine } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { SystemMetersDockController } from "./meters-dock.tsx";
 import { mountPaneControlsController } from "./pane-controls.ts";
 import { powertoysPlugin } from "./plugin.ts";
+import { openPreferences, useOldSection } from "./preferences-link.ts";
+import { PREFERENCE_ROWS } from "./preferences.tsx";
 import {
 	mountTerminalDropPasteController,
 	soleTerminalUploadMachine,
@@ -161,12 +158,8 @@ export default defineFacet((host, self) => {
 	]) {
 		command(self, each);
 	}
-	preferenceSection(self, {
-		name: "powertoys",
-		title: messages.message("sectionTitle"),
-		icon: PowertoysIcon,
-		component: PowertoysPreferenceSection,
-	});
+	for (const { preference, title, description, component } of PREFERENCE_ROWS)
+		preferenceView(self, { preference, title, description, group: messages.message("sectionTitle"), component });
 });
 
 export function PowertoysHold({ onTimingMenuChange }: { readonly onTimingMenuChange?: (inMenu: boolean) => void }) {
@@ -276,7 +269,8 @@ export function PowertoysHold({ onTimingMenuChange }: { readonly onTimingMenuCha
 		};
 	}, [hideInviteEnabled]);
 
-	useCommand(OpenPowertoysCommand, signedIn ? () => openModalRoute(MeModalRoute, ["powertoys"]) : undefined);
+	useCommand(OpenPowertoysCommand, signedIn ? openPreferences : undefined);
+	useOldSection("powertoys");
 	useCommand(ShowSystemMetersCommand, !systemMetersEnabled ? setMeters(true) : undefined);
 	useCommand(HideSystemMetersCommand, systemMetersEnabled ? setMeters(false) : undefined);
 	useCommand(ShowSubscriptionsDockCommand, !subscriptionsRailEnabled ? setSubscriptionsDock(true) : undefined);
@@ -474,82 +468,4 @@ function SessionFactsProbe({
 	}, [name, place, status, onFacts]);
 
 	return null;
-}
-
-function PreferenceRow({
-	preference,
-	label,
-	description,
-}: {
-	readonly preference: typeof TimingPanePreference;
-	readonly label: string;
-	readonly description: string;
-}) {
-	const [enabled, setEnabled] = usePreference(preference);
-	const action = useAction();
-	return (
-		<>
-			<CheckRow
-				checked={enabled}
-				data={{ "data-powertoys-preference": preference.name }}
-				description={description}
-				disabled={action.pending}
-				label={label}
-				onChange={(next) => void action.run((ctx) => setEnabled(next, ctx))}
-			/>
-			<ErrorLine text={action.error} />
-		</>
-	);
-}
-
-function PowertoysPreferenceSection() {
-	const { t } = useMessages(messages);
-	const me = useMe();
-	const owner = me?.kind === "person" && me.owner;
-	return (
-		<div data-powertoys-settings="">
-			<div data-ui="kit">
-				<p className="px-1.5 pb-4 text-muted-foreground text-sm">{t("sectionLead")}</p>
-			</div>
-			<RowList>
-				<PreferenceRow
-					description={t("timingPaneDescription")}
-					label={t("timingPaneLabel")}
-					preference={TimingPanePreference}
-				/>
-				{owner ? (
-					<PreferenceRow
-						description={t("systemMetersDescription")}
-						label={t("systemMetersLabel")}
-						preference={SystemMetersPreference}
-					/>
-				) : null}
-				<PreferenceRow
-					description={t("paneControlsDescription")}
-					label={t("paneControlsLabel")}
-					preference={PaneControlsPreference}
-				/>
-				<PreferenceRow
-					description={t("terminalDropPasteDescription")}
-					label={t("terminalDropPasteLabel")}
-					preference={TerminalDropPastePreference}
-				/>
-				<PreferenceRow
-					description={t("focusTitleDescription")}
-					label={t("focusTitleLabel")}
-					preference={FocusTitlePreference}
-				/>
-				<PreferenceRow
-					description={t("localImagesDescription")}
-					label={t("localImagesLabel")}
-					preference={LocalImagesPreference}
-				/>
-				<PreferenceRow
-					description={t("hideInviteDescription")}
-					label={t("hideInviteLabel")}
-					preference={HideInvitePreference}
-				/>
-			</RowList>
-		</div>
-	);
 }

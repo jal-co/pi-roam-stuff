@@ -9,6 +9,7 @@ const COPIES = {
 	"claude-mark.tsx": ["claude-relay"],
 	"shown-elsewhere.ts": ["command", "jalco-sidebar"],
 	"dom.d.ts": ["powertoys", "subscriptions", "systemmap", "usage"],
+	"preferences-link.ts": ["powertoys", "subscriptions"],
 	"redact.ts": ["onepassword", "roam-secrets"],
 	"read-secret.ts": ["command", "onepassword"],
 	"pick-secret.ts": ["command", "onepassword"],
