@@ -133,18 +133,19 @@ function Overview({ report, metric }: { readonly report: UsageReport; readonly m
 	);
 }
 
-function Totals({ report: { totals, windowDays }, metric }: { readonly report: UsageReport; readonly metric: UsageMetric }) {
+function Totals({ report: { totals, days }, metric }: { readonly report: UsageReport; readonly metric: UsageMetric }) {
 	const { t } = useMessages(messages);
+	const active = days.filter((each) => each.batches > 0).length;
 	const facts: readonly (readonly [string, string])[] = [
 		[t("outputTokens"), tokens(totals.output)],
 		[t("inputTokens"), tokens(totals.promptTokens)],
 		[t("inputFromCache"), percent(totals.hitRatePercent)],
-		[t("perDay"), metric === "cost" ? cost(totals.cost / windowDays) : tokens(totals.total / windowDays)],
+		[t("perDay"), metric === "cost" ? cost(totals.cost / active) : tokens(totals.total / active)],
 	];
 	return (
 		<dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4" data-usage-section="totals">
 			{facts.map(([label, value]) => (
-				<div className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card px-4 py-3 text-card-foreground" key={label}>
+				<div className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card px-4 py-3 text-card-foreground" data-usage-fact={label} key={label}>
 					<dt className="truncate text-xs text-muted-foreground">{label}</dt>
 					<dd className="text-lg font-medium tabular-nums">{value}</dd>
 				</div>
