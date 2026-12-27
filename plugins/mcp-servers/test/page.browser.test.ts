@@ -61,6 +61,7 @@ for (const colorScheme of ["dark", "light"] as const)
 				const logo = `[...document.querySelectorAll('[data-mcp-row="boards"] img')].filter((each) => each.checkVisibility()).map((each) => atob(each.src.split(",")[1]).match(/fill="(\\w+)"/)[1]).join()`;
 				assert.equal(await browser.evaluate(logo), colorScheme === "dark" ? "white" : "black");
 				assert.equal(await browser.evaluate(`${row("docs")}.getBoundingClientRect().height - ${row("docs")}.querySelector("button").getBoundingClientRect().height < 2`), true);
+				assert.equal(await browser.evaluate(`${row("executor")}.querySelector("img").naturalWidth`), 60);
 				await fits();
 				await shot("closed");
 
