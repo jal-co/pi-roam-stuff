@@ -9,7 +9,7 @@ import { UsageReportView } from "./usage-report.tsx";
 
 const STATUS_READ = ["status"] as const;
 
-/** What the plans allow, then what was used. */
+/** What was used, then what the plans allow. */
 export function UsagePage() {
 	const { t } = useMessages(messages);
 	const Plans = useComponent(Subscriptions);
@@ -18,8 +18,8 @@ export function UsagePage() {
 			<div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background font-sans text-sm text-foreground">
 				<div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 pt-6 pb-8">
 					<h1 className="text-lg font-semibold">{t("title")}</h1>
-					{Plans ? <Plans /> : null}
 					<Counted />
+					{Plans ? <Plans /> : null}
 				</div>
 			</div>
 		</div>

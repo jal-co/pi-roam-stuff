@@ -7,7 +7,7 @@ from the prompt cache.
 cost instead of tokens. Press a day to see only that day, and a model for what it read and wrote. The owner of the Pi also sees requests that paid again for a prompt that should
 still have been cached.
 
-With [Subscriptions](../subscriptions) installed, the page starts with what each plan has left.
+With [Subscriptions](../subscriptions) installed, the page ends with what each plan has left.
 
 ## Install
 
