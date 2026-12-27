@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | jalco-sidebar | `plugins/jalco-sidebar` | Based on [Threads](https://github.com/dbachelder/pi-roam-threads) by Dan Bachelder, changed and renamed | MIT (`LICENSE` in the folder) |
 | GitHub | `plugins/github` | [PepijnSenders/pi-roam-plugins](https://github.com/PepijnSenders/pi-roam-plugins) by Pepijn Senders, changed | MIT (`LICENSE` in the folder) |
+| Roam Git | `plugins/jalco-roam-git` | A fork of GitHub above; its pull request view follows [T3 Code](https://github.com/pingdotgg/t3code)'s, © T3 Tools Inc. | MIT (`LICENSE` in the folder) |
 | Roam Secrets | `plugins/roam-secrets` | [haytham818/pi-roam-plugins](https://github.com/haytham818/pi-roam-plugins) by haytham, changed | MIT (`LICENSE` in the folder) |
 | Autocompact | `plugins/autocompact` | [andornaut/pi-roam-context-autocompact](https://github.com/andornaut/pi-roam-context-autocompact) by andornaut, changed | MIT (`LICENSE` in the folder) |
 | Shared code | `shared` | Pane closing, the sidebar slot and the test helpers from [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo | MIT (`LICENSE` in the folder) |

@@ -1,0 +1,11 @@
+// Roam Git's web contract (`jalco-roam-git/contract.web`): its side entry's token, so another page part opens
+// the Pull request pane beside a conversation.
+
+import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
+import { plugin } from "@earendil-works/pi-roam/v1/web";
+
+/** The plugin's names on the page: its side entry's token. */
+const githubWeb = plugin("jalco.roam-git");
+
+/** The Pull request pane, a side entry of `SessionParts`: the pull request of a conversation's branch (none: the view's own). */
+export const PullRequestPane = githubWeb.sidePart<ConversationKey | undefined>("pull-request");

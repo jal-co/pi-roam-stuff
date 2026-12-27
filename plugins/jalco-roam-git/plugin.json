@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jalco.roam-git",
+	"version": "1.0.0",
+	"title": "Roam Git",
+	"description": "Your GitHub pull requests on a page of their own and beside the chat that works on one: checks, reviews, threads and diffs. Comment, review and merge there; watch one and the agent hears of each change.",
+	"icon": "published_with_changes",
+	"requires": ["pi.environments", "pi.files", "pi.harness", "pi.sessions"]
+}

@@ -1,0 +1,114 @@
+.html {
+	min-inline-size: 0;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.html > :first-child,
+.html > :first-child > :first-child {
+	margin-block-start: 0;
+}
+.html > :last-child,
+.html > :last-child > :last-child {
+	margin-block-end: 0;
+}
+.html :is(p, ul, ol, dl, pre, blockquote, table, details) {
+	margin-block: 0 0.75rem;
+}
+.html :is(h1, h2, h3, h4, h5, h6) {
+	margin-block: 1.25rem 0.5rem;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+.html :is(ul, ol) {
+	padding-inline-start: 1.375rem;
+}
+.html ul {
+	list-style: disc;
+}
+.html ol {
+	list-style: decimal;
+}
+.html li {
+	margin-block: 0.2rem;
+}
+.html li > :is(ul, ol) {
+	margin-block: 0.2rem;
+}
+.html li:has(> input[type="checkbox"]) {
+	list-style: none;
+	margin-inline-start: -1.25rem;
+}
+.html input {
+	margin-inline-end: 0.4rem;
+	vertical-align: -0.1em;
+}
+.html a {
+	color: var(--semantic-color-text-link);
+}
+.html a:hover {
+	text-decoration: underline;
+}
+.html :is(code, kbd, samp) {
+	padding: 0.1em 0.3em;
+	border-radius: 4px;
+	background: var(--muted);
+	font-family: var(--semantic-font-family-code);
+	font-size: 0.85em;
+}
+.html pre {
+	overflow-x: auto;
+	padding: 0.6rem 0.75rem;
+	border-radius: 8px;
+	background: var(--muted);
+	line-height: 1.5;
+	font-family: var(--semantic-font-family-code);
+	font-size: 0.75rem;
+	white-space: pre;
+}
+.html pre :is(code, samp) {
+	padding: 0;
+	background: none;
+	font-size: inherit;
+}
+.html blockquote {
+	padding-inline-start: 0.75rem;
+	border-inline-start: 2px solid var(--border);
+	color: var(--muted-foreground);
+}
+.html table {
+	display: block;
+	overflow-x: auto;
+	max-inline-size: 100%;
+	border-collapse: collapse;
+	font-size: 0.8125rem;
+}
+.html :is(th, td) {
+	padding: 0.3rem 0.6rem;
+	border: 1px solid var(--border);
+	text-align: start;
+	overflow-wrap: normal;
+}
+.html img {
+	display: inline-block;
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: 4px;
+}
+.html hr {
+	margin-block: 1rem;
+	border: 0;
+	border-block-start: 1px solid var(--border);
+}
+.html summary {
+	cursor: pointer;
+}
+.html :is(strong, b, th) {
+	font-weight: 600;
+}
+.html :is(em, i) {
+	font-style: italic;
+}

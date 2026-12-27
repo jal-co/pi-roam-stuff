@@ -1,0 +1,113 @@
+.diff {
+	container-type: inline-size;
+	overflow-x: auto;
+	tab-size: 2;
+	font: var(--semantic-typography-code-secondary);
+	user-select: text;
+	-webkit-user-select: text;
+}
+.diff > span {
+	display: block;
+	inline-size: max-content;
+	min-inline-size: 100%;
+}
+.diff[data-split] > span {
+	inline-size: 100%;
+}
+.diff [data-code-block] {
+	display: block;
+}
+.row {
+	display: grid;
+	grid-template-columns: 5ch 5ch 2ch auto;
+	min-block-size: 1lh;
+	white-space: pre;
+}
+.pair {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+}
+.half {
+	display: grid;
+	grid-template-columns: 5ch 2ch minmax(0, 1fr);
+	min-inline-size: 0;
+	min-block-size: 1lh;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.half + .half {
+	border-inline-start: 1px solid var(--border);
+}
+.half[data-change="none"] {
+	background: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+:is(.row, .half)[data-change="add"] {
+	background: color-mix(in srgb, var(--success) 14%, transparent);
+}
+:is(.row, .half)[data-change="remove"] {
+	background: color-mix(in srgb, var(--destructive) 14%, transparent);
+}
+:is(.row, .half)[data-picked] {
+	background: color-mix(in srgb, var(--info) 24%, transparent);
+}
+.number {
+	align-self: start;
+	padding-inline: 0.5ch;
+	color: var(--muted-foreground);
+	text-align: end;
+	user-select: none;
+	-webkit-user-select: none;
+	opacity: 0.75;
+}
+button.number:is(:hover, :focus-visible) {
+	background: var(--info);
+	color: var(--background);
+	opacity: 1;
+	outline: none;
+}
+.sign {
+	color: var(--muted-foreground);
+	text-align: center;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.code {
+	padding-inline-end: 1rem;
+}
+.hunk {
+	padding: 0.25rem 0.75rem;
+	background: color-mix(in srgb, var(--muted) 60%, transparent);
+	color: var(--muted-foreground);
+	user-select: none;
+	-webkit-user-select: none;
+}
+.under {
+	position: sticky;
+	inset-inline-start: 0;
+	box-sizing: border-box;
+	inline-size: min(100cqi, 46rem);
+	padding: 0.5rem 0.75rem;
+	font: var(--semantic-typography-ui-primary);
+	white-space: normal;
+}
+.excerpt {
+	overflow-x: auto;
+	padding-block: 0.25rem;
+	border-block: 1px solid var(--border);
+	font: var(--semantic-typography-code-secondary);
+	white-space: pre;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.excerpt > div {
+	inline-size: max-content;
+	min-inline-size: 100%;
+	box-sizing: border-box;
+	padding-inline: 0.75rem;
+}
+.excerpt > [data-change="add"] {
+	background: color-mix(in srgb, var(--success) 14%, transparent);
+}
+.excerpt > [data-change="remove"] {
+	background: color-mix(in srgb, var(--destructive) 14%, transparent);
+}

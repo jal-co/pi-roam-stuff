@@ -3,6 +3,7 @@
 ### Changed
 
 - It draws with the Components plugin, which has to be installed first.
+- Tasks are told to watch their pull request with Roam Git, which takes the GitHub plugin's place.
 
 ### Added
 
