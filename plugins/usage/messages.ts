@@ -26,7 +26,7 @@ export const messages = usagePlugin.messages({
 		typesTitle: "Tokens by type",
 		outputTokens: "Output tokens",
 		inputTokens: "Input tokens",
-		perDay: "Average per day",
+		perDay: "Per active day",
 		breakdownTitle: "Breakdown",
 		byModel: "By model",
 		byDay: "By day",

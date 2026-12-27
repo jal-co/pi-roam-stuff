@@ -39,6 +39,7 @@ for (const plans of [true, false])
 			const tab = `document.querySelector('[data-usage-window="30"]')`;
 			await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))`);
 			await browser.wait(`${total} === "150K"`);
+			assert.equal(await browser.evaluate(`document.querySelector('[data-usage-fact="Per active day"] dd').textContent`), "75K");
 			const day = `document.querySelector('[data-usage-section="tokens"] [data-usage-day]:last-of-type')`;
 			await browser.evaluate(`${day}.click()`);
 			await browser.wait(`${total} === "100K"`);
