@@ -2,12 +2,9 @@ import { usagePlugin } from "./plugin.ts";
 
 export const messages = usagePlugin.messages({
 	en: {
-		paneTitle: "Usage",
-		sectionLead: "Tokens and cost of the last 30 days, counted on this machine.",
-		commandOpenPane: "Open usage",
-		commandOpenSettings: "Open usage settings…",
-		usagePaneLabel: "Show the usage pane",
-		usagePaneDescription: "Adds Usage to a session's + menu and to the command palette.",
+		title: "Usage",
+		open: "Open usage",
+		countedTitle: "Tokens and cost",
 		loading: "Loading usage…",
 		noAccess: "You can't read usage on this Pi.",
 		windowLabel: "Time shown",

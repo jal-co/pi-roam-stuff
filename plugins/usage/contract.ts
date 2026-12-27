@@ -11,27 +11,29 @@ import {
 	obj,
 	opt,
 	Server,
-	Session,
-	SessionId,
 	type Static,
 	str,
 	union,
+	viewer,
 } from "@earendil-works/pi-roam/v1";
+import { messages } from "./messages.ts";
 import { usagePlugin } from "./plugin.ts";
 
-export { messages } from "./messages.ts";
+export { messages };
 
 export const RETENTION_DAYS = 30;
 export const DEFAULT_WINDOW_DAYS = 7;
 export const DAY_MS = 86_400_000;
 export const MAX_SAFE_COUNT = Number.MAX_SAFE_INTEGER;
 
-/** Personal preference toggling whether Usage appears in session `+` menus and the command palette. */
-export const UsagePanePreference = usagePlugin.preference<boolean>("usage-pane", {
+/** Usage's place in the coding app, one per Pi. It holds nothing: the page reads `UsageAdmin`. */
+export const UsageKind = usagePlugin.thing("usage", {
 	version: 1,
-	schema: bool(),
-	default: true,
+	input: obj({}),
+	ticks: { open: { label: messages.message("open"), for: "people", gives: [], atLeast: viewer } },
+	seed: { name: "Usage", input: {} },
 });
+export const UsageView = usagePlugin.view("usage");
 
 export const UsageWindowDaysSchema = union([lit(7), lit(30)]);
 export type UsageWindowDays = Static<typeof UsageWindowDaysSchema>;
@@ -155,19 +157,6 @@ export const UsageAdmin = usagePlugin.remote("admin", {
 	methods: {
 		queryUsage: method(obj({ windowDays: UsageWindowDaysSchema }), UsageReportSchema),
 	},
-});
-
-// A live request, not saved layout state. Reopening later cannot replay a close.
-export const UsagePaneCloseEvent = obj({});
-
-export const UsagePaneClose = usagePlugin.remote("pane-close", {
-	version: 1,
-	params: { session: SessionId },
-	hostAddress: ({ session }) => Session({ session }),
-	admission: obj({}),
-	state: {},
-	events: { requested: UsagePaneCloseEvent },
-	ticks: { read: { gives: ["requested"] } },
 });
 
 /** Returns `windowDays` ordered UTC `YYYY-MM-DD` date keys ending on `now`'s UTC date. */

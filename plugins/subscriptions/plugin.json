@@ -3,7 +3,7 @@
 	"name": "jalco.subscriptions",
 	"version": "0.3.1",
 	"title": "Subscriptions",
-	"description": "How much of each model provider's plan or credit is used, in the sidebar and beside a chat.",
+	"description": "How much of each model provider's plan or credit is used, in the sidebar and on the Usage page.",
 	"icon": "speed",
 	"requires": [
 		"jalco.kit",

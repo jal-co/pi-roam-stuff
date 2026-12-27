@@ -40,8 +40,8 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | Plugin | What it does | Original |
 | --- | --- | --- |
 | [Claude relay](plugins/claude-relay) | Several Anthropic sign-ins as one model provider, in your order. One at its limit waits for its reset while the next answers |  |
-| [Subscriptions](plugins/subscriptions) | How much of each provider's plan or credit is used, as one line in the sidebar. A press shows when it starts over and whether it lasts | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
-| [Usage](plugins/usage) | Tokens, cost and prompt cache of the last 7 or 30 days, by model | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
+| [Subscriptions](plugins/subscriptions) | How much of each provider's plan or credit is used, as one line in the sidebar. A press shows when it starts over and whether it lasts. All of them are on Usage's page | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
+| [Usage](plugins/usage) | A page with the tokens, cost and prompt cache of the last 7 or 30 days, by model | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
 
 **Files and maps**
 

@@ -2,9 +2,12 @@
 
 ## [Unreleased]
 
+- **A page instead of a pane.** Usage stands in the sidebar and opens where a chat would, as it was never about one chat.
+  Subscriptions' accounts are on it, where that is installed. The pane, its preference and the agents' tools to open and
+  close it are gone.
 - The numbers of a model can be selected and copied. The first read says that it is loading, where it showed grey boxes.
 - It draws with the Components plugin, which has to be installed first.
-- In a narrow pane the dates under a chart no longer run into each other.
+- On a narrow page the dates under a chart no longer run into each other.
 
 ## [0.1.0]
 

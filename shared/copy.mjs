@@ -3,7 +3,7 @@
 import { copyFileSync, readFileSync } from "node:fs";
 
 const COPIES = {
-	"pane-close.ts": ["office", "powertoys", "subscriptions", "usage"],
+	"pane-close.ts": ["office", "powertoys"],
 	"rail-slot.ts": ["powertoys", "subscriptions"],
 	"rail-slot.css": ["powertoys", "subscriptions"],
 	"claude-mark.tsx": ["claude-relay"],
@@ -12,9 +12,9 @@ const COPIES = {
 	"redact.ts": ["onepassword", "roam-secrets"],
 	"read-secret.ts": ["command", "onepassword"],
 	"pick-secret.ts": ["command", "onepassword"],
-	"test/tabs.tsx": ["office", "powertoys", "subscriptions", "usage"],
+	"test/tabs.tsx": ["office", "powertoys"],
 	"test/stage.ts": ["powertoys", "systemmap"],
-	"test/close-request.tsx": ["powertoys", "subscriptions", "usage"],
+	"test/close-request.tsx": ["powertoys"],
 };
 
 const check = process.argv.includes("--check");

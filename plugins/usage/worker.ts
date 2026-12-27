@@ -9,7 +9,6 @@ import {
 	defineFacet,
 	type FacetHost,
 	type KindName,
-	lit,
 	obj,
 	opt,
 	type PiRoamPrincipal,
@@ -40,7 +39,6 @@ import {
 	type Holding,
 	type OpenHarness,
 	SessionHarness,
-	Shows,
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import {
 	type CacheRebillEvent,
@@ -52,7 +50,6 @@ import {
 	UsageWindowDaysSchema,
 } from "./contract.ts";
 import { SessionUsageFeed, type WorkerUsageCounter } from "./own.ts";
-import { serveUsagePaneClose, UsagePaneCloseRequests } from "./pane-close.worker.ts";
 import { usagePlugin } from "./plugin.ts";
 
 type StoredUsage = {
@@ -252,7 +249,6 @@ async function collectWorkerPayload(
 }
 
 export default defineFacet((host: FacetHost<PiRoamPrincipal>) => {
-	serveUsagePaneClose(host);
 	contribute(host, usagePlugin.id("collector"), (self) => {
 		const runtime = self.registry(WorkerRuntime);
 		const session = runtime.value.session;
@@ -286,41 +282,14 @@ export default defineFacet((host: FacetHost<PiRoamPrincipal>) => {
 				),
 		});
 
-		const openPaneTool = defineTool({
-			name: `${USAGE_NAMESPACE}__pane__open`,
-			description: "Open the Usage pane beside the conversation for everyone viewing this session.",
-			parameters: obj({}),
-			structuredOutputSchema: obj({ opened: lit(true) }),
-			replay: "safe",
-			execute: async (_args, _api, context) => {
-				await chord(
-					async (ctx) => (await ctx.get(Shows, {})).showPart({ part: usagePlugin.id("pane"), value: "" }, ctx),
-					context,
-				);
-				return answered({ opened: true as const });
-			},
-		});
-
-		const closePaneTool = defineTool({
-			name: `${USAGE_NAMESPACE}__pane__close`,
-			description: "Close any open Usage charts side-pane tabs in this session.",
-			parameters: obj({}),
-			structuredOutputSchema: obj({ closed: lit(true) }),
-			replay: "unsafe",
-			execute: async (_args, _api, context) => {
-				await chord(async (ctx) => (await ctx.get(UsagePaneCloseRequests, {})).close({}, ctx), context);
-				return answered({ closed: true as const });
-			},
-		});
-
 		const extension = defineExtension({
 			name: usagePlugin.id("hooks"),
 			namespace: {
 				name: USAGE_NAMESPACE,
 				description:
-					"Token usage of the last 7 or 30 days: tokens, cost, cache hit rates and prompts paid for twice. Opens and closes the Usage pane.",
+					"Token usage of the last 7 or 30 days: tokens, cost, cache hit rates and prompts paid for twice.",
 			},
-			tools: [ledgerReadTool, openPaneTool, closePaneTool],
+			tools: [ledgerReadTool],
 			hooks: [
 				hook(ToolTask, {
 					afterTool(call, result, api) {
