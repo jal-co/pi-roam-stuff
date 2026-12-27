@@ -53,9 +53,10 @@ for (const colorScheme of ["dark", "light"] as const)
 				await press("[data-mcp-entry]");
 				await browser.wait(`${row("boards")} !== null`);
 				await browser.wait(`${row("docs")}.textContent.includes("2 tools")`);
-				await browser.wait(`document.querySelector('[data-mcp-pi] [data-mcp-state="wait"]') !== null`);
-				assert.match(await browser.evaluate<string>(`${row("boards")}.textContent`), /Team workspace.*1,200\+ calls in 7 days.*45 tools.*Tools missing/);
+				await browser.wait(`document.querySelector('[data-mcp-list] [data-mcp-state="wait"]') !== null`);
+				assert.match(await browser.evaluate<string>(`${row("boards")}.textContent`), /via Executor as Team workspace.*1,200\+ calls in 7 days.*45 tools.*Tools missing/);
 				assert.match(await browser.evaluate<string>(`${row("mail")}.textContent`), /Needs sign-in/);
+				assert.equal(await browser.evaluate(`[...document.querySelectorAll("[data-mcp-row]")].map((each) => each.dataset.mcpRow.slice(0, 8)).join()`), "boards,calendar,docs,executor,mail,maps,notes");
 				assert.match(await browser.evaluate<string>(`${row("maps")}.textContent`), /No account/);
 				const logo = `[...document.querySelectorAll('[data-mcp-row="boards"] img')].filter((each) => each.checkVisibility()).map((each) => atob(each.src.split(",")[1]).match(/fill="(\\w+)"/)[1]).join()`;
 				assert.equal(await browser.evaluate(logo), colorScheme === "dark" ? "white" : "black");
@@ -77,12 +78,12 @@ for (const colorScheme of ["dark", "light"] as const)
 				await browser.evaluate(`document.execCommand("insertText", false, " zebra")`);
 				await browser.wait(`document.querySelector("[data-mcp-row]") === null && document.querySelector("[data-mcp-page] [role=status]").checkVisibility()`);
 				await press("[data-mcp-clear]");
-				await browser.wait(`document.querySelectorAll("[data-mcp-row]").length === 8`);
+				await browser.wait(`document.querySelectorAll("[data-mcp-row]").length === 7`);
 
 				assert.equal(asked.count, 1);
 				asked.fail = true;
 				await press("[data-mcp-refresh]");
-				await browser.wait(`document.querySelector("[data-mcp-executor]").textContent.includes("Out of capacity.")`);
+				await browser.wait(`document.querySelector("[data-mcp-list]").textContent.includes("Out of capacity.")`);
 				assert.equal(await browser.evaluate(`${row("boards")} !== null`), true);
 				assert.equal(asked.count, 2);
 			} finally {
@@ -107,7 +108,7 @@ it("says so when there are no servers, and keeps Executor from who doesn't own t
 			context,
 		);
 		await browser.wait(`document.querySelector('[data-mcp-row="executor"]')?.textContent.includes("6 tools")`);
-		assert.equal(await browser.evaluate(`document.querySelector("[data-mcp-executor]")`), null);
+		assert.equal(await browser.evaluate(`document.querySelector("[data-mcp-refresh]")`), null);
 		assert.equal(asked.count, 0);
 	} finally {
 		await page.close(context);

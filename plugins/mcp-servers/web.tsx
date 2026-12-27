@@ -3,7 +3,7 @@ import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { command, pageHold, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { CodingRailRows, CodingRailSections } from "@earendil-works/pi-roam/v1/web/coding";
 import { McpPageKind, McpPageView } from "./contract.ts";
-import { ServerIcon } from "./kit/kit.js";
+import { McpIcon } from "./mcp-icon.tsx";
 import { McpPage } from "./mcp-page.tsx";
 import { messages } from "./messages.ts";
 import { MCP_ROW, MCP_SECTION, McpCommand, OpenMcpPage } from "./rail.tsx";
@@ -12,7 +12,7 @@ export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
 	thingPage(self, McpPageKind, {
 		title: messages.message("title"),
-		icon: ServerIcon,
+		icon: McpIcon,
 		views: [{ id: McpPageView, title: messages.message("title"), area: "main", component: McpPage, read: [] }],
 	});
 	self.contribute(CodingRailSections, [MCP_SECTION]);

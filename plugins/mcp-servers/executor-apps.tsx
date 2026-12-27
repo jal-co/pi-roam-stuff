@@ -5,92 +5,81 @@ import { useErrorText, useHeld, useMessages } from "@earendil-works/pi-roam/v1/w
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./app-mark.module.css";
 import { type AccountStatus, type ExecutorApp, ExecutorReader } from "./contract.ts";
-import { Button, cn, ErrorLine, Loading, RefreshCwIcon, ServerIcon, useNow } from "./kit/kit.js";
+import { Button, cn, RefreshCwIcon, useNow } from "./kit/kit.js";
+import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { searched } from "./search.ts";
-import { Rows, ServerRow, type Tone } from "./server-row.tsx";
+import { ServerRow, type Tone } from "./server-row.tsx";
 import { ago } from "./time.ts";
 
 const NOTHING = [] as const;
-type Apps = { readonly readAt: number; readonly apps: readonly ExecutorApp[] };
+type Read = { readonly readAt: number; readonly apps: readonly ExecutorApp[] };
 
-export function useExecutor(workspace: WorkspaceId, server: McpServerId) {
+/** The apps behind the Executors among Pi's servers, and how to ask for them again. None: `refresh` is `undefined`. */
+export function useExecutorApps(workspace: WorkspaceId, executors: readonly McpServerId[]) {
 	const { t } = useMessages(messages);
 	const errorText = useErrorText();
-	const hold = useHeld(ExecutorReader, {}, NOTHING);
+	const hold = useHeld(ExecutorReader, executors.length > 0 ? {} : undefined, NOTHING);
 	const reader = hold.kind === "ready" ? hold.held.plain : undefined;
-	const [read, setRead] = useState<Apps>();
+	const [read, setRead] = useState<ReadonlyMap<McpServerId, Read>>(new Map());
 	const [asking, setAsking] = useState(false);
 	const [error, setError] = useState<string>();
 	const running = useRef<AbortController>(undefined);
+	const ids = executors.join(" ");
 	const ask = useCallback(
-		(fresh: boolean) => {
-			if (reader === undefined) return;
+		async (fresh: boolean) => {
 			running.current?.abort();
+			if (reader === undefined || ids === "") return;
 			const run = new AbortController();
 			running.current = run;
 			setAsking(true);
 			setError(undefined);
-			void reader
-				.read({ workspace, server, fresh }, withAbortSignal(run.signal, BACKGROUND_CONTEXT))
-				.then(
-					(answer) => {
+			await Promise.all(
+				(ids.split(" ") as McpServerId[]).map(async (server) => {
+					try {
+						const answer = await reader.read({ workspace, server, fresh }, withAbortSignal(run.signal, BACKGROUND_CONTEXT));
 						if (run.signal.aborted) return;
-						if (answer.kind === "read") setRead(answer);
+						if (answer.kind === "read") setRead((last) => new Map(last).set(server, answer));
 						else setError([t("notRead"), answer.detail].filter(Boolean).join(" "));
-					},
-					(failure: unknown) => {
+					} catch (failure) {
 						if (!run.signal.aborted) setError(errorText(failure));
-					},
-				)
-				.finally(() => {
-					if (!run.signal.aborted) setAsking(false);
-				});
+					}
+				}),
+			);
+			if (!run.signal.aborted) setAsking(false);
 		},
-		[reader, workspace, server, t, errorText],
+		[reader, workspace, ids, t, errorText],
 	);
 	useEffect(() => {
-		ask(false);
+		void ask(false);
 		return () => running.current?.abort();
 	}, [ask]);
+	const reads = executors.flatMap((server) => read.get(server) ?? []);
 	const refused = hold.kind === "failed" ? hold.error : hold.kind === "unavailable" ? (hold.why ?? t("notRead")) : undefined;
-	return { read, asking: asking || hold.kind === "loading", error: error ?? refused, refresh: () => ask(true) };
+	return {
+		apps: reads.flatMap(({ apps }) => apps),
+		readAt: reads.length > 0 ? Math.min(...reads.map(({ readAt }) => readAt)) : undefined,
+		asking: executors.length > 0 && (asking || hold.kind === "loading"),
+		error: executors.length > 0 ? (error ?? refused) : undefined,
+		refresh: executors.length > 0 ? () => void ask(true) : undefined,
+	};
 }
 
-export function ExecutorSection({ name, workspace, server, query }: { readonly name: string; readonly workspace: WorkspaceId; readonly server: McpServerId; readonly query: string }) {
+/** When Executor was last asked, and a button that asks it again. */
+export function ExecutorRefresh({ readAt, asking, refresh }: { readonly readAt: number | undefined; readonly asking: boolean; readonly refresh: () => void }) {
 	const { t } = useMessages(messages);
-	const { read, asking, error, refresh } = useExecutor(workspace, server);
 	const now = useNow();
-	const apps = read?.apps.toSorted((a, b) => a.name.localeCompare(b.name)).filter((app) => appFound(app, query).shown);
-	if (query !== "" && apps?.length === 0) return null;
 	return (
-		<section aria-busy={asking} aria-label={t("through", name)} className="flex flex-col gap-3" data-mcp-executor="">
-			<header className="flex min-h-8 flex-wrap items-center gap-2">
-				<h2 className="me-auto min-w-0 break-words text-base font-medium">{t("through", name)}</h2>
-				<div className="flex items-center gap-2">
-					{read ? <span className="text-muted-foreground">{t("checked", ago(read.readAt, now))}</span> : null}
-					<Button aria-label={t("refresh")} className="text-muted-foreground" data-mcp-refresh="" disabled={asking} onClick={refresh} size="icon-sm" title={t("refresh")} variant="ghost">
-						<RefreshCwIcon className={cn(asking && "animate-spin motion-reduce:animate-none")} />
-					</Button>
-				</div>
-			</header>
-			<ErrorLine text={error} />
-			{apps === undefined ? (
-				asking ? <Loading>{t("loadingApps")}</Loading> : null
-			) : apps.length === 0 ? (
-				<p className="text-muted-foreground">{t("noApps")}</p>
-			) : (
-				<Rows>
-					{apps.map((app) => (
-						<AppRow app={app} key={app.id} now={now} query={query} />
-					))}
-				</Rows>
-			)}
-		</section>
+		<div className="flex items-center gap-2">
+			{readAt === undefined ? null : <span className="text-muted-foreground">{t("checked", ago(readAt, now))}</span>}
+			<Button aria-label={t("refresh")} className="text-muted-foreground" data-mcp-refresh="" disabled={asking} onClick={refresh} size="icon-sm" title={t("refresh")} variant="ghost">
+				<RefreshCwIcon className={cn(asking && "animate-spin motion-reduce:animate-none")} />
+			</Button>
+		</div>
 	);
 }
 
-const appFound = (app: ExecutorApp, query: string) => searched(query, [app.name, app.slug, ...app.accounts.map(({ label }) => label)], app.tools ?? []);
+export const appFound = (app: ExecutorApp, query: string) => searched(query, [app.name, app.slug, "via Executor", ...app.accounts.map(({ label }) => label)], app.tools ?? []);
 
 const TONE: Record<AccountStatus, Tone> = {
 	credentials_rejected: "wait",
@@ -113,13 +102,14 @@ function standingOf(app: ExecutorApp): { readonly tone: Tone; readonly state: Ac
 	return { tone: TONE[state], state };
 }
 
-function AppRow({ app, now, query }: { readonly app: ExecutorApp; readonly now: number; readonly query: string }) {
+export function AppRow({ app, query }: { readonly app: ExecutorApp; readonly query: string }) {
 	const { t } = useMessages(messages);
+	const now = useNow();
 	const { tone, state } = standingOf(app);
 	const { calls, tools } = app;
 	return (
 		<ServerRow
-			detail={app.accounts.map(({ label }) => label).join(", ")}
+			detail={t("via", app.accounts.map(({ label }) => label).filter((label) => label !== app.name).join(", "))}
 			facts={[...(calls ? [t("calls", calls.count, calls.capped)] : []), ...(tools?.length ? [t("tools", tools.length)] : [])]}
 			found={appFound(app, query)}
 			id={app.slug}
@@ -140,7 +130,7 @@ function AppRow({ app, now, query }: { readonly app: ExecutorApp; readonly now: 
 function AppMark({ app: { icons } }: { readonly app: ExecutorApp }) {
 	const light = icons.find(({ theme }) => theme !== "dark") ?? icons[0];
 	const dark = icons.find(({ theme }) => theme === "dark") ?? light;
-	if (light === undefined || dark === undefined) return <ServerIcon className="size-4" />;
+	if (light === undefined || dark === undefined) return <McpIcon />;
 	return (
 		<>
 			<img alt="" className={cn("size-5 object-contain", styles.light)} src={light.src} />

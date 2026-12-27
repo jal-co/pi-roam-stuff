@@ -9,18 +9,17 @@ export function isExecutor(tools: readonly { readonly name: string }[]): boolean
 	return OWN_TOOLS.every((own) => tools.some(({ name }) => name === own));
 }
 
-/** Runs in Executor, through its `execute`. It only reads, and leaves out what the page doesn't show. Executor's own app is
- * well when it answers at all. */
+/** Runs in Executor, through its `execute`. It only reads, and leaves out what the page doesn't show, such as
+ * Executor's own app: the server itself stands for that. */
 export const LIST_APPS = `
 const executor = tools.executor;
 const { apps, accounts, links, appLinks } = await executor.organization.inventory({});
 const active = await executor.toolCalls.filters({ query: { range: "7d" } }).then((found) => found.apps.map((app) => app.id), () => null);
-return Promise.all(apps.map(async (app) => {
-	const own = app.slug === "executor";
+return Promise.all(apps.filter((app) => app.slug !== "executor").map(async (app) => {
 	const quiet = active !== null && !active.includes(app.id);
 	const [index, calls] = await Promise.allSettled([
 		executor.tools.index({ path: { app: app.id } }),
-		own || active === null || quiet ? null : executor.toolCalls.list({ query: { app: app.id, range: "7d", limit: "1" } }),
+		active === null || quiet ? null : executor.toolCalls.list({ query: { app: app.id, range: "7d", limit: "1" } }),
 	]);
 	const ids = [...links, ...appLinks].filter((link) => link.app === app.id).map((link) => link.account);
 	const used = accounts.filter((account) => ids.includes(account.id));
@@ -33,12 +32,12 @@ return Promise.all(apps.map(async (app) => {
 		icons: (app.requirements.icons || []).filter((icon) => icon.src.startsWith("data:image/")).map((icon) => ({ src: icon.src, theme: icon.theme || null })),
 		accounts: used.map((account) => {
 			const health = account.health && account.health.apps.find((each) => each.app === app.id);
-			return { label: account.label, status: own ? "healthy" : (health && health.check && health.check.status) || "unchecked" };
+			return { label: account.label, status: (health && health.check && health.check.status) || "unchecked" };
 		}),
 		needsAccount: used.length === 0 && Object.keys(app.requirements.accounts || {}).length > 0,
 		tools: listed && listed.items.map((tool) => ({ name: tool.name, title: tool.title || "", description: tool.description.trim().slice(0, 300) })),
 		unlisted: listed ? listed.routers.filter((router) => router.error).map((router) => router.title || router.path || app.name) : [],
-		calls: quiet && !own ? { count: 0, capped: false, last: null } : counted && { count: counted.total, capped: counted.totalCapped, last: counted.items.length > 0 ? counted.items[0].startedAt : null },
+		calls: quiet ? { count: 0, capped: false, last: null } : counted && { count: counted.total, capped: counted.totalCapped, last: counted.items.length > 0 ? counted.items[0].startedAt : null },
 	};
 }));
 `;
