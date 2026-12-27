@@ -1,0 +1,17 @@
+/* Pi's own parts around what this plugin draws, by their data attributes. The kit's classes reach only inside its scope. */
+
+/* The line by the message box: as wide as the box, its words where the box's start. */
+[data-composer-below]:has([data-checklist-pinned]) {
+	align-self: stretch;
+	justify-self: stretch;
+	margin: 0 calc(8px - var(--transcript-composer-hang-inset, 0px));
+}
+[data-checklist-pinned],
+[data-checklist-card] {
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+/* An older update draws no list: no room for it between two steps. */
+[data-row-key]:has([data-transcript-results]:empty) {
+	display: none;
+}

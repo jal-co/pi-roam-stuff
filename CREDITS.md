@@ -8,6 +8,7 @@
 | Roam Git | `plugins/jalco-roam-git` | A fork of GitHub in [PepijnSenders/pi-roam-plugins](https://github.com/PepijnSenders/pi-roam-plugins) by Pepijn Senders; its pull request view follows [T3 Code](https://github.com/pingdotgg/t3code)'s, © T3 Tools Inc. | MIT (`LICENSE` in the folder) |
 | Roam Secrets | `plugins/roam-secrets` | [haytham818/pi-roam-plugins](https://github.com/haytham818/pi-roam-plugins) by haytham, changed | MIT (`LICENSE` in the folder) |
 | Autocompact | `plugins/autocompact` | [andornaut/pi-roam-context-autocompact](https://github.com/andornaut/pi-roam-context-autocompact) by andornaut, changed | MIT (`LICENSE` in the folder) |
+| Checklist | `plugins/checklist` | [utsengar/pi-roam-checklist](https://github.com/utsengar/pi-roam-checklist) by Utkarsh Sengar, changed and renamed | MIT (`LICENSE` in the folder) |
 | Shared code | `shared` | Pane closing, the sidebar slot and the test helpers from [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo | MIT (`LICENSE` in the folder) |
 | The plugin UI skill | `skills/pi-roam-plugin-ui` | Adapted from [Designing Pi Roam plugins](https://rcarmo.github.io/pi-roam-plugins/design/) by Rui Carmo | MIT |
 | Subscriptions | `plugins/subscriptions` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder, and `KINTSUGI-LICENSE.txt` by Lucas Meijer for the usage adapters) |

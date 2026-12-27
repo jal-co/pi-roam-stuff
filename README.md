@@ -25,6 +25,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Ask](plugins/ask) | Agents stop and ask you: several questions in one form, a yes or no, a pick, a written answer. Also **Add to chat**: select words and press Cmd+L |  |
 | [Agent messages](plugins/agent-messages) | What agents write to each other, as one line each in the chat: a report, a request, a reply. What needs you stands out |  |
 | [Autocompact](plugins/autocompact) | Summarizes long chats in the background, earlier than Pi does | [andornaut](https://github.com/andornaut/pi-roam-context-autocompact) |
+| [Checklist](plugins/checklist) | Agents keep a list of steps while they work: whole in the chat, and the current step by the message box. Long work without a list is held back once until there is one | [Utkarsh Sengar](https://github.com/utsengar/pi-roam-checklist) |
 | [Close tab](plugins/close-tab) | Cmd+W closes the split you're in, also while you're clicked into a widget |  |
 
 **Look**
@@ -75,7 +76,7 @@ pi-roam plugin install "$PWD/plugins/kit"           # the components the others 
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, mcp-servers, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
+# and any of: pi-controls, agent-messages, alerts, checklist, close-tab, guardrails, hide-secrets, home-page, mcp-servers, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach

@@ -10,6 +10,7 @@
   --container-lg: 32rem;
   --container-xl: 36rem;
   --container-2xl: 42rem;
+  --container-3xl: 48rem;
   --container-5xl: 64rem;
   --container-6xl: 72rem;
   --text-xs: 0.75rem;
@@ -821,6 +822,9 @@
   .max-h-\[min\(24rem\,60dvh\)\] {
     max-height: min(24rem, 60dvh);
   }
+  .max-h-\[min\(24rem\,var\(--radix-popover-content-available-height\)\)\] {
+    max-height: min(24rem, var(--radix-popover-content-available-height));
+  }
   .max-h-\[min\(36rem\,var\(--radix-popover-content-available-height\)\)\] {
     max-height: min(36rem, var(--radix-popover-content-available-height));
   }
@@ -881,6 +885,9 @@
   .w-\(--radix-dropdown-menu-trigger-width\) {
     width: var(--radix-dropdown-menu-trigger-width);
   }
+  .w-\(--radix-popover-trigger-width\) {
+    width: var(--radix-popover-trigger-width);
+  }
   .w-\(--sidebar-width\) {
     width: var(--sidebar-width);
   }
@@ -895,6 +902,9 @@
   }
   .w-3 {
     width: calc(var(--spacing) * 3);
+  }
+  .w-3\.5 {
+    width: calc(var(--spacing) * 3.5);
   }
   .w-3\/4 {
     width: calc(3 / 4 * 100%);
@@ -982,6 +992,9 @@
   }
   .max-w-2xl {
     max-width: var(--container-2xl);
+  }
+  .max-w-3xl {
+    max-width: var(--container-3xl);
   }
   .max-w-5xl {
     max-width: var(--container-5xl);
@@ -1809,6 +1822,9 @@
   }
   .px-3 {
     padding-inline: calc(var(--spacing) * 3);
+  }
+  .px-3\.5 {
+    padding-inline: calc(var(--spacing) * 3.5);
   }
   .px-4 {
     padding-inline: calc(var(--spacing) * 4);
@@ -2667,6 +2683,11 @@
   .group-data-\[state\=open\]\/fold\:rotate-90 {
     :is(:where(.group\/fold)[data-state="open"] &) {
       rotate: 90deg;
+    }
+  }
+  .group-data-\[state\=open\]\/pinned\:rotate-0 {
+    :is(:where(.group\/pinned)[data-state="open"] &) {
+      rotate: 0deg;
     }
   }
   .group-data-\[variant\=floating\]\:rounded-lg {
@@ -4068,6 +4089,11 @@
   .data-\[state\=instant-open\]\:animate-none {
     &[data-state="instant-open"] {
       animation: none;
+    }
+  }
+  .data-\[state\=open\]\:text-foreground {
+    &[data-state="open"] {
+      color: var(--foreground);
     }
   }
   .data-\[tone\=critical\]\:text-destructive {

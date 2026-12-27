@@ -1,0 +1,15 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jalco.checklist",
+	"version": "0.1.0",
+	"title": "Checklist",
+	"description": "The agent keeps a short list of steps while it works: whole in the chat, and the step under way by the message box. Work that runs on without a list is held back once until there is one.",
+	"icon": "task_alt",
+	"requires": [
+		"jalco.kit",
+		"pi.harness",
+		"pi.sessions",
+		"pi.things",
+		"pi.transcript"
+	]
+}
