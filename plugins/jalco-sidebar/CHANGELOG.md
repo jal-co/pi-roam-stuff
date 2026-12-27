@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- A line sets Search and the pages under it apart from Pull requests and Board.
 - An error in the sidebar can be dismissed, and goes by itself at the next press of anything there.
 - The + on Repositories adds a project: pick a folder on any of your machines. It stays in the list with no chats too, until
   you remove it.

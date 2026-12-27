@@ -11,6 +11,7 @@ import {
 	SidebarHeader,
 	SidebarMenu,
 	SidebarMenuItem,
+	SidebarSeparator,
 	TooltipProvider,
 } from "./kit/kit.js";
 import { useOwnEndings } from "./endings.ts";
@@ -30,6 +31,7 @@ export function ThreadsRail({ model: given }: { readonly model: RailModel }) {
 	const { t } = useMessages(messages);
 	const model = useOwnEndings(given);
 	const { root, sections } = model;
+	const places = sections.filter((section) => section.slot === "body" && section.order < PINS);
 	useMarksForMenus();
 	return (
 		<nav aria-label={t("rail")} className={styles.rail} data-coding-rail={root} data-ui="kit">
@@ -48,11 +50,18 @@ export function ThreadsRail({ model: given }: { readonly model: RailModel }) {
 				</SidebarHeader>
 				<SidebarContent className="overflow-visible" data-coding-browse="">
 					{/* One list of places to go, whichever plugin each is from. */}
-					<div className="flex flex-col py-2 *:py-0">
-						{sections.map((section) =>
-							section.slot === "body" && section.order < PINS ? <Body key={section.part} model={model} section={section} /> : null,
-						)}
-					</div>
+					{places.length === 0 ? null : (
+						<>
+							<div className="px-2">
+								<SidebarSeparator className="mx-0" />
+							</div>
+							<div className="flex flex-col py-2 *:py-0">
+								{places.map((section) => (
+									<Body key={section.part} model={model} section={section} />
+								))}
+							</div>
+						</>
+					)}
 					<Threads model={model}>
 						{sections.map((section) =>
 							section.slot === "body" && section.order >= PINS && !REPLACED.has(section.part) ? (
