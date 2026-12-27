@@ -282,7 +282,7 @@ it("shows cache misses to owners and to the session they belong to, and to no on
 	assert.deepEqual(server.errors, []);
 });
 
-it("gives each model a colour of its own and rounds a chart's lines", () => {
+it("gives each model a shade of its provider's colour and rounds a chart's lines", () => {
 	const { series: _, ...report } = emptyUsageReport();
 	const series = ["opus", "sonnet", "haiku", "mini"].map((model) => ({
 		...report.totals,
@@ -294,6 +294,12 @@ it("gives each model a colour of its own and rounds a chart's lines", () => {
 	}));
 	const { colors } = assignRouteColors(series);
 	assert.equal(new Set(colors.values()).size, 4);
+	const of = (provider: string, total: number) => ({ ...series[0]!, provider, total });
+	const brands = assignRouteColors([of("anthropic", 1), of("openai-codex", 9), of("claude-pool", 5)]);
+	assert.deepEqual(brands.orderedSeries.map((each) => each.provider), ["openai-codex", "claude-pool", "anthropic"]);
+	assert.equal(brands.colors.get("claude-pool/opus"), "#D97757");
+	assert.match(brands.colors.get("anthropic/opus") ?? "", /#D97757 70%/);
+	assert.equal(brands.colors.get("openai-codex/opus"), "var(--foreground)");
 	assert.deepEqual(scaleFor(200_000), [0, 100_000, 200_000]);
 	assert.deepEqual(scaleFor(0), [0, 0.5, 1]);
 });

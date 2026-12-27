@@ -1,176 +1,70 @@
-// One hue per provider and one lightness per model, all from the theme's chart colours.
+// A provider's own colour, and shades of it for its models. What has no known colour takes one of the theme's.
 import type { UsageModelSeries } from "./contract.ts";
+import { routeOf } from "./numbers.ts";
 
-const THEME_SEEDS = [
-	"var(--semantic-color-background-fill-data-viz-100, var(--semantic-color-background-fill-primary, AccentColor))",
-	"var(--semantic-color-background-fill-data-viz-200, var(--semantic-color-text-positive, AccentColor))",
-	"var(--semantic-color-background-fill-data-viz-300, var(--semantic-color-text-warning, AccentColor))",
-	"var(--semantic-color-background-fill-data-viz-500, var(--semantic-color-text-code-keyword, AccentColor))",
-	"var(--semantic-color-background-fill-data-viz-600, var(--semantic-color-text-code-type, AccentColor))",
-	"var(--semantic-color-background-fill-data-viz-400, var(--semantic-color-text-negative, AccentColor))",
-	"var(--semantic-color-text-code-function, var(--semantic-color-text-information, AccentColor))",
-	"var(--semantic-color-text-code-number, var(--semantic-color-background-fill-data-viz-300, AccentColor))",
-] as const;
-
-const THEME_SEED_COUNT = THEME_SEEDS.length;
-const THEME_SURFACE = "var(--semantic-color-background-surface, Canvas)";
-
-/** Canonical provider family -> preferred theme hue slot (`0..7`). */
-const PREFERRED_PROVIDER_SLOT: Readonly<Record<string, number>> = {
-	openai: 0,
-	openai_codex: 0,
-	"openai-codex": 0,
-	azure_openai: 0,
-	"azure-openai": 0,
-	fauxpenai: 0,
-	google: 1,
-	gemini: 1,
-	vertex: 1,
-	noogle: 1,
-	xai: 2,
-	grok: 2,
-	mistral: 3,
-	deepseek: 3,
-	openrouter: 4,
-	radius: 4,
-	compatible: 4,
-	anthropic: 5,
-	anthropickle: 5,
-	cohere: 6,
-	kimi: 7,
-	qwen: 7,
-};
+const theme = (step: number) => `var(--semantic-color-background-fill-data-viz-${step}, AccentColor)`;
+const mixed = (color: string, share: number) => `color-mix(in oklab, ${color} ${share}%, var(--semantic-color-background-surface, Canvas))`;
 
 /** What a token was: read from the cache, written to it, new to the model, or its answer. */
 export const TYPE_COLORS = {
-	cacheRead: `color-mix(in oklch, ${THEME_SEEDS[1]} 84%, ${THEME_SURFACE})`,
-	cacheWrite: `color-mix(in oklch, ${THEME_SEEDS[0]} 60%, ${THEME_SURFACE})`,
-	input: `color-mix(in oklch, ${THEME_SEEDS[2]} 84%, ${THEME_SURFACE})`,
-	output: `color-mix(in oklch, ${THEME_SEEDS[3]} 84%, ${THEME_SURFACE})`,
+	cacheRead: mixed(theme(200), 84),
+	cacheWrite: mixed(theme(100), 60),
+	input: mixed(theme(300), 84),
+	output: mixed(theme(500), 84),
 } as const;
 
-function hashString(input: string): number {
-	let hash = 0;
-	for (let i = 0; i < input.length; i++) {
-		hash = (Math.imul(hash, 31) + input.charCodeAt(i)) >>> 0;
-	}
-	return hash;
+/** The colours of the logos. OpenAI's is drawn in the text's, as on Subscriptions' bars. */
+const BRANDS = new Map([
+	["anthropic", "#D97757"],
+	["openai", "var(--foreground)"],
+	["google", "#4285F4"],
+	["github-copilot", "#8957E5"],
+	["radius", "var(--semantic-color-logo-symbol-4)"],
+]);
+const OTHERS = [theme(500), theme(200), theme(400), theme(300), theme(700), theme(600)] as const;
+
+/** The company behind a provider: a pool of Claude accounts is Anthropic's. */
+function makerOf(provider: string): string {
+	const name = provider.toLowerCase();
+	if (/anthropic|claude/.test(name)) return "anthropic";
+	if (/openai|codex/.test(name)) return "openai";
+	if (/google|gemini|vertex/.test(name)) return "google";
+	return name;
 }
 
-export function normalizeProviderFamily(provider: string): string {
-	const clean = provider
-		.trim()
-		.toLowerCase()
-		.replace(/[^a-z0-9_-]+/g, "_");
-	if (clean.startsWith("openai") || clean.includes("codex") || clean.includes("fauxpenai")) return "openai";
-	if (clean.startsWith("anthropic") || clean.includes("anthropickle")) return "anthropic";
-	if (clean.startsWith("google") || clean.includes("gemini") || clean.includes("vertex") || clean.includes("noogle")) {
-		return "google";
-	}
-	return clean || "unknown";
-}
+const sumBy = (series: readonly UsageModelSeries[], keyOf: (each: UsageModelSeries) => string) => {
+	const sums = new Map<string, number>();
+	for (const each of series) sums.set(keyOf(each), (sums.get(keyOf(each)) ?? 0) + each.total);
+	return sums;
+};
 
-/**
- * Computes a theme-native OKLCH colour for `providerSlot` and `modelRank` (`0 .. modelCount - 1`).
- * Same-provider models share the provider's base hue while stepping monotonically across a wide
- * perceptual OKLCH lightness ladder (`l` from `0.38` to `0.82`) so sibling models never blend together.
- */
-export function providerModelColor(providerSlot: number, modelRank: number, modelCount: number): string {
-	const base = ((providerSlot % THEME_SEED_COUNT) + THEME_SEED_COUNT) % THEME_SEED_COUNT;
-	const providerRing = Math.floor(Math.max(0, providerSlot) / THEME_SEED_COUNT);
-	const rawSeed = THEME_SEEDS[base]!;
-	const hueSeed =
-		providerRing === 0
-			? rawSeed
-			: `oklch(from ${rawSeed} l c calc(h + ${Math.round((providerRing * 137.5 + base * 19) % 360)}))`;
-
-	if (modelCount <= 1) {
-		return `color-mix(in oklch, ${hueSeed} 84%, ${THEME_SURFACE})`;
-	}
-
-	let targetL: number;
-	if (modelCount === 2) {
-		targetL = modelRank === 0 ? 0.44 : 0.76;
-	} else if (modelCount === 3) {
-		targetL = [0.39, 0.59, 0.79][modelRank] ?? 0.59;
-	} else {
-		const minL = 0.35;
-		const maxL = 0.83;
-		targetL = Number((minL + (modelRank / (modelCount - 1)) * (maxL - minL)).toFixed(3));
-	}
-
-	// Gently taper chroma at very bright luminance steps to stay inside sRGB without hue drift.
-	const chromaFactor = targetL > 0.72 ? 0.84 : targetL < 0.42 ? 0.94 : 1;
-	const chromaExpr = chromaFactor === 1 ? "c" : `calc(c * ${chromaFactor})`;
-	return `oklch(from ${hueSeed} ${targetL} ${chromaExpr} h)`;
-}
-
-/**
- * Assigns deterministic provider-hue + model-luminance OKLCH colours to all `(provider, model)` routes,
- * and returns a provider-grouped ordering so sibling models stack contiguously by luminance.
- */
+/** Every model's colour, and the models in the order they stack: by maker, provider and model, the largest first. */
 export function assignRouteColors(series: readonly UsageModelSeries[]): {
 	readonly colors: ReadonlyMap<string, string>;
 	readonly orderedSeries: readonly UsageModelSeries[];
 } {
-	const groups = new Map<string, UsageModelSeries[]>();
-	const groupTotals = new Map<string, number>();
-
-	for (const item of series) {
-		const family = normalizeProviderFamily(item.provider);
-		const list = groups.get(family) ?? [];
-		list.push(item);
-		groups.set(family, list);
-		groupTotals.set(family, (groupTotals.get(family) ?? 0) + item.total);
-	}
-
-	// Sort providers by total volume descending; claim distinct hue slots.
-	const sortedFamilies = [...groups.keys()].sort(
-		(a, b) => (groupTotals.get(b) ?? 0) - (groupTotals.get(a) ?? 0) || a.localeCompare(b),
+	const makerFor = (each: UsageModelSeries) => makerOf(each.provider);
+	const makers = sumBy(series, makerFor);
+	const providers = sumBy(series, (each) => each.provider);
+	const larger = (sums: ReadonlyMap<string, number>, a: string, b: string) =>
+		(sums.get(b) ?? 0) - (sums.get(a) ?? 0) || a.localeCompare(b);
+	const orderedSeries = [...series].sort(
+		(a, b) =>
+			larger(makers, makerFor(a), makerFor(b)) ||
+			larger(providers, a.provider, b.provider) ||
+			b.total - a.total ||
+			a.model.localeCompare(b.model),
 	);
-
-	const claimedSlots = new Set<number>();
-	const familySlot = new Map<string, number>();
-
-	for (const family of sortedFamilies) {
-		const preferred = PREFERRED_PROVIDER_SLOT[family];
-		const start = preferred ?? hashString(family) % THEME_SEED_COUNT;
-		let chosen = start;
-		if (claimedSlots.has(chosen)) {
-			let foundPrimary = -1;
-			for (let offset = 1; offset < THEME_SEED_COUNT; offset++) {
-				const candidate = (start + offset) % THEME_SEED_COUNT;
-				if (!claimedSlots.has(candidate)) {
-					foundPrimary = candidate;
-					break;
-				}
-			}
-			if (foundPrimary !== -1) {
-				chosen = foundPrimary;
-			} else {
-				let ring = 1;
-				while (claimedSlots.has(start + ring * THEME_SEED_COUNT)) ring += 1;
-				chosen = start + ring * THEME_SEED_COUNT;
-			}
-		}
-		claimedSlots.add(chosen);
-		familySlot.set(family, chosen);
-	}
-
+	// By name, so that a day's counts don't move a colour to another provider.
+	const others = [...makers.keys()].filter((maker) => !BRANDS.has(maker)).sort();
 	const colors = new Map<string, string>();
-	const orderedSeries: UsageModelSeries[] = [];
-
-	for (const family of sortedFamilies) {
-		const slot = familySlot.get(family) ?? 0;
-		const models = [...(groups.get(family) ?? [])].sort(
-			(a, b) => b.total - a.total || a.model.localeCompare(b.model),
-		);
-		models.forEach((item, rank) => {
-			const routeKey = `${item.provider}/${item.model}`;
-			colors.set(routeKey, providerModelColor(slot, rank, models.length));
-			orderedSeries.push(item);
+	for (const maker of makers.keys()) {
+		const base = BRANDS.get(maker) ?? OTHERS[others.indexOf(maker) % OTHERS.length]!;
+		const routes = orderedSeries.filter((each) => makerFor(each) === maker);
+		const step = Math.min(30, 55 / Math.max(routes.length - 1, 1));
+		routes.forEach((each, rank) => {
+			colors.set(routeOf(each), rank === 0 ? base : mixed(base, Math.round(100 - rank * step)));
 		});
 	}
-
 	return { colors, orderedSeries };
 }

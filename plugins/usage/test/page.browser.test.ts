@@ -46,6 +46,8 @@ for (const plans of [true, false])
 			await browser.wait(`${total} === "$0.20"`);
 			assert.match(await browser.evaluate<string>(`document.querySelector('[data-usage-route$="haiku"]').textContent`), /50%/);
 			await browser.wait(`document.querySelector("[data-usage-provider]").textContent.includes("$0.20")`);
+			const unpainted = `[...document.querySelectorAll("[data-usage-part], [data-usage-counted] [style*=background]")].filter((each) => getComputedStyle(each).backgroundColor === "rgba(0, 0, 0, 0)").length`;
+			assert.equal(await browser.evaluate(unpainted), 0);
 			const rows = `[...document.querySelectorAll("[data-coding-rail] a")].filter((each) => each.checkVisibility() && each.textContent.trim() === "Usage").length`;
 			assert.equal(await browser.evaluate(rows), 1);
 		} finally {
