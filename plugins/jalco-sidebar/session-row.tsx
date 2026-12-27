@@ -19,6 +19,7 @@ import { useMachines } from "@earendil-works/pi-roam/v1/web/environments";
 import { markOf, reasonOf, TimeAgo, useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
 import { memo, useMemo } from "react";
+import { ActionError } from "./action-error.tsx";
 import { askAfterMenu } from "./asking.ts";
 import { useEndings } from "./endings.ts";
 import { giveBack, snooze } from "./filing.ts";
@@ -31,7 +32,6 @@ import {
 	SidebarMenuSubButton,
 	SidebarMenuSubItem,
 	Undo2Icon,
-	ErrorLine,
 } from "./kit/kit.js";
 import { leadingEmoji } from "./leading-emoji.ts";
 import { heldMarks } from "./marks-held.ts";
@@ -111,7 +111,7 @@ export const SessionRow = memo(function SessionRow({
 					{line}
 				</Line>
 			</SessionCard>
-			<ErrorLine text={action.error} />
+			<ActionError action={action} />
 		</Item>
 	);
 });

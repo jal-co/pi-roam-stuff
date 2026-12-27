@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- An error in the sidebar can be dismissed, and goes by itself at the next press of anything there.
 - The + on Repositories adds a project: pick a folder on any of your machines. It stays in the list with no chats too, until
   you remove it.
 - A + on each repository starts a chat in its main checkout. Chats is gone: what was in it is under No project, in the same

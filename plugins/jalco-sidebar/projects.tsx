@@ -4,8 +4,9 @@ import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useOpenCommandMenu } from "@earendil-works/pi-roam/v1/web/commands";
 import { LocationPage } from "@earendil-works/pi-roam/v1/web/sessions";
+import { ActionError } from "./action-error.tsx";
 import { type Project, Projects } from "./contract.ts";
-import { Button, cn, ErrorLine, PlusIcon, SidebarGroupAction, Spinner } from "./kit/kit.js";
+import { Button, cn, PlusIcon, SidebarGroupAction, Spinner } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import type { RepoName } from "./repos.tsx";
 import styles from "./threads.module.css";
@@ -66,7 +67,7 @@ export function AddProject({
 					{action.pending ? <Spinner /> : <PlusIcon />}
 				</SidebarGroupAction>
 			</Tip>
-			<ErrorLine text={action.error} />
+			<ActionError action={action} />
 		</>
 	);
 }
@@ -90,7 +91,7 @@ export function RemoveProject({ root, repo }: { readonly root: WorkspaceId; read
 			>
 				{t("remove")}
 			</Button>
-			<ErrorLine text={action.error} />
+			<ActionError action={action} />
 		</>
 	);
 }

@@ -14,6 +14,7 @@ export const messages = sidebarPlugin.messages({
 		addProject: "Add project",
 		notRepository: (folder: string) => `No Git repository in ${folder}.`,
 		noFolder: "Pick a folder that is in a Git repository.",
+		dismiss: "Dismiss",
 		remove: "Remove",
 		removeProject: (repository: string) => `Remove ${repository} from the sidebar`,
 		noCheckout: (repository: string) => `Couldn't find ${repository} on its machine.`,

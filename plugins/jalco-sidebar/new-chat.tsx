@@ -14,8 +14,9 @@ import {
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
+import { ActionError } from "./action-error.tsx";
 import { type Checkout, Projects, SessionRepos, SETTLED } from "./contract.ts";
-import { cn, ErrorLine, PlusIcon, SidebarMenuAction, Spinner } from "./kit/kit.js";
+import { cn, PlusIcon, SidebarMenuAction, Spinner } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import type { RepoName } from "./repos.tsx";
 import styles from "./threads.module.css";
@@ -101,7 +102,7 @@ export function NewRepoChat({
 	return (
 		<>
 			<Plus busy={action.pending} label={t("newChatIn", repo.name)} onPress={start} />
-			<ErrorLine text={action.error} />
+			<ActionError action={action} />
 		</>
 	);
 }

@@ -6,9 +6,9 @@ import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useMemo } from "react";
+import { ActionError } from "./action-error.tsx";
 import {
 	cn,
-	ErrorLine,
 	LaptopIcon,
 	ServerIcon,
 	SidebarMenuButton,
@@ -96,7 +96,7 @@ export function FarRow({ far, on, nested }: Far & { readonly nested: boolean }) 
 					</a>
 				)}
 			</Line>
-			<ErrorLine text={action.error} />
+			<ActionError action={action} />
 		</Item>
 	);
 }

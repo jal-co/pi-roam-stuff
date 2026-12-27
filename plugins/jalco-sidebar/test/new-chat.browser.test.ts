@@ -185,6 +185,8 @@ it("says so when a repository's checkout is gone", { skip: BROWSER_SKIP, timeout
 		await browser.wait(`(${group("shop")}).textContent.includes("Couldn't find shop")`);
 		if (SHOTS) await browser.screenshot(join(SHOTS, "gone.png"));
 		assert.equal(await browser.evaluate(rows("shop")), 1);
+		await browser.evaluate(`(${group("docs-site")}).querySelector("button").click()`);
+		await browser.wait(`!(${group("shop")}).textContent.includes("Couldn't find shop")`);
 	});
 });
 
@@ -230,6 +232,7 @@ for (const [size, viewport] of [["desktop", DESKTOP], ["narrow", { ...PHONE, wid
 				await browser.settled("[data-threads-add]");
 				await browser.click("[data-threads-add]");
 				await browser.wait(`document.querySelector("[data-command-menu] input") !== null`);
+				assert.equal(await browser.evaluate(`document.querySelector("[data-coding-rail] [role=alert]")`), null);
 				await shot("picker");
 				await browser.type("[data-command-menu] input", folder);
 				await browser.wait(`document.querySelector("[data-command-menu] [data-command-row]")?.textContent.includes("Use ")`);
@@ -239,6 +242,16 @@ for (const [size, viewport] of [["desktop", DESKTOP], ["narrow", { ...PHONE, wid
 			await add(join(home, "notes"));
 			await browser.wait(`document.querySelector("[data-coding-rail]").textContent.includes("No Git repository in")`);
 			await shot("not-repository");
+			const error = `document.querySelector("[data-coding-rail] [role=alert]")`;
+			await browser.click("[data-threads-dismiss]");
+			await browser.wait(`${error} === null`);
+			await add(join(home, "notes"));
+			await browser.wait(`${error} !== null`);
+			await showRail();
+			await browser.evaluate(`(${group("shop")}).querySelector("button").click()`);
+			await browser.wait(`${error} === null`);
+			await add(join(home, "notes"));
+			await browser.wait(`${error} !== null`);
 			await add(join(tools, "src"));
 			await browser.wait(`${group("tools")}?.textContent.includes("No chats.")`);
 			await showRail();

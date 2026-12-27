@@ -349,6 +349,9 @@
   .right-1 {
     right: var(--spacing);
   }
+  .right-1\.5 {
+    right: calc(var(--spacing) * 1.5);
+  }
   .right-2 {
     right: calc(var(--spacing) * 2);
   }
@@ -1869,6 +1872,9 @@
   }
   .pr-8 {
     padding-right: calc(var(--spacing) * 8);
+  }
+  .pr-10\! {
+    padding-right: calc(var(--spacing) * 10) !important;
   }
   .pb-0 {
     padding-bottom: 0px;

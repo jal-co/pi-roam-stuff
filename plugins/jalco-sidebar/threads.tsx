@@ -22,6 +22,7 @@ import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { markOf, TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { ActionError } from "./action-error.tsx";
 import {
 	PinnedSessions,
 	ReturnedSessions,
@@ -352,7 +353,7 @@ function MoreButton({ more }: { readonly more: More }) {
 			<Button className="text-muted-foreground" onClick={() => void action.run(more)} size="sm" variant="ghost">
 				{t("more")}
 			</Button>
-			<ErrorLine text={action.error} />
+			<ActionError action={action} />
 		</>
 	);
 }

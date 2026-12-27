@@ -71,3 +71,16 @@
 		display: block;
 	}
 }
+
+/* A finger's reach around the small ×, as the kit gives its actions. */
+.dismiss {
+	position: relative;
+}
+
+@media (pointer: coarse) {
+	.dismiss::after {
+		position: absolute;
+		inset: -8px;
+		content: "";
+	}
+}
