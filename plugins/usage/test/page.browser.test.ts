@@ -13,7 +13,7 @@ import { LocalUsageStore } from "../store.ts";
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 for (const plans of [true, false])
-	it(`opens beside the sidebar and shows the counts, ${plans ? "under the plans" : "alone without Subscriptions"}`, { skip: BROWSER_SKIP, timeout: 180_000 }, async () => {
+	it(`opens beside the sidebar and shows the counts, ${plans ? "above the plans" : "alone without Subscriptions"}`, { skip: BROWSER_SKIP, timeout: 180_000 }, async () => {
 		const plugins = [at("../../kit/"), ...(plans ? [at("../../subscriptions/")] : []), at("../")];
 		const page = await openPage({ plugins, as: owner, viewport: DESKTOP }, context);
 		try {
@@ -36,6 +36,8 @@ for (const plans of [true, false])
 			assert.equal(await browser.evaluate(`document.querySelectorAll('[data-usage-section="tokens"] [data-usage-day]').length`), 7);
 			assert.equal(await browser.evaluate(`document.querySelector("[data-usage-entry]").getAttribute("aria-current")`), "page");
 			assert.equal(await browser.evaluate(`document.querySelectorAll("[data-usage-page] [data-subscriptions-accounts]").length`), plans ? 1 : 0);
+			if (plans)
+				assert.equal(await browser.evaluate(`document.querySelector("[data-usage-counted]").getBoundingClientRect().bottom <= document.querySelector("[data-subscriptions-accounts]").getBoundingClientRect().top`), true);
 			const tab = `document.querySelector('[data-usage-window="30"]')`;
 			await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))`);
 			await browser.wait(`${total} === "150K"`);
