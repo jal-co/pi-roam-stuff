@@ -28,6 +28,7 @@ import { guardrailsPlugin } from "./plugin.ts";
 import { answerOf, type Evidence, evidenceOf, fitting, standing, type Verdict } from "./review.ts";
 import { reviewerOf } from "./reviewer.ts";
 import { type Config, commandOf, readConfig, ruleFor } from "./rules.ts";
+import { timeLimit } from "./time-limit.ts";
 
 type Asked = { readonly request: RequestId; readonly command: string };
 
@@ -48,6 +49,7 @@ export default defineFacet((host) => {
 		const heard = (conversation: ConversationId, said: Evidence) => answers.set(conversation, [...(answers.get(conversation) ?? []), said].slice(-ANSWERS));
 
 		self.contribute(HarnessPlugins, [
+			timeLimit,
 			defineExtension({
 				name: guardrailsPlugin.id("gate"),
 				hooks: [

@@ -59,6 +59,7 @@ beforeEach(async () => {
 	folder = ids.folder(await mkdtemp(join(tmpdir(), "guardrails-")));
 	config = join(folder, "config.json");
 	process.env.PI_AUTO_PERMISSIONS_CONFIG = config;
+	process.env.GUARDRAILS_TIME_LIMIT = "2";
 	await writeFile(config, JSON.stringify(RULES));
 	t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER] }, context);
 	owner = await machineOwner(t, context);
@@ -72,6 +73,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	delete process.env.PI_AUTO_PERMISSIONS_CONFIG;
+	delete process.env.GUARDRAILS_TIME_LIMIT;
 	await t?.close(context);
 	await rm(folder, { recursive: true, force: true });
 });
@@ -144,10 +146,36 @@ it("refuses by a convention, and everything while the rules can't be read", asyn
 	assert.ok(!made("broken.txt"));
 });
 
-/** A session whose model runs `command`, then says "Done.". The session's own provider gives the
+it("stops a command that hangs, with what it started, and says why", async () => {
+	const view = await send(await session("(sleep 4; echo > late.txt) & echo started; sleep 600"));
+	assert.match(lastToolResult(view), /started[\s\S]*timed out after 2 seconds[\s\S]*pass `timeout`/);
+	await new Promise((resolve) => setTimeout(resolve, 3000));
+	assert.ok(!made("late.txt"));
+});
+
+it("stops a hung command a script runs, and one while the rules are off", async () => {
+	await writeFile(config, JSON.stringify({ enabled: false }));
+	const code = 'try { await tools.bash({ command: "sleep 600" }) } catch (error) { return String(error) }';
+	assert.match(lastToolResult(await send(await session({ tool: "codemode", args: { code } }))), /timed out after 2 seconds/);
+	assert.match(lastToolResult(await send(await session("sleep 600"))), /timed out after 2 seconds/);
+});
+
+it("leaves a command the time it asked for, and doesn't count the wait for a yes", async () => {
+	await send(await session({ tool: "bash", args: { command: "sleep 3; echo > long.txt", timeout: 20 } }));
+	assert.ok(made("long.txt"));
+	const done = send(await session("touch waited.txt", says("ask_user")));
+	const request = await asked();
+	await new Promise((resolve) => setTimeout(resolve, 3000));
+	await answer(request, true);
+	await done;
+	assert.ok(made("waited.txt"));
+});
+
+/** A session whose model runs the command `call` (or makes the call given), then says "Done.". The session's own provider gives the
  * reviewer no verdict (its script starts over for it), so the next one that has the model is asked: `review`. */
-async function session(command: string, ...review: string[]): Promise<SessionId> {
-	const script = [callAnswer("bash", { command }), "Done."];
+async function session(call: string | { tool: string; args: Record<string, string | number> }, ...review: string[]): Promise<SessionId> {
+	const { tool, args } = typeof call === "string" ? { tool: "bash", args: { command: call } } : call;
+	const script = [callAnswer(tool, args), "Done."];
 	const provider = await testModelProvider(t, { workspace: home, by: owner, script }, context);
 	if (review.length > 0) await testModelProvider(t, { workspace: home, by: owner, script: review, name: "Reviewer" }, context);
 	const model = { provider, model: ids.model("faux-1"), thinking: "off" } as const;
