@@ -7,7 +7,7 @@ How much of each model provider's plan or credit is used, and whether it lasts u
 - **Folded sidebar, or row hidden**: a ring in the sidebar's foot, for the provider of the chat you are in.
 - **On the [Usage](../usage) page**, with that plugin installed: every account at once. The chart button in the popover goes
   there.
-- **Your preferences > Subscriptions** hides the row.
+- **Your preferences > Preferences** hides the row.
 
 The tick on a bar is where even use would stand by now.
 

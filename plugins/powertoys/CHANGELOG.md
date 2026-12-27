@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Its settings stand under PowerToys in Your preferences > Preferences, no longer in a section of their own. Links to the old
+  one lead there.
 - It draws with the Components plugin, which has to be installed first.
 - An open menu closes on Back, and keys no longer reach the page under it.
 - The Timing pane says that it is loading, where it showed a grey box.

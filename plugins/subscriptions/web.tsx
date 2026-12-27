@@ -12,16 +12,15 @@ import {
 	useCommand,
 	useMe,
 } from "@earendil-works/pi-roam/v1/web";
-import { MeModalRoute } from "@earendil-works/pi-roam/v1/web/chrome";
-import { openModalRoute } from "@earendil-works/pi-roam/v1/web/kit";
-import { preferenceSection, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
+import { preferenceView, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AccountsSection } from "./accounts.tsx";
 import { RailPanelPreference } from "./contract.ts";
 import { SubscriptionsIcon } from "./icon.tsx";
 import { messages } from "./messages.ts";
 import { Accounts } from "./pages.ts";
 import { subscriptionsPlugin } from "./plugin.ts";
-import { SubscriptionsPreferences } from "./preferences.tsx";
+import { openPreferences, useOldSection } from "./preferences-link.ts";
+import { RailPanelRow } from "./preferences.tsx";
 import { Sidebar } from "./sidebar.tsx";
 
 export const ToggleSidebarSubscriptionsCommand: Command = {
@@ -42,11 +41,12 @@ export default defineFacet((_host, self) => {
 	command(self, ToggleSidebarSubscriptionsCommand);
 	command(self, OpenSubscriptionsSettingsCommand);
 	self.contribute(Components, [componentOf(Accounts, AccountsSection)]);
-	preferenceSection(self, {
-		name: "subscriptions",
-		title: messages.message("title"),
-		icon: SubscriptionsIcon,
-		component: SubscriptionsPreferences,
+	preferenceView(self, {
+		preference: RailPanelPreference,
+		title: messages.message("railShowLabel"),
+		group: messages.message("title"),
+		description: messages.message("railShowDescription"),
+		component: RailPanelRow,
 	});
 });
 
@@ -62,6 +62,7 @@ function OwnerHold() {
 	const action = useAction();
 	const toggle = () => void action.run((ctx) => setShown(!shown, ctx));
 	useCommand(ToggleSidebarSubscriptionsCommand, toggle);
-	useCommand(OpenSubscriptionsSettingsCommand, () => openModalRoute(MeModalRoute, ["subscriptions"]));
+	useCommand(OpenSubscriptionsSettingsCommand, openPreferences);
+	useOldSection("subscriptions");
 	return <Sidebar onToggle={toggle} shown={shown} />;
 }
