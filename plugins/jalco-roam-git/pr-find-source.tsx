@@ -6,12 +6,13 @@
 
 import { type FacetSelf, int, obj, QUERY_MAX, SessionId, type Static, str } from "@earendil-works/pi-roam/v1";
 import { defineMentionType } from "@earendil-works/pi-roam/v1/mentions";
-import { PublishedWithChangesIcon, useErrorText, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useErrorText, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { mentionType, type SourceItem, type SourceProps } from "@earendil-works/pi-roam/v1/web/mentions";
 import { type ComponentType, useEffect, useState } from "react";
 import { CheckMark, type Mark } from "./check-mark.tsx";
 import { type FoundPullRequest, PullRequestFinder } from "./contract.ts";
 import { useLoad } from "./load.ts";
+import { GithubMark } from "./github-mark.tsx";
 import { messages } from "./messages.ts";
 import { roamGitPlugin } from "./plugin.ts";
 
@@ -28,7 +29,7 @@ export const PullRequestMention = defineMentionType(roamGitPlugin.id("session-pu
 export function pullRequestMentionPage(self: FacetSelf): void {
 	mentionType(self, PullRequestMention, {
 		title: messages.message("findTitle"),
-		icon: PublishedWithChangesIcon,
+		icon: GithubMark,
 		source: PullRequestSource,
 		open: ({ session }) => ({ kind: "target", target: { kind: "workspace", workspace: session } }),
 		describe: () => messages.message("findMention"),

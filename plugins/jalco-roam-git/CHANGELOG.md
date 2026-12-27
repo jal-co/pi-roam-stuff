@@ -1,3 +1,8 @@
+## [Unreleased]
+
+- GitHub's logo marks the page, the pane and the settings.
+- Long names and the buttons stay on a narrow screen.
+
 ## [1.0.0]
 
 - A fork of GitHub 0.5.0, as Roam Git. It takes that plugin's place, and its watches carry over.

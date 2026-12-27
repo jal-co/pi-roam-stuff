@@ -3,7 +3,8 @@ import { PI_WORKSPACE, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { useLinks, useMessages, useThings } from "@earendil-works/pi-roam/v1/web";
 import type { CodingRailRow, CodingRailSection, RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
-import { GitPullRequestIcon, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./kit/kit.js";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./kit/kit.js";
+import { GithubMark } from "./github-mark.tsx";
 import { messages } from "./messages.ts";
 import { roamGitPlugin } from "./plugin.ts";
 import { PullsKind } from "./pulls.ts";
@@ -25,7 +26,7 @@ function PullsRow({ root, model }: { readonly root: WorkspaceId; readonly model:
 							aria-current={shown ? "page" : undefined}
 							href={links.href({ kind: "thing", workspace: root, thing }, { kind: "app", app: CodingApp })}
 						>
-							<GitPullRequestIcon />
+							<GithubMark />
 							<span className="flex-1">{t("pulls")}</span>
 						</a>
 					</SidebarMenuButton>
