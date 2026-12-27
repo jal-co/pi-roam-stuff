@@ -1,15 +1,16 @@
-// Notices a shell command that has printed nothing and used almost no CPU for a while, and says so once. It never stops
-// one: a command waiting on a slow server looks the same. Only a command given a long time limit gets here; the others
-// are stopped sooner.
+// Notices a shell command that has printed nothing and used almost no CPU for a while: says so once, and stops it when it
+// stays that way, so its agent can go on. Only a command given a long time limit gets here; the others are stopped sooner.
 import { type Context, reportWarning } from "@earendil-works/pi-roam/v1";
 import { conversationKey } from "@earendil-works/pi-roam/v1/harness";
-import { type ConversationId, hook, LiveDoc, type TaskId, ToolTask } from "@earendil-works/pi-roam/v1/worker";
+import { type ConversationId, type ExecutionEnv, hook, LiveDoc, type TaskId, ToolTask } from "@earendil-works/pi-roam/v1/worker";
 import type { OpenHarness } from "@earendil-works/pi-roam/v1/worker/harness";
-import { cpuAllowed, PROCESSES, readProcesses } from "./processes.ts";
+import { cpuAllowed, PROCESSES, readProcesses, STOP } from "./processes.ts";
 
 /** The environment's is for tests. */
 const IDLE_MS = Number(process.env.JALCO_ALERTS_IDLE_MS) || 180_000;
 const LOOK_MS = IDLE_MS / 12;
+/** A command that waits on a slow server looks idle too: it gets this long. */
+const STOP_MS = Number(process.env.JALCO_ALERTS_STOP_MS) || 600_000;
 
 type Watched = {
 	readonly conversation: ConversationId;
@@ -17,8 +18,12 @@ type Watched = {
 	readonly startedAt: number;
 	/** What it had done when it was last seen doing something. */
 	last?: { readonly at: number; readonly output: string; readonly processes: string; readonly cpu: number };
+	lookedAt?: number;
 	alerted?: true;
+	stopped?: true;
 };
+
+type Idle = { readonly ms: number; readonly env: ExecutionEnv; readonly pids: readonly string[]; readonly own: boolean };
 
 export class IdleCommands {
 	readonly #watched = new Map<TaskId, Watched>();
@@ -35,8 +40,10 @@ export class IdleCommands {
 			afterTool: async (_call, result, api) => {
 				const watched = this.#watched.get(api.taskId);
 				this.#watched.delete(api.taskId);
-				if (!watched?.alerted) return undefined;
-				const message = `This command was idle for over ${words(IDLE_MS)}: it printed nothing and used almost no CPU. The person was alerted. If it hung, find out why before running it again.`;
+				if (!watched?.alerted && !watched?.stopped) return undefined;
+				const message = watched.stopped
+					? `This command was stopped: for ${words(STOP_MS)} it printed nothing and used almost no CPU. Find out why it hung and go on; don't run it again unchanged. If it was only waiting, wait in a loop that checks and prints every minute.`
+					: `This command was idle for over ${words(IDLE_MS)}: it printed nothing and used almost no CPU. If it hung, find out why before running it again.`;
 				return { ...result, diagnostics: [...(result.diagnostics ?? []), { severity: "info", code: "idle", message }] };
 			},
 		}),
@@ -49,11 +56,17 @@ export class IdleCommands {
 			const harness = open();
 			if (harness === undefined) continue;
 			for (const [task, watched] of this.#watched) {
-				if (watched.alerted) continue;
+				if (watched.stopped) continue;
 				try {
-					if (!(await this.#idle(harness, task, watched, context))) continue;
-					await alert(`Nothing for ${words(IDLE_MS)}: ${watched.command}`, context);
-					watched.alerted = true;
+					const idle = await this.#idle(harness, task, watched, context);
+					if (idle === undefined) continue;
+					if (idle.ms >= STOP_MS && idle.own) {
+						watched.stopped = true;
+						await idle.env.exec(["sh", "-c", STOP, "sh", ...idle.pids], { timeout: 10 }, context);
+					} else if (idle.ms >= IDLE_MS && !watched.alerted) {
+						await alert(`Nothing for ${words(IDLE_MS)}: ${watched.command}`, context);
+						watched.alerted = true;
+					}
 				} catch (error) {
 					if (context.abortSignal?.aborted) return;
 					reportWarning(`alerts: can't tell whether a command is idle: ${String(error)}`, context);
@@ -62,26 +75,31 @@ export class IdleCommands {
 		}
 	}
 
-	async #idle(harness: OpenHarness, task: TaskId, watched: Watched, context: Context): Promise<boolean> {
+	/** For how long the command has been idle, and its processes; `undefined`: it is at work. */
+	async #idle(harness: OpenHarness, task: TaskId, watched: Watched, context: Context): Promise<Idle | undefined> {
 		const live = await harness.durable.snapshot(LiveDoc, watched.conversation, context);
 		const slot = [...(live?.tools ?? []), ...(live?.nestedTools ?? [])].find(({ taskId }) => taskId === task);
 		// Waiting for a person's yes, it isn't running yet.
-		if (slot?.status !== "running") return false;
+		if (slot?.status !== "running") return undefined;
 		const location = await harness.location(conversationKey(watched.conversation), context);
 		const env = location && (await harness.env(location, context));
-		if (env === undefined) return false;
+		if (env === undefined) return undefined;
 		let listed = "";
 		const ran = await env.exec(PROCESSES, { timeout: 10, onOutput: (text) => void (listed += text) }, context);
 		if (!ran.ok) throw ran.error;
 		const now = Date.now();
-		const { processes, cpu } = readProcesses(listed, (now - watched.startedAt) / 1000);
+		const { pids, cpu, own } = readProcesses(listed, (now - watched.startedAt) / 1000, watched.command);
+		const processes = pids.join(" ");
 		const output = `${slot.droppedBytes ?? 0} ${slot.output ?? ""}`;
-		const { last } = watched;
-		if (last === undefined || processes === "" || output !== last.output || processes !== last.processes || cpu - last.cpu > cpuAllowed((now - last.at) / 1000)) {
+		const { last, lookedAt = now } = watched;
+		watched.lookedAt = now;
+		// A machine that slept in between did nothing by no fault of the command.
+		const slept = now - lookedAt > LOOK_MS * 4;
+		if (last === undefined || slept || processes === "" || output !== last.output || processes !== last.processes || cpu - last.cpu > cpuAllowed((now - last.at) / 1000)) {
 			watched.last = { at: now, output, processes, cpu };
-			return false;
+			return undefined;
 		}
-		return now - last.at >= IDLE_MS;
+		return { ms: now - last.at, env, pids, own };
 	}
 }
 

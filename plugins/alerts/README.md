@@ -13,9 +13,9 @@ A chat you're looking at gives none, unless you've left the Mac for two minutes.
 Finished, Failed or Idle command. Click an alert to open its chat in the Pi Roam app. Looking at a chat, or answering its request
 anywhere, removes its alerts. They go to the owner of the Pi.
 
-An idle command runs on: one waiting on a slow server looks just like one that hangs, so whether to stop it is up to
-you. Each command alerts once. The agent hears of it when the command ends, as it can't be told while it waits for one.
-Commands an agent runs side by side count together, so a busy one hides an idle one.
+A command still idle after 10 minutes is stopped with what it started, and its agent is told why and goes on. One waiting
+on a slow server looks just like one that hangs, so a long wait has to print something, or check in a loop. Each command
+alerts once. One that can't be told from another running beside it is left alone.
 
 ## Set it up
 

@@ -2,8 +2,8 @@
 
 ## [Unreleased]
 
-- An alert when a command of an agent has printed nothing and used almost no CPU for 3 minutes. The command runs on, and
-  the agent hears of it when it ends.
+- An alert when a command of an agent has printed nothing and used almost no CPU for 3 minutes. After 10 minutes it
+  is stopped, and its agent goes on.
 
 ## [0.3.1]
 

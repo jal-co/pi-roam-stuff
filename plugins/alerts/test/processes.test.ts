@@ -15,5 +15,16 @@ it("counts the commands of this agent with what they started, and nothing older"
    90   10       00:00 00:00:00
    91   90       00:00 00:00:00
    40    1       00:30 00:01:00`;
-	assert.deepEqual(readProcesses(listed, 60), { processes: "30 31", cpu: 5 });
+	assert.deepEqual(readProcesses(listed, 60, "npm test"), { pids: ["30", "31"], cpu: 5, own: true });
+});
+
+it("tells commands side by side apart, and stops neither when it can't", () => {
+	const listed = `90 10
+   30   10  00:09 00:00:00 /bin/bash -c npm test; echo done
+second line
+   31   30  00:09 00:00:00 npm test
+   40   10  00:09 00:00:00 node server.js`;
+	assert.deepEqual(readProcesses(listed, 60, "npm test; echo done\nsecond line"), { pids: ["30", "31"], cpu: 0, own: true });
+	assert.deepEqual(readProcesses(listed, 60, "npm test"), { pids: ["30", "31"], cpu: 0, own: true });
+	assert.deepEqual(readProcesses(listed, 60, "roam-check server"), { pids: ["30", "31", "40"], cpu: 0, own: false });
 });

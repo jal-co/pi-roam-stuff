@@ -29,6 +29,7 @@ beforeEach(async () => {
 	// No machine of this Mac's owner.
 	process.env.JALCO_ALERTS_SSH = "/usr/bin/false";
 	process.env.JALCO_ALERTS_IDLE_MS = "4000";
+	delete process.env.JALCO_ALERTS_STOP_MS;
 	t = await testServer({ plugins: [ROOT, TEST_MODEL_PROVIDER, await addressed(join(folder, "test-address"))] }, context);
 	if (process.platform !== "darwin") reader = await readSocket(t.dataDir);
 	owner = await machineOwner(t, context);
@@ -128,6 +129,31 @@ it("alerts once for an idle command, which runs on, and tells the agent once it 
 	assert.equal((await idleAlerts()).length, 1);
 	assert.match(await toolResult(one), /finished[\s\S]*idle for over 4 seconds/);
 });
+
+it("stops commands that stay idle, also side by side, and their agent goes on", async () => {
+	process.env.JALCO_ALERTS_STOP_MS = "7000";
+	reader?.destroy();
+	await t.close(context);
+	t = await testServer({ plugins: [ROOT, TEST_MODEL_PROVIDER] }, context);
+	if (process.platform !== "darwin") reader = await readSocket(t.dataDir);
+	owner = await machineOwner(t, context);
+	pi = await t.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
+	const code = `const run = (command) => tools.bash({ command, timeout: 60 }).then((ran) => ran.exitCode, String);
+return JSON.stringify(await Promise.all([run("(trap '' TERM; sleep 50; echo > late.txt) & sleep 51; echo > next.txt"), run("sleep 52; echo > other.txt")]))`;
+	const started = Date.now();
+	for (const call of [bash("echo started; sleep 53; echo NOT STOPPED"), callAnswer("codemode", { code })]) {
+		const before = (await finished()).length;
+		const one = await session("Hung", [call, "Going on."]);
+		await say(one);
+		await until(async () => (await finished()).length > before);
+		const told = await toolResult(one);
+		assert.doesNotMatch(told, /NOT STOPPED|timed out/);
+		if (call.includes("started")) assert.match(told, /started[\s\S]*was stopped: for 7 seconds/);
+	}
+	assert.ok(Date.now() - started < 45_000);
+});
+
+const finished = async () => (await lines()).filter((line) => "show" in line && line.show.subtitle === "Finished");
 
 it("has no alert for a command that prints, works, or starts others", async () => {
 	for (const command of [
