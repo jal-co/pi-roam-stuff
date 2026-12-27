@@ -32,6 +32,12 @@ list serves both. A change counts from the next command on:
 
 `rules` replaces the built-in list. `"enabled": false` turns it off, and so does Pi's Plugins page.
 
+## Commands that hang
+
+A command an agent runs in the shell without a time limit stops after 2 minutes, and what it started stops with it.
+The agent is told why. One that needs longer passes its own `timeout`, which stands. Waiting for your yes doesn't count.
+Turning the rules off leaves this on. Terminals and what they run have no limit.
+
 ## The model
 
 `reviewer.model` is asked at a provider another plugin brings, such as [Claude relay](../claude-relay). Pi Roam's own

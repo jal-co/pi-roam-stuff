@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A shell command an agent runs without a time limit stops after 2 minutes, so a hung test can't hold a chat. A command
+  that sets its own `timeout` keeps it.
 - A task may commit without asking in `~/worktrees` too, where Command now makes its worktrees, and still in
   `~/.rex/worktrees`. Only those in a home count.
 - It draws with the Components plugin, which has to be installed first.
