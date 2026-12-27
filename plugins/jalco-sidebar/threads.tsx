@@ -9,13 +9,11 @@ import {
 	type SelectionRow,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	NotAvailable,
 	type PagedHold,
 	useAction,
 	useHeld,
-	useLinks,
 	useMessages,
 	usePageSlot,
 	useSelection,
@@ -39,9 +37,8 @@ import {
 	ChevronRightIcon,
 	cn,
 	FolderGit2Icon,
-	PlusIcon,
+	MessagesSquareIcon,
 	SidebarGroup,
-	SidebarGroupAction,
 	SidebarGroupContent,
 	SidebarGroupLabel,
 	SidebarMenu,
@@ -52,13 +49,13 @@ import {
 } from "./kit/kit.js";
 import { type Far, FarRow, useFarSessions } from "./machines.tsx";
 import { messages } from "./messages.ts";
+import { NewChat, NewRepoChat, useMayStart } from "./new-chat.tsx";
 import { byRepoName, bySession, waits } from "./order.ts";
 import { sidebarPlugin } from "./plugin.ts";
 import { type RepoName, useRepos } from "./repos.tsx";
 import { DetailsDialog } from "./session-card.tsx";
 import { type Machines, SessionRow, useMachineNames } from "./session-row.tsx";
 import { useSaidReady, useShownElsewhere } from "./shown-elsewhere.ts";
-import { Tip } from "./tip.tsx";
 import { useNow } from "./use-now.ts";
 import { useWaiting } from "./use-waiting.ts";
 import { threadsWeb } from "./web-plugin.ts";
@@ -103,6 +100,7 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	const lists = [unfiled, returned, pinned, working, snoozed];
 	const elsewhere = useShownElsewhere();
 	const ready = useSaidReady();
+	const mayStart = useMayStart(model);
 	const route = useRoute();
 	const waited = useRef<ReadonlySet<string>>(new Set());
 	const rows = lists.flatMap(rowsOf).filter(({ row }) => !elsewhere.includes(row));
@@ -112,6 +110,7 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
 	const shared = { model, now, waiting, machines };
+	const groupShared = { ...shared, mayStart };
 	const inPlay = [...groups.inbox, ...groups.working];
 	const [repoOf, watching] = useRepos(inPlay);
 	const waitingNow = new Set([
@@ -140,25 +139,16 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 			</div>
 			<div className="flex flex-1 flex-col" data-coding-places={root}>
 				<section aria-label={t("threads")}>
-					{repos.length === 0 ? null : (
-						<SidebarGroup>
-							<SidebarGroupLabel>{t("repositories")}</SidebarGroupLabel>
-							<SidebarGroupContent>
-								<SidebarMenu className="gap-1">
-									{repos.map(({ repo, sessions }) => (
-										<RepoGroup {...shared} key={repo.key} repo={repo} sessions={sessions} />
-									))}
-								</SidebarMenu>
-							</SidebarGroupContent>
-						</SidebarGroup>
-					)}
-					<SidebarGroup data-threads-group="repo">
-						<SidebarGroupLabel>{t("chats")}</SidebarGroupLabel>
-						<NewChat model={model} />
+					<SidebarGroup>
+						<SidebarGroupLabel>{t("repositories")}</SidebarGroupLabel>
 						<SidebarGroupContent>
-							<Rows {...shared} rows={loose} />
+							<SidebarMenu className="gap-1">
+								{repos.map(({ repo, sessions }) => (
+									<RepoGroup {...groupShared} key={repo.key} repo={repo} sessions={sessions} />
+								))}
+								<RepoGroup {...groupShared} empty={unfiled.kind === "ready"} repo={undefined} sessions={loose} />
+							</SidebarMenu>
 						</SidebarGroupContent>
-						{loose.length === 0 && unfiled.kind === "ready" ? <Note text={t("chatsEmpty")} /> : null}
 					</SidebarGroup>
 					{moreThreads === undefined ? null : <MoreButton more={moreThreads} />}
 				</section>
@@ -172,27 +162,6 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 				</div>
 			</div>
 		</>
-	);
-}
-
-/** Starts a chat in no repository: the start screen at the rail's root, for who may make sessions there. */
-function NewChat({ model }: { readonly model: RailModel }) {
-	const { t } = useWords();
-	const { root } = model;
-	const links = useLinks();
-	const answer = model.source.useFacts(root);
-	if (answer.kind !== "ready" || !answer.value.makes.includes(SessionWorkspace.name)) return null;
-	return (
-		<Tip label={t("newChat")}>
-			<SidebarGroupAction
-				aria-label={t("newChat")}
-				// The start screen has no public link: `~new/<place>` is the coding app's own address for it.
-				onClick={() => links.open({ kind: "workspace", workspace: root }, { kind: "piece", piece: ["~new", root] })}
-				type="button"
-			>
-				<PlusIcon />
-			</SidebarGroupAction>
-		</Tip>
 	);
 }
 
@@ -218,22 +187,37 @@ function byRepo(sessions: readonly Entry[], repoOf: (entry: Entry) => RepoName |
 	return { repos: named, loose };
 }
 
-/** A repository's sessions under its fold. Folded, those that need the person still show. */
-function RepoGroup({ repo, sessions, ...shared }: RowsProps & RepoRows) {
+/** A repository's sessions under its fold, or those in none (`repo` undefined). Folded, those that need the person still show. */
+function RepoGroup({
+	repo,
+	sessions,
+	mayStart,
+	empty = false,
+	...shared
+}: RowsProps & {
+	readonly repo: RepoName | undefined;
+	readonly sessions: readonly Entry[];
+	readonly mayStart: boolean;
+	/** Whether it may say it has none: its sessions are read. */
+	readonly empty?: boolean;
+}) {
+	const { t } = useWords();
 	const { model, waiting } = shared;
-	const [chosen, setChosen] = usePageSlot(Folds, `${model.root} repo ${repo.key}`);
+	const key = repo?.key ?? "";
+	const [chosen, setChosen] = usePageSlot(Folds, `${model.root} repo ${key}`);
 	const open = chosen ?? true;
 	const shown = open ? sessions : sessions.filter((each) =>
 				isFar(each)
 					? each.on.online && (each.far.state === "needs-you" || each.far.state === "failed")
 					: waiting.has(each.row) || each.attention === "failed",
 			);
+	const here = sessions.filter((each): each is Row => !isFar(each));
 	return (
-		<SidebarMenuItem data-threads-group="repo" data-threads-repo={repo.key}>
-			<SidebarMenuButton aria-expanded={open} onClick={() => setChosen(!open)} title={repo.key.replace(/^[^/]*:/, "")}>
-				<FolderGit2Icon />
-				<span className="flex-1 truncate">{repo.name}</span>
-				{open ? null : <Count>{sessions.length}</Count>}
+		<SidebarMenuItem data-threads-group="repo" data-threads-repo={key}>
+			<SidebarMenuButton aria-expanded={open} onClick={() => setChosen(!open)} title={repo?.key.replace(/^[^/]*:/, "")}>
+				{repo === undefined ? <MessagesSquareIcon /> : <FolderGit2Icon />}
+				<span className="flex-1 truncate">{repo?.name ?? t("noProject")}</span>
+				{open || sessions.length === 0 ? null : <Count>{sessions.length}</Count>}
 				<ChevronRightIcon
 					className={cn(
 						"text-muted-foreground transition-[rotate,opacity]",
@@ -241,11 +225,17 @@ function RepoGroup({ repo, sessions, ...shared }: RowsProps & RepoRows) {
 					)}
 				/>
 			</SidebarMenuButton>
+			{!mayStart ? null : repo === undefined ? (
+				<NewChat root={model.root} />
+			) : here.length === 0 ? null : (
+				<NewRepoChat repo={repo} root={model.root} sessions={here} />
+			)}
 			{shown.length === 0 ? null : (
 				<SidebarMenuSub className="mr-0 gap-0 pr-0">
 					<Rows {...shared} nested rows={shown} />
 				</SidebarMenuSub>
 			)}
+			{open && empty && sessions.length === 0 ? <Note text={t("chatsEmpty")} /> : null}
 		</SidebarMenuItem>
 	);
 }

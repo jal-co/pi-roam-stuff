@@ -1,5 +1,5 @@
 // The coding app's rail as one list: the sessions by repository (`threads.tsx`), then what other plugins add to the rail.
-// It has no New: a thread starts from Command (or the command menu).
+// A chat starts from the + of its repository, or of No project (`new-chat.tsx`).
 import { useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
 import type { CodingRailSection, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import {

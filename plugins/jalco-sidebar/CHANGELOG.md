@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- A + on each repository starts a chat in its main checkout. Chats is gone: what was in it is under No project, in the same
+  list and with a + of its own.
 - It draws with the Components plugin, which has to be installed first.
 - The Home page plugin can show a session's repository.
 - Back closes the open dialog and keeps the page. An open menu closes on Back, and keys no longer reach the page under it.

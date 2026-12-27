@@ -54,3 +54,15 @@
 		block-size: 40px;
 	}
 }
+
+/* The kit gives an action its larger touch area on narrow screens only; a foldable is touched too.
+ * Rows are 40px tall there. */
+@media (pointer: coarse) {
+	.rail .plus.plus.plus {
+		inset-block-start: 10px;
+	}
+
+	.rail .plus.plus.plus::after {
+		display: block;
+	}
+}
