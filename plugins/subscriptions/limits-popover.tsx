@@ -1,9 +1,10 @@
-import { useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
-import type { ReactElement } from "react";
+import { useComponent, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
+import { type ReactElement, useRef } from "react";
 import { AccountDetails } from "./account-details.tsx";
 import type { SubscriptionAccount } from "./contract.ts";
-import { Button, PanelRightIcon, Popover, PopoverContent, PopoverTrigger } from "./kit/kit.js";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "./kit/kit.js";
 import { messages } from "./messages.ts";
+import { UsageButton } from "./pages.ts";
 import { RefreshButton } from "./refresh-button.tsx";
 
 /** What the popover's buttons do. */
@@ -12,8 +13,6 @@ export interface LimitsActions {
 	readonly refresh: () => void;
 	readonly inSidebar: boolean;
 	readonly toggleSidebar: () => void;
-	/** Only a session has room for the pane. */
-	readonly openPane: (() => void) | undefined;
 }
 
 export function LimitsPopover({
@@ -31,24 +30,21 @@ export function LimitsPopover({
 }) {
 	const { t } = useMessages(messages);
 	const { open, onOpenChange: setOpen } = usePopup();
-	const { openPane } = actions;
+	const ToUsage = useComponent(UsageButton);
+	const left = useRef(false);
 	const leaving = (act: () => void) => () => {
 		setOpen(false);
 		act();
 	};
 	const tools = (
 		<>
-			{openPane ? (
-				<Button
-					aria-label={t("openPaneLabel")}
-					className="text-muted-foreground"
-					onClick={leaving(openPane)}
-					size="icon-sm"
-					title={t("openPaneLabel")}
-					variant="ghost"
-				>
-					<PanelRightIcon />
-				</Button>
+			{ToUsage ? (
+				<ToUsage
+					onPress={() => {
+						left.current = true;
+						setOpen(false);
+					}}
+				/>
 			) : null}
 			<RefreshButton loading={actions.loading} onRefresh={actions.refresh} />
 		</>
@@ -62,6 +58,11 @@ export function LimitsPopover({
 				className="max-h-(--radix-popover-content-available-height) w-72 gap-0 p-0 font-sans"
 				collisionPadding={8}
 				data-subscriptions-popover=""
+				onCloseAutoFocus={(event: Event) => {
+					// Focus back on the mark would open its tooltip over the page just opened.
+					if (left.current) event.preventDefault();
+					left.current = false;
+				}}
 				side={side}
 			>
 				<div className="flex min-h-0 flex-col gap-5 overflow-y-auto p-3">

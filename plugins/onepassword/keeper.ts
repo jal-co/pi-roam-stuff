@@ -2,7 +2,7 @@
 import { type Ctx, epochNow, type FacetHost, invalid, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
 import { makeThing, ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
 import { Secrets, withSecret } from "@earendil-works/pi-roam/v1/server/secrets";
-import { AccountKind, type FieldRow, type ItemRef, type ItemRow, type PageState, type Wanted } from "./contract.ts";
+import { AccountKind, type FieldRow, type ItemRef, type ItemRow, type PageItem, type PageState, type Wanted } from "./contract.ts";
 import { allow, missingOf, setAlways, spend, takeBack, unset } from "./grants.ts";
 import { fieldOf, itemOf, listItems, OpFailed, readFields } from "./op.ts";
 import { type Kept, Keeper, KeptDocument } from "./own.server.ts";
@@ -12,6 +12,7 @@ import { onePasswordPlugin } from "./plugin.ts";
 const LIST_MS = 5 * 60_000;
 
 const no = (why: string) => invalid("args", `1Password: ${why}`);
+const rowOf = ({ vault, item, title, vaultName, category }: PageItem): ItemRow => ({ vault, item, title, vaultName, category });
 const bare = ({ id, label, kind }: FieldRow): FieldRow => ({ id, label, kind });
 
 export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
@@ -20,7 +21,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		(_params, self) => {
 			const kept = self.document(KeptDocument);
 			const runtime = self.registry(ServerRuntime);
-			let list: { readonly at: number; readonly items: ItemRow[] } | undefined;
+			let list: { readonly at: number; readonly items: PageItem[] } | undefined;
 
 			const change = (edit: (draft: Kept) => void, ctx: Ctx<PiRoamPrincipal>) =>
 				self.tx(async (tx) => edit(await tx.draft(kept)), ctx);
@@ -35,10 +36,11 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 					ctx,
 				);
 			};
-			const items = async (fresh: boolean, ctx: Ctx<PiRoamPrincipal>): Promise<ItemRow[]> => {
+			const listing = async (fresh: boolean, ctx: Ctx<PiRoamPrincipal>): Promise<PageItem[]> => {
 				if (fresh || list === undefined || Date.now() - list.at > LIST_MS) list = { at: Date.now(), items: await listItems(await signInToken(ctx)) };
 				return list.items;
 			};
+			const items = async (fresh: boolean, ctx: Ctx<PiRoamPrincipal>) => (await listing(fresh, ctx)).map(rowOf);
 			/** An item an agent named. One made a moment ago isn't in the list yet, so a miss reads it again. */
 			const find = async (name: string, ctx: Ctx<PiRoamPrincipal>): Promise<ItemRow> => {
 				let found = itemOf(await items(false, ctx), name);
@@ -56,7 +58,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const { account, askFirst, always } = kept.value;
 				const page = { own: account !== null, askFirst, always };
 				try {
-					return { ...page, trouble: null, items: await items(fresh, ctx) };
+					return { ...page, trouble: null, items: await listing(fresh, ctx) };
 				} catch (error) {
 					if (!(error instanceof OpFailed)) throw error;
 					return { ...page, trouble: error.trouble, items: [] };
@@ -126,9 +128,13 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				signIn: async ({ token: pasted }, ctx) => {
 					const token = pasted.trim();
 					// Tried before it is kept: a wrong one leaves the sign-in as it was.
-					const read = await listItems(token).catch((error: unknown) => error);
-					if (read instanceof OpFailed) return { ...(await state(false, ctx)), trouble: read.trouble };
-					if (read instanceof Error) throw read;
+					let read: PageItem[];
+					try {
+						read = await listItems(token);
+					} catch (error) {
+						if (!(error instanceof OpFailed)) throw error;
+						return { ...(await state(false, ctx)), trouble: error.trouble };
+					}
 					const before = kept.value.account;
 					await asServer(async (server) => {
 						const things = await server.get(Things, {});
@@ -141,7 +147,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 						}, server);
 						await dropAccount(before, server);
 					}, ctx);
-					list = { at: Date.now(), items: read as ItemRow[] };
+					list = { at: Date.now(), items: read };
 					return state(false, ctx);
 				},
 				signOut: async (_args, ctx) => {

@@ -13,7 +13,7 @@ const ROW = `... on PullRequest {
 /** The most rows of each group. */
 export const ROWS_ASKED = 50;
 
-/** One group of the list; each is asked by itself, as GitHub gives up on all three at once. */
+/** One group of the list; each is asked by itself, as GitHub gives up on both at once. */
 export const LIST_QUERY = `query($query: String!) {
   search(query: $query, type: ISSUE, first: ${ROWS_ASKED}) { pageInfo { hasNextPage } nodes { ${ROW} } }
 }`;

@@ -24,7 +24,7 @@ Plugins for Pi Roam: one folder each under `plugins/`, and the UI kit they share
 - **Shared code** that isn't drawn with the kit is in `shared/`. Change it there and run `node shared/copy.mjs`, never a
   plugin's copy; `--check` finds one that differs.
 - **Nothing of Pi's own look** (`@earendil-works/elanor-react`, `ErrorLine`, `RowSheet`…) in what we draw: use the kit. Exceptions: rows inside Pi's Settings lists, Pi's Share sheet, and the sidebar's collapse trigger.
-- **Changed copies** (github, roam-secrets, autocompact) keep their `name`, `LICENSE` and credit. jalco-sidebar, a copy of Threads, has a name of its own; it keeps the `LICENSE`, the credit, and Threads' name on what it stores (`stored.ts`). Never push to their originals.
+- **Changed copies** (roam-secrets, autocompact) keep their `name`, `LICENSE` and credit. jalco-sidebar, a copy of Threads, and jalco-roam-git, a copy of GitHub, have names of their own; they keep the `LICENSE`, the credit, and the original's name on what they store (`stored.ts`). Never push to their originals.
 - **Colours** are Pi Roam's `--semantic-*` tokens, or the kit's names for them. No fixed colours outside the palette.
 - **Screens.** Check a change at 1280, 962×676 (a foldable) and 390 wide. What hover shows needs another way in by touch.
 - **Secrets.** Keep keys in memory on the server, never in a file, a log, an error or the page. Pass values to a shell as

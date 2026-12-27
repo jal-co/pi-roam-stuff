@@ -1,152 +1,24 @@
-// Usage in a session's side pane, its commands and its one preference.
-
-import { contribute, defineFacet, type SessionId, Translations } from "@earendil-works/pi-roam/v1";
-import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
-import {
-	CheckRow,
-	type Command,
-	command,
-	pageHold,
-	RowList,
-	SettingsIcon,
-	useAction,
-	useCommand,
-	useEvents,
-	useHeld,
-	useMe,
-	useMessages,
-} from "@earendil-works/pi-roam/v1/web";
-import { MeModalRoute } from "@earendil-works/pi-roam/v1/web/chrome";
-import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
-import { openModalRoute } from "@earendil-works/pi-roam/v1/web/kit";
-import { preferenceSection, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import {
-	type SessionPart,
-	SessionParts,
-	type SideCommandsProps,
-	sidePart,
-} from "@earendil-works/pi-roam/v1/web/transcript";
-import { useLayoutEffect } from "react";
-import { messages, UsagePaneClose, UsagePanePreference } from "./contract.ts";
-import { UsagePane } from "./contract.web.ts";
+// Usage in the page: its page in the coding app, and the ways to it.
+import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { Components, command, componentOf, pageHold, thingPage } from "@earendil-works/pi-roam/v1/web";
+import { CodingRailRows, CodingRailSections } from "@earendil-works/pi-roam/v1/web/coding";
+import { UsageKind, UsageView } from "./contract.ts";
 import { UsageIcon } from "./icon.tsx";
-import { ErrorLine } from "./kit/kit.js";
-import { closableSidePaneIds } from "./pane-close.ts";
-import { usagePlugin } from "./plugin.ts";
-import { UsageSidePane } from "./usage-pane.tsx";
+import { messages } from "./messages.ts";
+import { UsageButton } from "./pages.ts";
+import { OpenUsage, ToUsage, USAGE_ROW, USAGE_SECTION, UsageCommand } from "./rail.tsx";
+import { UsagePage } from "./usage-page.tsx";
 
-const CURRENT_PREFS = ["current"] as const;
-// The tab-name reporter is mounted for background tabs too; the pane content need not stay mounted.
-const CLOSE_READ = [] as const;
-
-function PaneCloseWatcher({ session }: { readonly session: SessionId }) {
-	const tabs = useSessionTabs();
-	const hold = useHeld(UsagePaneClose, tabs ? { session } : undefined, CLOSE_READ);
-	const read = hold.kind === "ready" ? hold.held.can.read : undefined;
-	useEvents(read?.requested, () => {
-		if (!tabs) return;
-		const ids = closableSidePaneIds(tabs.views, UsagePane.part);
-		if (ids.length > 0) tabs.close(ids);
-	});
-	return null;
-}
-
-export const OpenUsagePaneCommand: Command = {
-	id: usagePlugin.id("open-pane"),
-	title: messages.message("commandOpenPane"),
-	icon: UsageIcon,
-};
-
-export const OpenUsageSettingsCommand: Command = {
-	id: usagePlugin.id("open-settings"),
-	title: messages.message("commandOpenSettings"),
-	icon: SettingsIcon,
-};
-
-function UsageSessionCommands({ open }: SideCommandsProps<undefined>) {
-	useCommand(OpenUsagePaneCommand, () => open());
-	return null;
-}
-
-function makeUsageSidePart(inMenu: boolean): SessionPart {
-	return sidePart({
-		token: UsagePane,
-		title: messages.message("paneTitle"),
-		icon: UsageIcon,
-		component: UsageSidePane,
-		tabName: PaneCloseWatcher,
-		route: { parse: () => ({ value: undefined, inner: [] }), format: () => [] },
-		opens: inMenu ? "menu" : "open",
-		...(inMenu ? { commands: UsageSessionCommands } : {}),
-	});
-}
-
-const USAGE_MENU_PARTS: readonly SessionPart[] = [makeUsageSidePart(true)];
-const USAGE_HIDDEN_PARTS: readonly SessionPart[] = [makeUsageSidePart(false)];
-
-export default defineFacet((host, self) => {
+export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
-
-	let setMenuInParts: ((inMenu: boolean) => void) | undefined;
-	contribute(host, usagePlugin.id("session-parts"), (contribSelf) => {
-		let currentInMenu = true;
-		const partsCell = contribSelf.writable<readonly SessionPart[]>(USAGE_MENU_PARTS);
-		setMenuInParts = (inMenu) => {
-			if (currentInMenu === inMenu) return;
-			currentInMenu = inMenu;
-			partsCell.set(inMenu ? USAGE_MENU_PARTS : USAGE_HIDDEN_PARTS);
-		};
-		contribSelf.contribute(SessionParts, partsCell);
-	});
-
-	const handleMenuChange = (on: boolean) => setMenuInParts?.(on);
-	const UsagePageHold = () => <UsagePreferenceFollower onChange={handleMenuChange} />;
-	pageHold(self, UsagePageHold);
-
-	command(self, OpenUsagePaneCommand);
-	command(self, OpenUsageSettingsCommand);
-
-	preferenceSection(self, {
-		name: "usage",
-		title: messages.message("paneTitle"),
+	thingPage(self, UsageKind, {
+		title: messages.message("title"),
 		icon: UsageIcon,
-		component: UsagePreferenceSection,
+		views: [{ id: UsageView, title: messages.message("title"), area: "main", component: UsagePage, read: [] }],
 	});
+	self.contribute(CodingRailSections, [USAGE_SECTION]);
+	self.contribute(CodingRailRows, [USAGE_ROW]);
+	self.contribute(Components, [componentOf(UsageButton, ToUsage)]);
+	command(self, OpenUsage);
+	pageHold(self, UsageCommand);
 });
-
-function UsagePreferenceFollower({ onChange }: { readonly onChange: (enabled: boolean) => void }) {
-	const me = useMe();
-	const hold = useHeld(MyPreferences, { key: UsagePanePreference.name }, CURRENT_PREFS);
-	const stored = hold.kind === "ready" ? hold.held.data.current : undefined;
-	const enabled = stored ? readPreferenceValue(UsagePanePreference, stored) : UsagePanePreference.default;
-	useLayoutEffect(() => onChange(enabled), [enabled, onChange]);
-	useCommand(
-		OpenUsageSettingsCommand,
-		me?.kind === "person" ? () => openModalRoute(MeModalRoute, ["usage"]) : undefined,
-	);
-	return null;
-}
-
-function UsagePreferenceSection() {
-	const { t } = useMessages(messages);
-	const [enabled, setEnabled] = usePreference(UsagePanePreference);
-	const action = useAction();
-	return (
-		<div data-usage-settings="">
-			<div data-ui="kit">
-				<p className="px-1.5 pb-4 text-muted-foreground text-sm">{t("sectionLead")}</p>
-			</div>
-			<RowList>
-				<CheckRow
-					checked={enabled}
-					data={{ "data-usage-pane-checkbox": "" }}
-					description={t("usagePaneDescription")}
-					disabled={action.pending}
-					label={t("usagePaneLabel")}
-					onChange={(next) => void action.run((ctx) => setEnabled(next, ctx))}
-				/>
-			</RowList>
-			<ErrorLine text={action.error} />
-		</div>
-	);
-}

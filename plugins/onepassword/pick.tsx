@@ -1,7 +1,8 @@
 // The picker other plugins' forms place (`PickSecret`): an item, then its field when it has several secrets.
 import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
-import type { FieldRow, ItemRow } from "./contract.ts";
+import type { FieldRow, ItemRow, PageItem } from "./contract.ts";
+import { detailsOf, keyOf } from "./groups.ts";
 import {
 	Button,
 	Command,
@@ -69,7 +70,7 @@ function Choose({
 	fieldsOf,
 	pick,
 }: {
-	readonly items: readonly ItemRow[] | undefined;
+	readonly items: readonly PageItem[] | undefined;
 	readonly error: string | undefined;
 	readonly page: ReturnType<typeof useSecretsPage>["page"];
 	readonly fieldsOf: (row: ItemRow, ctx: Parameters<Parameters<ReturnType<typeof useAction>["run"]>[0]>[0]) => Promise<FieldRow[]>;
@@ -78,6 +79,7 @@ function Choose({
 	const { t } = useMessages(messages);
 	const read = useAction(page);
 	const [several, setSeveral] = useState<{ readonly row: ItemRow; readonly fields: readonly FieldRow[] }>();
+	const details = detailsOf(items ?? []);
 	const choose = async (row: ItemRow) => {
 		const result = await read.run((ctx) => fieldsOf(row, ctx));
 		if (result.kind !== "done") return;
@@ -115,8 +117,9 @@ function Choose({
 						<CommandEmpty>{t("nothing")}</CommandEmpty>
 						<CommandGroup>
 							{items.map((row) => (
-								<CommandItem disabled={read.pending} key={`${row.vault}/${row.item}`} keywords={[row.title, row.vaultName]} onSelect={() => void choose(row)} value={`${row.title} ${row.item}`}>
+								<CommandItem disabled={read.pending} key={keyOf(row)} keywords={[row.title, row.vaultName]} onSelect={() => void choose(row)} value={`${row.title} ${row.item}`}>
 									<span className="truncate">{row.title}</span>
+									<span className="ms-auto shrink-0 text-xs text-muted-foreground empty:hidden">{details.get(keyOf(row))}</span>
 								</CommandItem>
 							))}
 						</CommandGroup>

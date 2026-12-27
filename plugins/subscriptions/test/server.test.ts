@@ -389,7 +389,7 @@ it("computes linear pacing, caches with Retry-After cooldowns, and scrubs secret
 	assert.ok(!staleRes[0]?.error?.includes("secret-ant-token"));
 });
 
-it("builds, loads the server facet, and executes jalco__subscriptions__pane__close in Code Mode", async () => {
+it("builds, loads the server facet, and answers jalco__subscriptions__status in Code Mode", async () => {
 	const isolated = await mkdtemp(join(tmpdir(), "subscriptions-isolated-"));
 	await cp(ROOT, join(isolated, "subscriptions"), { recursive: true });
 	const pluginDir = join(isolated, "subscriptions");
@@ -413,17 +413,15 @@ it("builds, loads the server facet, and executes jalco__subscriptions__pane__clo
 				() =>
 					fauxAssistantMessage(
 						fauxToolCall(CODEMODE_TOOL_NAME, {
-							code: `
-								await tools.jalco__subscriptions__pane__open({});
-								return await tools.jalco__subscriptions__pane__close({});
-							`,
+							code: `return (await tools.jalco__subscriptions__status({})).accounts.length + " metered"`,
 						}),
 						{ stopReason: "toolUse" },
 					),
-				() => fauxAssistantMessage("Closed Subscriptions pane."),
+				() => fauxAssistantMessage("Read the limits."),
 			]);
-			const sub = await harness.ask("Open and close Subscriptions pane", context);
+			const sub = await harness.ask("Read the limits", context);
 			assert.equal(sub.status, "done");
+			assert.match(harness.results()[0]?.text ?? "", /0 metered/);
 		} finally {
 			await harness.close(context);
 		}

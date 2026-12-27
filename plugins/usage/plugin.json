@@ -3,17 +3,14 @@
 	"name": "jalco.usage",
 	"version": "0.1.0",
 	"title": "Usage",
-	"description": "Tokens and cost of the last 30 days by model, and prompts paid for twice, counted on this machine.",
+	"description": "A page with the tokens and cost of the last 30 days by model, and what your plans have left.",
 	"icon": "monitoring",
 	"requires": [
 		"jalco.kit",
-		"pi.chrome",
 		"pi.coding",
 		"pi.commands",
 		"pi.harness",
-		"pi.preferences",
 		"pi.providers",
-		"pi.sessions",
-		"pi.transcript"
+		"pi.sessions"
 	]
 }

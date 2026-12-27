@@ -10,10 +10,10 @@ import { build } from "esbuild";
 
 const here = new URL("./", import.meta.url);
 /** Each plugin by its scope's name: its folder under `plugins/`. */
-const PLUGINS = { ask: "ask", autocompact: "autocompact", command: "command", github: "github", guardrails: "guardrails", home: "home-page", kit: "kit", messages: "agent-messages", controls: "pi-controls", onepassword: "onepassword", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", "roam-git": "jalco-roam-git", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
+const PLUGINS = { ask: "ask", autocompact: "autocompact", command: "command", guardrails: "guardrails", home: "home-page", kit: "kit", messages: "agent-messages", controls: "pi-controls", onepassword: "onepassword", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", "roam-git": "jalco-roam-git", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
 /** The plugins that draw with the running `jalco.kit` instead of a copy: their `kit.js` only names its components, and its
  * sheet holds their classes. */
-const SHARING = ["ask", "autocompact", "relay", "command", "controls", "github", "guardrails", "home", "messages", "office", "onepassword", "pierre", "powertoys", "roam-git", "secrets", "subscriptions", "systemmap", "threads", "usage"];
+const SHARING = ["ask", "autocompact", "relay", "command", "controls", "guardrails", "home", "messages", "office", "onepassword", "pierre", "powertoys", "roam-git", "secrets", "subscriptions", "systemmap", "threads", "usage"];
 /** `npm run build -- <scope> <folder>`: only the plugin in that folder, which may be outside this repository. */
 const [only, elsewhere] = process.argv.slice(2);
 const targets = elsewhere === undefined ? Object.entries(PLUGINS).map(([name, at]) => [name, new URL(`../plugins/${at}/`, here)]) : [[only, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", elsewhere)}/`)]];

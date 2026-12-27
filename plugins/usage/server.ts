@@ -1,4 +1,4 @@
-// On the server: the ledger, what the pane reads from it, and where the sessions' workers report.
+// On the server: the ledger, what the page reads from it, and where the sessions' workers report.
 
 import { join } from "node:path";
 import {
@@ -14,14 +14,13 @@ import {
 	type PiRoamPrincipal,
 	type ThingId,
 } from "@earendil-works/pi-roam/v1";
-import { callerKey, OwnerAccess, ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
-import { Preferences } from "@earendil-works/pi-roam/v1/server/preferences";
+import { callerKey, OwnerAccess, ServerRuntime, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
 import {
 	DEFAULT_WINDOW_DAYS,
 	normalizeUsageSlug,
 	UsageAdmin,
+	UsageKind,
 	type UsageLiveStatus,
-	UsagePanePreference,
 	type UsageReport,
 } from "./contract.ts";
 import { SessionUsageFeed, type WorkerUsageCounter } from "./own.ts";
@@ -108,8 +107,8 @@ function aggregateObservationBounds(days: UsageReport["days"]) {
 	};
 }
 
-export default defineFacet((host, self) => {
-	self.contribute(Preferences, [UsagePanePreference]);
+export default defineFacet((host) => {
+	thingServer(host, UsageKind, { implement: () => ({}) });
 
 	let activeStore: LocalUsageStore | undefined;
 
@@ -143,7 +142,7 @@ export default defineFacet((host, self) => {
 		);
 	});
 
-	// Serve `UsageAdmin` to signed-in persons (viewers & owners) for the Usage charts pane.
+	// Serve `UsageAdmin` to signed-in persons (viewers & owners) for the Usage page.
 	host.serve(
 		UsageAdmin,
 		(_params, _principal, _admitted, adminSelf) => {

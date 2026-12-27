@@ -5,7 +5,19 @@ import { usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useState } from "react";
 import { Hunk } from "./diff.tsx";
 import { Html, plain } from "./html.tsx";
-import { Button, CheckIcon, ChevronDownIcon, cn, FileCode2Icon, Spinner, Textarea, Undo2Icon } from "./kit/kit.js";
+import {
+	Button,
+	CheckIcon,
+	ChevronDownIcon,
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+	cn,
+	FileCode2Icon,
+	Spinner,
+	Textarea,
+	Undo2Icon,
+} from "./kit/kit.js";
 import { VERDICTS, When, Who } from "./people.tsx";
 import type { Pull, PullReview, PullThread, Remark } from "./pulls.ts";
 import { type Doing, keyOf, WordsSlot } from "./pulls-data.ts";
@@ -159,43 +171,38 @@ export function ThreadCard({
 	const first = thread.remarks[0]!;
 	const busy = (what: "reply" | "resolve") => asked === what && doing.pending === what;
 	return (
-		<article className={cn(CARD, "bg-background")}>
-			<button
-				aria-expanded={open}
-				className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-left text-xs text-muted-foreground hover:text-foreground"
-				onClick={() => setOpen(!open)}
-				type="button"
-			>
-				{open && !inCode ? (
-					<>
-						<FileCode2Icon aria-hidden className="size-3.5 shrink-0" />
-						<span className="min-w-0 truncate font-mono" dir="rtl" title={thread.path}>
-							<bdi>{thread.line === null ? thread.path : `${thread.path}:${thread.line}`}</bdi>
+		<Collapsible asChild onOpenChange={setOpen} open={open}>
+			<article className={cn(CARD, "bg-background")}>
+				<CollapsibleTrigger className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
+					{open && !inCode ? (
+						<>
+							<FileCode2Icon aria-hidden className="size-3.5 shrink-0" />
+							<span className="min-w-0 truncate font-mono" dir="rtl" title={thread.path}>
+								<bdi>{thread.line === null ? thread.path : `${thread.path}:${thread.line}`}</bdi>
+							</span>
+						</>
+					) : open ? (
+						<span>
+							{thread.remarks.length === 1 ? "1 comment" : `${thread.remarks.length + thread.more} comments`}
 						</span>
-					</>
-				) : open ? (
-					<span>
-						{thread.remarks.length === 1 ? "1 comment" : `${thread.remarks.length + thread.more} comments`}
-					</span>
-				) : (
-					<>
-						<Who actor={first.author} className="shrink-0" />
-						<span className="min-w-0 truncate">{plain(first.html)}</span>
-					</>
-				)}
-				<span className="ml-auto flex shrink-0 items-center gap-2">
-					{thread.outdated && <span>Outdated</span>}
-					{thread.resolved && (
-						<span className="flex items-center gap-1 text-success">
-							<CheckIcon aria-hidden className="size-3.5" />
-							Resolved
-						</span>
+					) : (
+						<>
+							<Who actor={first.author} className="shrink-0" />
+							<span className="min-w-0 truncate">{plain(first.html)}</span>
+						</>
 					)}
-					<ChevronDownIcon aria-hidden className={cn("size-3.5 transition-transform", open && "rotate-180")} />
-				</span>
-			</button>
-			{open && (
-				<>
+					<span className="ml-auto flex shrink-0 items-center gap-2">
+						{thread.outdated && <span>Outdated</span>}
+						{thread.resolved && (
+							<span className="flex items-center gap-1 text-success">
+								<CheckIcon aria-hidden className="size-3.5" />
+								Resolved
+							</span>
+						)}
+						<ChevronDownIcon aria-hidden className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+					</span>
+				</CollapsibleTrigger>
+				<CollapsibleContent>
 					{!inCode && thread.hunk !== "" && <Hunk text={thread.hunk} />}
 					<div className="flex flex-col gap-3 px-3 py-2.5">
 						{thread.remarks.map((remark, at) => (
@@ -263,9 +270,9 @@ export function ThreadCard({
 							</div>
 						)}
 					</div>
-				</>
-			)}
-		</article>
+				</CollapsibleContent>
+			</article>
+		</Collapsible>
 	);
 }
 

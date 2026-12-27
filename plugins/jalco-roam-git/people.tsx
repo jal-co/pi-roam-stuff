@@ -6,6 +6,7 @@ import { Children, type ReactNode, useState } from "react";
 import type { PullRequestInfo, Review } from "./contract.ts";
 import { pictured } from "./html.tsx";
 import {
+	Badge,
 	CircleCheckIcon,
 	CircleDashedIcon,
 	CircleSlashIcon,
@@ -54,12 +55,17 @@ export function Who({ actor, className }: { readonly actor: Actor; readonly clas
 		<span className={cn("inline-flex min-w-0 items-center gap-1.5", className)}>
 			<Avatar actor={actor} />
 			<span className="truncate font-medium text-foreground">{actor.login}</span>
-			{actor.bot && (
-				<span className="shrink-0 rounded border border-border px-1 text-[10px] leading-4 text-muted-foreground">
-					bot
-				</span>
-			)}
+			{actor.bot && <SmallBadge>bot</SmallBadge>}
 		</span>
+	);
+}
+
+/** A quiet word beside a name. */
+export function SmallBadge({ children }: { readonly children: string }) {
+	return (
+		<Badge className="h-4 px-1.5 text-[10px] text-muted-foreground" variant="outline">
+			{children}
+		</Badge>
 	);
 }
 
@@ -138,16 +144,16 @@ export function DiffStat({
 export function LabelChip({ label }: { readonly label: Label }) {
 	const color = /^[0-9a-f]{6}$/i.test(label.color) ? `#${label.color}` : "var(--muted-foreground)";
 	return (
-		<span
-			className="inline-block max-w-40 truncate rounded-full px-1.5 text-[11px] leading-[18px]"
+		<Badge
+			className="h-[18px] max-w-40 px-1.5 text-[11px] font-normal"
 			style={{
 				background: `color-mix(in srgb, ${color} 18%, transparent)`,
-				color: `color-mix(in oklab, ${color} 45%, var(--foreground))`,
+				color: `color-mix(in oklab, ${color} 30%, var(--foreground))`,
 			}}
 			title={label.name}
 		>
-			{label.name}
-		</span>
+			<span className="truncate">{label.name}</span>
+		</Badge>
 	);
 }
 

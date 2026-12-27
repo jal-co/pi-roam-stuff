@@ -89,7 +89,7 @@ export function AccountHeader({
 	return (
 		<header className="flex h-7 items-center gap-2">
 			<AccountMark account={account} />
-			<h3 className="min-w-0 flex-1 truncate font-medium">{account.accountName}</h3>
+			<h3 className="min-w-0 flex-1 truncate text-sm font-medium">{account.accountName}</h3>
 			{account.usage?.plan ? <span className="shrink-0 text-muted-foreground">{account.usage.plan}</span> : null}
 			{children ? <span className="-me-1.5 flex shrink-0">{children}</span> : null}
 		</header>

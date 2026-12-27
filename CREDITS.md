@@ -5,8 +5,7 @@
 | What | Where | From | License |
 | --- | --- | --- | --- |
 | jalco-sidebar | `plugins/jalco-sidebar` | Based on [Threads](https://github.com/dbachelder/pi-roam-threads) by Dan Bachelder, changed and renamed | MIT (`LICENSE` in the folder) |
-| GitHub | `plugins/github` | [PepijnSenders/pi-roam-plugins](https://github.com/PepijnSenders/pi-roam-plugins) by Pepijn Senders, changed | MIT (`LICENSE` in the folder) |
-| Roam Git | `plugins/jalco-roam-git` | A fork of GitHub above; its pull request view follows [T3 Code](https://github.com/pingdotgg/t3code)'s, © T3 Tools Inc. | MIT (`LICENSE` in the folder) |
+| Roam Git | `plugins/jalco-roam-git` | A fork of GitHub in [PepijnSenders/pi-roam-plugins](https://github.com/PepijnSenders/pi-roam-plugins) by Pepijn Senders; its pull request view follows [T3 Code](https://github.com/pingdotgg/t3code)'s, © T3 Tools Inc. | MIT (`LICENSE` in the folder) |
 | Roam Secrets | `plugins/roam-secrets` | [haytham818/pi-roam-plugins](https://github.com/haytham818/pi-roam-plugins) by haytham, changed | MIT (`LICENSE` in the folder) |
 | Autocompact | `plugins/autocompact` | [andornaut/pi-roam-context-autocompact](https://github.com/andornaut/pi-roam-context-autocompact) by andornaut, changed | MIT (`LICENSE` in the folder) |
 | Shared code | `shared` | Pane closing, the sidebar slot and the test helpers from [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo | MIT (`LICENSE` in the folder) |
@@ -25,12 +24,14 @@
 | Geist, Geist Mono | `plugins/pierre-theme/fonts` | [Vercel](https://vercel.com/font), packed by [Fontsource](https://fontsource.org) | OFL 1.1 (`fonts/OFL.txt`) |
 | Claude relay's server and test set-up | parts of `plugins/claude-relay/server.ts` and `test/relay.test.ts` follow its `plugins/claude-code` | [HazAT/pi-roam-plugins](https://github.com/HazAT/pi-roam-plugins) by Daniel Griesser | MIT |
 | Claude's mark | `plugins/claude-relay/claude-mark.tsx`, `plugins/subscriptions/claude-mark.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0 |
+| GitHub's mark | `plugins/jalco-roam-git/github-mark.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0; the mark is GitHub's |
 | Makers' logos | `plugins/pierre-theme/provider-logos.ts` | [models.dev](https://github.com/sst/models.dev) | MIT, text in the file; the marks are their owners' |
 
 ## Ideas followed
 
 - **Ask** ports the idea and the tool's shape of [rpiv-ask-user-question](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question)
   by juicesharp (MIT; no code of it is here), and Pi's own `ctx.ui` prompts.
+- **The usage page** follows [T3 Code](https://github.com/pingdotgg/t3code)'s (MIT). No code of it is here.
 - **The composer and transcript** follow [T3 Code](https://t3.codes); the palette is the Pierre Dark one of my Rex terminal.
 - **Hide secrets** follows the idea of pi-cloak, an extension for pi that covers secrets in files it reads. No code of it is here.
 - **Home page** follows the layout and idea of [Tenpi Pick Up](https://github.com/moeghashim/tenpi) by Moe Ghashim (MIT). No code of it is here.

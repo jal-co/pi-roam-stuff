@@ -5,15 +5,12 @@ import { join } from "node:path";
 import { afterEach, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
-	collectedByKey,
 	BACKGROUND_CONTEXT as context,
-	defineFacet,
 	type Host,
 	type PiRoamPrincipal,
 	sessionOf,
 } from "@earendil-works/pi-roam/v1";
 import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
-import { Preferences } from "@earendil-works/pi-roam/v1/server/preferences";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	owner,
@@ -21,19 +18,20 @@ import {
 	TEST_MODEL_PROVIDER,
 	TEST_PLACES,
 	testHarness,
-	testPlugin,
 	testServer,
 } from "@earendil-works/pi-roam/v1/testing";
 import { CODEMODE_TOOL_NAME, fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
+import { assignRouteColors } from "../colors.ts";
 import {
 	type CacheRebillEvent,
 	DAY_MS,
 	detectPromptCacheRebills,
+	emptyUsageReport,
 	RETENTION_DAYS,
 	UsageAdmin,
-	UsagePanePreference,
 	type UsageReport,
 } from "../contract.ts";
+import { scaleFor } from "../numbers.ts";
 import { SessionUsageFeed } from "../own.ts";
 import { LocalUsageStore, MAX_RETENTION_MS } from "../store.ts";
 
@@ -44,12 +42,6 @@ const cleanups: (() => Promise<void>)[] = [];
 
 afterEach(async () => {
 	for (const fn of cleanups.splice(0).reverse()) await fn();
-});
-
-const preferencesStub = defineFacet((host) => {
-	host.serve(Preferences, {
-		compose: (entries, { report }) => collectedByKey(entries, ({ name }) => name, report),
-	});
 });
 
 it("keeps 30 days, counts only what is new in a counter, and finds prompts paid for twice", async () => {
@@ -150,15 +142,6 @@ it("records live worker turns and exposes jalco__usage__ledger__read in Code Mod
 	const pluginDir = join(isolated, "usage");
 	await cp(ROOT, pluginDir, { recursive: true });
 
-	const checkServer = await testPlugin(
-		pluginDir,
-		{ kind: "server", stubs: [{ name: "pi.preferences", facet: preferencesStub }] },
-		context,
-	);
-	const declared = (await checkServer.host.registry(Preferences, context)).value;
-	assert.equal(declared.get(UsagePanePreference.name)?.value.default, true);
-	await checkServer.close(context);
-
 	const server = await testServer({ plugins: [KIT, pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
 	cleanups.push(() => server.close(context));
 	const harness = await testHarness(server, { plugins: [pluginDir, TEST_PLACES] }, context);
@@ -180,15 +163,11 @@ it("records live worker turns and exposes jalco__usage__ledger__read in Code Mod
 	}
 	assert.ok((adminReport?.totals.total ?? 0) > 0, "records usage");
 
-	// Verify `jalco__usage__ledger__read`, `jalco__usage__pane__open`, and `jalco__usage__pane__close` Code Mode tools work inside a turn.
-
 	harness.respond([
 		() =>
 			fauxAssistantMessage(
 				fauxToolCall(CODEMODE_TOOL_NAME, {
 					code: `const r = await tools.jalco__usage__ledger__read({ windowDays: 30, sessionOnly: true });
-					await tools.jalco__usage__pane__open({});
-					await tools.jalco__usage__pane__close({});
 					return r.windowDays + ":" + (r.totals.total > 0);`,
 				}),
 				{ stopReason: "toolUse" },
@@ -301,4 +280,26 @@ it("shows cache misses to owners and to the session they belong to, and to no on
 	assert.deepEqual((await ledger(otherWorker, true)).cacheRebills, [second]);
 	assert.equal((await ledger(server.host)).cacheRebills.length, 2);
 	assert.deepEqual(server.errors, []);
+});
+
+it("gives each model a shade of its provider's colour and rounds a chart's lines", () => {
+	const { series: _, ...report } = emptyUsageReport();
+	const series = ["opus", "sonnet", "haiku", "mini"].map((model) => ({
+		...report.totals,
+		provider: "test",
+		model,
+		total: 1,
+		dailyTokens: [1],
+		dailyCost: [0],
+	}));
+	const { colors } = assignRouteColors(series);
+	assert.equal(new Set(colors.values()).size, 4);
+	const of = (provider: string, total: number) => ({ ...series[0]!, provider, total });
+	const brands = assignRouteColors([of("anthropic", 1), of("openai-codex", 9), of("claude-pool", 5)]);
+	assert.deepEqual(brands.orderedSeries.map((each) => each.provider), ["openai-codex", "claude-pool", "anthropic"]);
+	assert.equal(brands.colors.get("claude-pool/opus"), "#D97757");
+	assert.match(brands.colors.get("anthropic/opus") ?? "", /#D97757 70%/);
+	assert.equal(brands.colors.get("openai-codex/opus"), "var(--foreground)");
+	assert.deepEqual(scaleFor(200_000), [0, 100_000, 200_000]);
+	assert.deepEqual(scaleFor(0), [0, 0.5, 1]);
 });

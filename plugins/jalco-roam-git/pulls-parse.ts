@@ -71,7 +71,7 @@ export function listedOf(answers: Readonly<Record<Group, unknown>>): {
 } {
 	const rows = new Map<string, Listed>();
 	let more = false;
-	for (const group of ["asked", "mine", "others"] satisfies Group[]) {
+	for (const group of ["asked", "mine"] satisfies Group[]) {
 		const data = field(answers[group], "data");
 		const found = field(data, "search");
 		more ||= field(field(found, "pageInfo"), "hasNextPage") === true;

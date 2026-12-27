@@ -3,12 +3,13 @@
 // pull request, the GitHub tools' Settings part and make form, and the plugin's texts.
 
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { CheckRow, PublishedWithChangesIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
+import { CheckRow, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { CodingRailRows, CodingRailSections } from "@earendil-works/pi-roam/v1/web/coding";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { composerPart, SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { GithubToolsKind, WATCH_SWITCHES } from "./contract.ts";
 import { PullRequestPane } from "./contract.web.ts";
+import { GithubMark } from "./github-mark.tsx";
 import { messages } from "./messages.ts";
 import { paneRoute } from "./pane-route.ts";
 import { roamGitPlugin } from "./plugin.ts";
@@ -25,7 +26,7 @@ export default defineFacet((_host, self) => {
 		sidePart({
 			token: PullRequestPane,
 			title: messages.message("paneTitle"),
-			icon: PublishedWithChangesIcon,
+			icon: GithubMark,
 			component: PullRequestPaneView,
 			route: paneRoute,
 			// Drawing it again runs gh again: kept mounted while another view of its group shows.
@@ -38,7 +39,7 @@ export default defineFacet((_host, self) => {
 	switchesPage(self, GithubToolsKind, {
 		makeRow: CheckRow,
 		title: messages.message("toolsTitle"),
-		icon: PublishedWithChangesIcon,
+		icon: GithubMark,
 		switches: WATCH_SWITCHES,
 		note: messages.message("toolsNote"),
 		hiddenLine: messages.message("toolsHidden"),
@@ -50,7 +51,7 @@ export default defineFacet((_host, self) => {
 	});
 	thingPage(self, PullsKind, {
 		title: messages.message("pulls"),
-		icon: PublishedWithChangesIcon,
+		icon: GithubMark,
 		views: [
 			{
 				id: PullsView,

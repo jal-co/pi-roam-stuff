@@ -30,14 +30,7 @@ export const LISTS = {
 			search: nodes([
 				row(34, "Add the checkout API", { commits: rollup("FAILURE") }),
 				row(35, "W".repeat(300), { isDraft: true }),
-			]),
-		},
-	},
-	others: {
-		data: {
-			search: nodes([
 				row(12, "Take a second address at checkout"),
-				row(40, "Bump the parser", { author: who("dependabot", true) }),
 			]),
 		},
 	},

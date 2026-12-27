@@ -480,6 +480,7 @@ export class LocalUsageStore {
 				total: number;
 				cost: number;
 				dailyTokens: number[];
+				dailyCost: number[];
 			}
 		>();
 
@@ -522,6 +523,7 @@ export class LocalUsageStore {
 					total: 0,
 					cost: 0,
 					dailyTokens: new Array<number>(windowDays).fill(0),
+					dailyCost: new Array<number>(windowDays).fill(0),
 				};
 				routeMap.set(routeKey, series);
 			}
@@ -535,6 +537,7 @@ export class LocalUsageStore {
 			series.total += Number(row.total);
 			series.cost += Number(row.cost);
 			series.dailyTokens[dIdx]! += Number(row.total);
+			series.dailyCost[dIdx]! += Number(row.cost);
 		}
 
 		const computeRates = (
@@ -581,6 +584,7 @@ export class LocalUsageStore {
 					cost: s.cost,
 					hitRatePercent: rates.hitRatePercent,
 					dailyTokens: s.dailyTokens,
+					dailyCost: s.dailyCost,
 				};
 			});
 

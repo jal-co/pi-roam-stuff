@@ -5,7 +5,8 @@ How much of each model provider's plan or credit is used, and whether it lasts u
 - **In the sidebar**: a row of the accounts' logos. The circle around each fills with its fullest limit, turns yellow when
   that would run out before it starts over, and red when it is reached. Hover for its limits, press for the rest.
 - **Folded sidebar, or row hidden**: a ring in the sidebar's foot, for the provider of the chat you are in.
-- **Beside a chat**: **Subscriptions** in a session's **+** menu shows every account at once.
+- **On the [Usage](../usage) page**, with that plugin installed: every account at once. The chart button in the popover goes
+  there.
 - **Your preferences > Subscriptions** hides the row.
 
 The tick on a bar is where even use would stand by now.

@@ -1,6 +1,7 @@
 // What the page and a session's worker ask of the server, and the question a person answers. A value leaves the server
 // in one place only: `Use.take`, to the session's own worker, for the command a person allowed.
 import {
+	admin,
 	arr,
 	bool,
 	EpochMs,
@@ -27,7 +28,14 @@ export const AccountKind = onePasswordPlugin.thing("item", { version: 1, ticks: 
 export type AccountId = IdOf<typeof AccountKind>;
 export const AccountId = str<AccountId>();
 
-export const SecretsApp = onePasswordPlugin.app("app");
+/** The Secrets page's place in the coding app, one per Pi. It holds nothing: `Page` below answers only the owner. */
+export const SecretsKind = onePasswordPlugin.thing("secrets", {
+	version: 1,
+	input: obj({}),
+	ticks: { open: { label: messages.message("openPage"), for: "people", gives: [], atLeast: admin } },
+	seed: { name: "Secrets", input: {} },
+});
+export const SecretsView = onePasswordPlugin.view("secrets");
 
 /** 1Password's ids: never read as an option of `op`. */
 const OpId = str({ pattern: "^[A-Za-z0-9]{10,64}$" });
@@ -38,6 +46,10 @@ export type ItemRef = Static<typeof ItemRef>;
 
 export const ItemRow = obj({ vault: OpId, item: OpId, title: Text, vaultName: Text, category: Text });
 export type ItemRow = Static<typeof ItemRow>;
+
+/** An item as the owner's page has it, with when it was made: two can have one name. */
+export const PageItem = obj({ vault: OpId, item: OpId, title: Text, vaultName: Text, category: Text, added: Text });
+export type PageItem = Static<typeof PageItem>;
 
 /** A part of an item: its name and what it is, never its value. */
 export const FieldRow = obj({ id: Text, label: Text, kind: oneOf("secret", "code", "text") });
@@ -107,7 +119,7 @@ export const PageState = obj({
 	/** Whether the sign-in was made on the page; otherwise the server's environment has it. */
 	own: bool(),
 	askFirst: bool(),
-	items: arr(ItemRow),
+	items: arr(PageItem),
 	always: arr(obj({ vault: OpId, item: OpId, title: Text, vaultName: Text, at: EpochMs })),
 });
 export type PageState = Static<typeof PageState>;

@@ -11,7 +11,6 @@ import { FootGauge } from "./foot-gauge.tsx";
 import { FootGaugeSlot } from "./foot-gauge-slot.tsx";
 import type { LimitsActions } from "./limits-popover.tsx";
 import { useRailSlots } from "./rail-slot.ts";
-import { usePaneOpener } from "./session-opener.ts";
 import { SidebarLimits } from "./sidebar-limits.tsx";
 import { useSubscriptionsData } from "./usage-data.ts";
 
@@ -26,7 +25,6 @@ export function Sidebar({ shown, onToggle }: { readonly shown: boolean; readonly
 	const { accounts, loading, now, refresh, refreshProvider } = useSubscriptionsData(true);
 	const featured = selectFeaturedAccount(accounts, provider, chat.pickerProviderLabel);
 	const mounts = useRailSlots("subscriptions", DOCK_ORDER);
-	const openPane = usePaneOpener();
 
 	const known = provider !== undefined || chat.pickerProviderLabel !== undefined;
 	const active = known ? featured?.providerId : undefined;
@@ -37,7 +35,7 @@ export function Sidebar({ shown, onToggle }: { readonly shown: boolean; readonly
 		refreshed.current = active;
 	}, [active, known, refreshProvider]);
 
-	const actions: LimitsActions = { loading, refresh, inSidebar: shown, toggleSidebar: onToggle, openPane };
+	const actions: LimitsActions = { loading, refresh, inSidebar: shown, toggleSidebar: onToggle };
 	return (
 		<>
 			{chat.session === undefined ? null : (

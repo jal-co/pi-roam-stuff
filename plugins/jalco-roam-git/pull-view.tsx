@@ -220,7 +220,7 @@ function Shown({
 						<ErrorLine text={doing.error ?? fresh.error} />
 					</div>
 				)}
-				<div className="flex items-center gap-2 border-t border-border px-4 py-2">
+				<div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-2">
 					<Tabs onValueChange={(value: string) => isTab(value) && onTab(value)} value={tab}>
 						<TabsList>
 							{(Object.keys(TABS) as Tab[]).map((each) => (

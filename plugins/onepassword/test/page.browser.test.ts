@@ -1,4 +1,4 @@
-// The Secrets page and Command's choice of an item, in a browser: Roam Secrets' own entry gives way to this one.
+// The Secrets page in the coding app, in a browser: Roam Secrets' own entry gives way to this one.
 // Needs CHROMIUM_BIN and PI_ROAM_BROWSER_TESTS=1.
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -23,15 +23,22 @@ it("lists items without a value, lets one through, and is the only page of secre
 		const { browser, server } = page;
 		const pi = await server.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
 		await page.open(`/w/${pi}?app=pi.coding.app`);
-		await browser.wait(`document.querySelector("[data-secrets-entry]") !== null`);
-		const entries = `[...document.querySelectorAll("[data-coding-rail] button, [data-coding-rail] a")].map((each) => each.textContent.trim()).filter((text) => /secret/i.test(text)).join()`;
+		await browser.wait(`document.querySelector("[data-secrets-entry][href]") !== null`);
+		const entries = `[...document.querySelectorAll("[data-coding-rail] button, [data-coding-rail] a")].filter((each) => each.checkVisibility()).map((each) => each.textContent.trim()).filter((text) => /secret/i.test(text)).join()`;
 		assert.equal(await browser.evaluate(entries), "Secrets");
 		await browser.evaluate(`document.querySelector("[data-secrets-entry]").click()`);
 		await browser.wait(`document.querySelectorAll("[data-secret-item]").length === 5`);
+		// Beside the sidebar, whose entry is marked; the tree adds no row of its own that shows.
+		assert.equal(await browser.evaluate(`document.querySelector("[data-secrets-entry]").getAttribute("aria-current")`), "page");
+		assert.equal(await browser.evaluate(entries), "Secrets");
 		assert.ok(!((await browser.evaluate("document.documentElement.outerHTML")) as string).includes(VALUE));
 		const first = `document.querySelector('[data-secret-item="itemdeploykey"] [role=switch]')`;
 		await browser.evaluate(`${first}.click()`);
-		await browser.wait(`${first}.getAttribute("aria-checked") === "true" && document.querySelector("[data-secret-item]").dataset.secretItem === "itemdeploykey"`);
+		await browser.wait(`${first}.getAttribute("aria-checked") === "true"`);
+		// It stays where it was, and is among the always allowed when the page opens again.
+		assert.equal(await browser.evaluate(`${first}.closest("[data-secret-group]")?.dataset.secretGroup`), "API credentials");
+		await page.open((await browser.evaluate("location.pathname + location.search")) as string);
+		await browser.wait(`${first} !== null && ${first}.closest("[data-secret-group]") === null`);
 	} finally {
 		await page.close(context);
 		for (const [name, value] of Object.entries({ ONEPASSWORD_OP, OP_SERVICE_ACCOUNT_TOKEN })) {

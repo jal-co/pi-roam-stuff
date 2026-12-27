@@ -81,12 +81,12 @@ export async function readList(
 ): Promise<{ readonly rows: Listed[]; readonly more: boolean }> {
 	const all = `is:pr ${SCOPES[scope]} archived:false sort:updated-desc`;
 	const ask = (who: string) => graphql(LIST_QUERY, { query: `${all} ${who}` }, ctx);
-	const [asked, mine, others] = await Promise.all([
-		ask("review-requested:@me"),
+	const [asked, mine] = await Promise.all([
+		// By name: a team's requests are not only this person's.
+		ask("user-review-requested:@me"),
 		ask("author:@me"),
-		ask("involves:@me -author:@me -review-requested:@me"),
 	]);
-	return listedOf({ asked, mine, others });
+	return listedOf({ asked, mine });
 }
 
 export async function readPull({ repo, number }: PullRef, ctx: Context): Promise<Pull> {

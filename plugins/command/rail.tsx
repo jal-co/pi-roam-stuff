@@ -10,7 +10,6 @@ import { useRequests } from "./answer.tsx";
 import { AllSessions, type Board, type BoardId, BoardKind, SCREEN } from "./contract.ts";
 import { Endings } from "./endings.tsx";
 import { Badge, LayoutListIcon, MessageSquareIcon, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./kit/kit.js";
-import { messages } from "./messages.ts";
 import { commandPlugin } from "./plugin.ts";
 import styles from "./rail.module.css";
 import { useSaysReady, useShowsElsewhere, useShowsInbox } from "./shown-elsewhere.ts";
@@ -164,7 +163,6 @@ function Dots({ root, thing }: { readonly root: WorkspaceId; readonly thing: Boa
 
 export const COMMAND_SECTION: CodingRailSection = {
 	slot: "body",
-	title: messages.message("view"),
 	part: commandPlugin.id("rail"),
 	// Before the pins (10).
 	order: 5,

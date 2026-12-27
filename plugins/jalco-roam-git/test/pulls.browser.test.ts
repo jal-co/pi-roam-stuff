@@ -40,7 +40,6 @@ case "$*" in
     body=$(cat)
     case "$body" in
       *mutation*) printf '%s\\n' "$body" >> "$dir/done"; echo '{"data":{}}' ;;
-      *"search(query"*involves:@me*) cat "$dir/others.json" ;;
       *"search(query"*author:@me*) cat "$dir/mine.json" ;;
       *"search(query"*) cat "$dir/asked.json" ;;
       *) cat "$dir/pull.json" ;;
@@ -119,12 +118,12 @@ it("lists, shows and acts on pull requests", { skip: BROWSER_SKIP }, async () =>
 		const has = (words: string) => browser.wait(`document.body.innerText.includes(${JSON.stringify(words)})`);
 
 		await page.open(`/w/${pi}/t/${thing}?app=pi.coding.app`);
-		await browser.wait(`document.querySelectorAll("[data-pull-row]").length === 4`);
+		await browser.wait(`document.querySelectorAll("[data-pull-row]").length === 3`);
 		assert.deepEqual(
 			await browser.evaluate(
 				`[...document.querySelectorAll("[data-ui=kit] section h2")].map((each) => each.textContent)`,
 			),
-			["Your review", "Yours", "Involved"],
+			["Your review", "Yours"],
 		);
 		await shot("list");
 		await browser.evaluate(`document.querySelector('[data-pull-row="acme/shop#34"]').click()`);
@@ -223,7 +222,7 @@ it("lists, shows and acts on pull requests", { skip: BROWSER_SKIP }, async () =>
 		}
 		await press("Back to the list");
 		await browser.wait(
-			`document.querySelectorAll("[data-pull-row]").length === 4 && document.querySelector("[data-pull]") === null`,
+			`document.querySelectorAll("[data-pull-row]").length === 3 && document.querySelector("[data-pull]") === null`,
 		);
 		await shot("list-phone");
 

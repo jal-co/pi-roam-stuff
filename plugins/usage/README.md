@@ -1,12 +1,13 @@
 # Usage
 
-A pane with the tokens and the cost of the last 7 or 30 days, by model, and how much of the input came from the prompt cache.
+A page with the tokens and the cost of the last 7 or 30 days by provider, model, type and day, and how much of the input came
+from the prompt cache.
 
-Open **Usage** from a session's `+` menu, or **Open usage pane** in the command palette. Press a day to see only that day, and
-a model for what it read, wrote and cost. The owner of the Pi also sees requests that paid again for a prompt that should
+**Usage** in the sidebar opens it, where a chat would be; **Open usage** in the command palette too. **Cost** draws the page by
+cost instead of tokens. Press a day to see only that day, and a model for what it read and wrote. The owner of the Pi also sees requests that paid again for a prompt that should
 still have been cached.
 
-**Your preferences, Usage** takes the pane out of the menus. Counting goes on.
+With [Subscriptions](../subscriptions) installed, the page starts with what each plan has left.
 
 ## Install
 
@@ -24,10 +25,10 @@ it.
 
 ## For agents
 
-`jalco__usage__ledger__read`, with `sessionOnly: true` for its own session, and `jalco__usage__pane__open` and `__close`.
+`jalco__usage__ledger__read`, with `sessionOnly: true` for its own session.
 
 ## Where it comes from
 
 A changed copy of Usage by [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins), version 0.1.5. The counting is his. The
-pane is new, made with the kit in `ui/`. His can also share totals between machines through his Telemetry plugin: this copy
+page is new, made with the kit in `ui/`, and laid out like [T3 Code](https://github.com/pingdotgg/t3code)'s usage page. His can also share totals between machines through his Telemetry plugin: this copy
 can't. Don't run both: they write the same file.

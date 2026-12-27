@@ -3,6 +3,7 @@ import { onePasswordPlugin } from "./plugin.ts";
 export const messages = onePasswordPlugin.messages({
 	en: {
 		title: "Secrets",
+		openPage: "Open the Secrets page",
 		subtitle: "What agents can use from your 1Password. They never see a value.",
 		askTitle: "Use a secret",
 		reason: "Why",
@@ -24,7 +25,7 @@ export const messages = onePasswordPlugin.messages({
 		nothing: "No item has that name.",
 		empty: "This sign-in can't see any items. Give its service account a vault in 1Password.",
 		without: "Agents use it without asking",
-		listHead: "Item",
+		allowed: "Always allowed",
 		switchHead: "Without asking",
 		askFirst: "Agents ask first",
 		askFirstHint: "Stops them from reading 1Password with op in a command.",
@@ -43,7 +44,6 @@ export const messages = onePasswordPlugin.messages({
 		change: "Change",
 		field: "Field",
 		back: "Back",
-		home: "Back",
 		noFields: "This item has nothing to use.",
 		gone: "Not in 1Password any more",
 	},
