@@ -18,7 +18,6 @@ export function DayChart({
 	lineLabel,
 	describe,
 	day,
-	lit,
 	onDay,
 }: {
 	readonly name: string;
@@ -29,15 +28,13 @@ export function DayChart({
 	readonly lineLabel: (amount: number) => string;
 	readonly describe: (day: number) => string;
 	readonly day: number | undefined;
-	/** The part to bring forward. */
-	readonly lit?: string | undefined;
 	readonly onDay: (day: number | undefined) => void;
 }) {
 	const top = lines.at(-1) ?? 1;
 	const step = Math.ceil(days.length / 5);
 	return (
 		<div className="flex gap-2 text-xs text-muted-foreground tabular-nums" data-usage-chart={name}>
-			<div aria-hidden="true" className="relative h-36 w-9 shrink-0">
+			<div aria-hidden="true" className="relative h-44 w-10 shrink-0">
 				{lines.map((line) => (
 					<span
 						className="absolute inset-e-0 translate-y-1/2 leading-none"
@@ -49,7 +46,7 @@ export function DayChart({
 				))}
 			</div>
 			<div className="min-w-0 flex-1">
-				<div className="relative h-36">
+				<div className="relative h-44">
 					{lines.map((line) => (
 						<span
 							aria-hidden="true"
@@ -83,10 +80,7 @@ export function DayChart({
 										const amount = part.amounts[index] ?? 0;
 										return amount > 0 ? (
 											<span
-												className={cn(
-													"min-h-px w-full last:rounded-t-xs",
-													lit !== undefined && lit !== part.key && "opacity-25",
-												)}
+												className="min-h-px w-full last:rounded-t-xs"
 												data-usage-part={part.key}
 												key={part.key}
 												style={{ background: part.color, height: `${(100 * amount) / top}%` }}

@@ -88,6 +88,7 @@ export const UsageModelSeriesSchema = obj({
 	cost: NonNegativeCount,
 	hitRatePercent: union([num(), nul()]),
 	dailyTokens: arr(NonNegativeCount, { min: 1, max: RETENTION_DAYS }),
+	dailyCost: arr(NonNegativeCount, { min: 1, max: RETENTION_DAYS }),
 });
 
 export type UsageModelSeries = Static<typeof UsageModelSeriesSchema>;

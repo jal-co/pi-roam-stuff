@@ -41,10 +41,12 @@ const PREFERRED_PROVIDER_SLOT: Readonly<Record<string, number>> = {
 	qwen: 7,
 };
 
-export const CACHE_COLORS = {
+/** What a token was: read from the cache, written to it, new to the model, or its answer. */
+export const TYPE_COLORS = {
 	cacheRead: `color-mix(in oklch, ${THEME_SEEDS[1]} 84%, ${THEME_SURFACE})`,
 	cacheWrite: `color-mix(in oklch, ${THEME_SEEDS[0]} 60%, ${THEME_SURFACE})`,
 	input: `color-mix(in oklch, ${THEME_SEEDS[2]} 84%, ${THEME_SURFACE})`,
+	output: `color-mix(in oklch, ${THEME_SEEDS[3]} 84%, ${THEME_SURFACE})`,
 } as const;
 
 function hashString(input: string): number {

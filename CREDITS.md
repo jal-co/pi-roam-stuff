@@ -31,6 +31,7 @@
 
 - **Ask** ports the idea and the tool's shape of [rpiv-ask-user-question](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question)
   by juicesharp (MIT; no code of it is here), and Pi's own `ctx.ui` prompts.
+- **The usage page** follows [T3 Code](https://github.com/pingdotgg/t3code)'s (MIT). No code of it is here.
 - **The composer and transcript** follow [T3 Code](https://t3.codes); the palette is the Pierre Dark one of my Rex terminal.
 - **Hide secrets** follows the idea of pi-cloak, an extension for pi that covers secrets in files it reads. No code of it is here.
 - **Home page** follows the layout and idea of [Tenpi Pick Up](https://github.com/moeghashim/tenpi) by Moe Ghashim (MIT). No code of it is here.

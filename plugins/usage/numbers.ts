@@ -8,6 +8,8 @@ export const tokens = (count: number) => (count < 1000 ? whole : compact).format
 export const exact = (count: number) => whole.format(count);
 export const percent = (share: number | null, digits = 1) => (share === null ? "Unknown" : `${share.toFixed(digits)}%`);
 export const cost = (usd: number) => (usd > 0 && usd < 0.01 ? "<$0.01" : money.format(usd));
+export const shareOf = (part: number, all: number) => percent(all > 0 ? (100 * part) / all : 0, 0);
+export const routeOf = ({ provider, model }: { readonly provider: string; readonly model: string }) => `${provider}/${model}`;
 /** A UTC day, `2026-12-24`, as people write it. */
 export const dayLabel = (day: string) => dayName.format(new Date(`${day}T00:00:00Z`));
 export const when = (time: number) => moment.format(new Date(time));

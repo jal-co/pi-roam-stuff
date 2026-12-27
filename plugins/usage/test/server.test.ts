@@ -290,6 +290,7 @@ it("gives each model a colour of its own and rounds a chart's lines", () => {
 		model,
 		total: 1,
 		dailyTokens: [1],
+		dailyCost: [0],
 	}));
 	const { colors } = assignRouteColors(series);
 	assert.equal(new Set(colors.values()).size, 4);

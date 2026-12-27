@@ -1,9 +1,10 @@
 # Usage
 
-A page with the tokens and the cost of the last 7 or 30 days, by model, and how much of the input came from the prompt cache.
+A page with the tokens and the cost of the last 7 or 30 days by provider, model, type and day, and how much of the input came
+from the prompt cache.
 
-**Usage** in the sidebar opens it, where a chat would be; **Open usage** in the command palette too. Press a day to see only that day, and
-a model for what it read, wrote and cost. The owner of the Pi also sees requests that paid again for a prompt that should
+**Usage** in the sidebar opens it, where a chat would be; **Open usage** in the command palette too. **Cost** draws the page by
+cost instead of tokens. Press a day to see only that day, and a model for what it read and wrote. The owner of the Pi also sees requests that paid again for a prompt that should
 still have been cached.
 
 With [Subscriptions](../subscriptions) installed, the page starts with what each plan has left.
@@ -29,5 +30,5 @@ it.
 ## Where it comes from
 
 A changed copy of Usage by [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins), version 0.1.5. The counting is his. The
-page is new, made with the kit in `ui/`. His can also share totals between machines through his Telemetry plugin: this copy
+page is new, made with the kit in `ui/`, and laid out like [T3 Code](https://github.com/pingdotgg/t3code)'s usage page. His can also share totals between machines through his Telemetry plugin: this copy
 can't. Don't run both: they write the same file.
