@@ -39,8 +39,8 @@ function PullsRow({ root, model }: { readonly root: WorkspaceId; readonly model:
 export const PULLS_SECTION: CodingRailSection = {
 	slot: "body",
 	part: roamGitPlugin.id("rail"),
-	// After Command (5), before the pins (10).
-	order: 6,
+	// Before Command (5) and the pins (10).
+	order: 4,
 	component: PullsRow,
 };
 

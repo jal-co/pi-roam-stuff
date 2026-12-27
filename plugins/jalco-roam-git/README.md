@@ -11,7 +11,7 @@ requests are kept under its name, so they carry over, and with both on each watc
 
 ## What it adds
 
-- **Pull requests**, a row in the sidebar: open, merged or closed ones, under Your review, Yours and Involved, with what
+- **Pull requests**, a row in the sidebar: open, merged or closed ones, the ones you opened and those whose review is asked of you, with what
   each waits on (failing checks, conflicts, changes requested, a review). Pick one to see it beside the list.
 - **A pull request**, there and in a session's Pull request pane:
   - *Summary*: the reviewers with their verdicts, apps too, whether it can merge, the description, the checks with who

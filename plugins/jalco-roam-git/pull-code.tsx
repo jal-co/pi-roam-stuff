@@ -8,6 +8,9 @@ import {
 	Checkbox,
 	ChevronRightIcon,
 	Columns2Icon,
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
 	cn,
 	DropdownMenuContent,
 	DropdownMenuItem,
@@ -242,51 +245,46 @@ function FileDiff({
 	);
 	const canNote = pull.state === "open" || pull.state === "draft";
 	return (
-		<section aria-label={file.path} className="scroll-mt-10 border-b border-border" id={anchorOf(file.path)}>
-			<div
-				className={cn(
-					"sticky top-10 z-10 flex min-h-9 items-center gap-2 bg-background pr-4 text-xs",
-					open && "border-b border-border",
-				)}
-			>
-				<button
-					aria-expanded={open}
-					className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-left"
-					onClick={() => setOpen(!open)}
-					type="button"
+		<Collapsible asChild onOpenChange={setOpen} open={open}>
+			<section aria-label={file.path} className="scroll-mt-10 border-b border-border" id={anchorOf(file.path)}>
+				<div
+					className={cn(
+						"sticky top-10 z-10 flex min-h-9 items-center gap-2 bg-background pr-4 text-xs",
+						open && "border-b border-border",
+					)}
 				>
-					<ChevronRightIcon
-						aria-hidden
-						className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
-					/>
-					<span className="min-w-0 truncate font-mono" dir="rtl" title={file.path}>
-						<bdi>{file.path}</bdi>
-					</span>
-					{file.change !== "modified" && (
-						<span className="shrink-0 text-muted-foreground capitalize">{file.change}</span>
-					)}
-					{threads.some((thread) => !thread.resolved) && (
-						<span
-							aria-label="Has open threads"
-							className="size-1.5 shrink-0 rounded-full bg-warning"
-							role="img"
+					<CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-left">
+						<ChevronRightIcon
+							aria-hidden
+							className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
 						/>
-					)}
-				</button>
-				<DiffStat additions={file.additions} deletions={file.deletions} />
-				<label className="flex items-center gap-1.5 py-2 text-muted-foreground">
-					<Checkbox
-						checked={viewed}
-						onCheckedChange={(on: boolean | "indeterminate") => {
-							onViewed(on === true);
-							setOpen(on !== true);
-						}}
-					/>
-					Viewed
-				</label>
-			</div>
-			{open && (
-				<>
+						<span className="min-w-0 truncate font-mono" dir="rtl" title={file.path}>
+							<bdi>{file.path}</bdi>
+						</span>
+						{file.change !== "modified" && (
+							<span className="shrink-0 text-muted-foreground capitalize">{file.change}</span>
+						)}
+						{threads.some((thread) => !thread.resolved) && (
+							<span
+								aria-label="Has open threads"
+								className="size-1.5 shrink-0 rounded-full bg-warning"
+								role="img"
+							/>
+						)}
+					</CollapsibleTrigger>
+					<DiffStat additions={file.additions} deletions={file.deletions} />
+					<label className="flex items-center gap-1.5 py-2 text-muted-foreground">
+						<Checkbox
+							checked={viewed}
+							onCheckedChange={(on: boolean | "indeterminate") => {
+								onViewed(on === true);
+								setOpen(on !== true);
+							}}
+						/>
+						Viewed
+					</label>
+				</div>
+				<CollapsibleContent>
 					{file.previous !== undefined && (
 						<p className="px-4 py-2 text-xs text-muted-foreground">
 							Was <span className="font-mono wrap-anywhere">{file.previous}</span>
@@ -318,9 +316,9 @@ function FileDiff({
 							under={under}
 						/>
 					)}
-				</>
-			)}
-		</section>
+				</CollapsibleContent>
+			</section>
+		</Collapsible>
 	);
 }
 

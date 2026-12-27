@@ -18,12 +18,10 @@ describe("the list", () => {
 				[12, "asked", "passing"],
 				[34, "mine", "failing"],
 				[35, "mine", "passing"],
-				[40, "others", "passing"],
 			],
 		);
 		assert.equal(more, false);
 		assert.equal(rows[2]!.state, "draft");
-		assert.equal(rows[3]!.author.bot, true);
 	});
 	it("finds a row by any words it shows", () => {
 		const row = listedOf(LISTS).rows[0]!;
@@ -32,7 +30,7 @@ describe("the list", () => {
 		assert.ok(!matches(row, "address ann"));
 	});
 	it("reads an odd answer as nothing", () => {
-		assert.deepEqual(listedOf({ asked: null, mine: "x", others: { data: { search: { nodes: [null, {}] } } } }), {
+		assert.deepEqual(listedOf({ asked: null, mine: { data: { search: { nodes: [null, {}] } } } }), {
 			rows: [],
 			more: false,
 		});

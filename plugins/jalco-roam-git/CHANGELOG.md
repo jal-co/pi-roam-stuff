@@ -1,5 +1,8 @@
-## [Unreleased]
+## [1.1.0]
 
+- The page lists the pull requests you opened, and those whose review is asked of you by name. The ones you only took part in, or that a team of yours is asked for, are gone.
+- Its row in the sidebar comes before Command's.
+- It asks for the kit, the coding app and things, which it uses, and draws rows, badges, folds and errors with the kit.
 - GitHub's logo marks the page, the pane and the settings.
 - Long names and the buttons stay on a narrow screen.
 

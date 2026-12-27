@@ -738,6 +738,9 @@
   .h-60 {
     height: calc(var(--spacing) * 60);
   }
+  .h-\[18px\] {
+    height: 18px;
+  }
   .h-\[calc\(100\%-1px\)\] {
     height: calc(100% - 1px);
   }
@@ -1248,6 +1251,9 @@
   .flex-row {
     flex-direction: row;
   }
+  .flex-nowrap {
+    flex-wrap: nowrap;
+  }
   .flex-wrap {
     flex-wrap: wrap;
   }
@@ -1415,9 +1421,6 @@
   }
   .overscroll-contain {
     overscroll-behavior: contain;
-  }
-  .rounded {
-    border-radius: 0.25rem;
   }
   .rounded-4xl {
     border-radius: 26px;
@@ -1799,9 +1802,6 @@
   .py-6 {
     padding-block: calc(var(--spacing) * 6);
   }
-  .py-8 {
-    padding-block: calc(var(--spacing) * 8);
-  }
   .py-px {
     padding-block: 1px;
   }
@@ -1975,10 +1975,6 @@
   }
   .text-\[13px\] {
     font-size: 13px;
-  }
-  .leading-4 {
-    --tw-leading: calc(var(--spacing) * 4);
-    line-height: calc(var(--spacing) * 4);
   }
   .leading-5 {
     --tw-leading: calc(var(--spacing) * 5);
@@ -5464,6 +5460,17 @@
   .\[\&\>\*\]\:bg-destructive {
     &>* {
       background-color: var(--destructive);
+    }
+  }
+  .\[\&\>\*\+\*\]\:border-l {
+    &>*+* {
+      border-left-style: var(--tw-border-style);
+      border-left-width: 1px;
+    }
+  }
+  .\[\&\>\*\+\*\]\:pl-1\.5 {
+    &>*+* {
+      padding-left: calc(var(--spacing) * 1.5);
     }
   }
   .\[\&\>\*\+\*\]\:before\:mx-1\.5 {

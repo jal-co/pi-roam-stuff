@@ -14,6 +14,7 @@ import {
 	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
+	ErrorLine,
 	GitMergeIcon,
 	Menu,
 	MessageSquareIcon,
@@ -261,11 +262,7 @@ export function Composer({ pull, doing }: PullShown) {
 						</TabsList>
 					</Tabs>
 				)}
-				{doing.error !== undefined && (
-					<p className="text-xs text-destructive" role="alert">
-						{doing.error}
-					</p>
-				)}
+				<ErrorLine text={doing.error} />
 				{shown === "comment" ? (
 					<Words
 						busy={doing.pending === "comment"}

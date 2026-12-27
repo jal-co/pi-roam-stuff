@@ -152,9 +152,8 @@ function External({ url, children }: { readonly url: string | null; readonly chi
 const NOTE = "text-xs text-pretty wrap-anywhere text-muted-foreground";
 const DETAIL = "font-mono text-xs wrap-anywhere text-muted-foreground";
 const LIST = "flex flex-col gap-2";
-/** Short facts on one line, a dot between them. */
-const FACTS =
-	"flex flex-wrap gap-x-1.5 text-xs text-muted-foreground tabular-nums [&>*+*]:before:mr-1.5 [&>*+*]:before:text-muted-foreground [&>*+*]:before:content-['·']";
+/** Short facts on one line, a hairline between them. */
+const FACTS = "flex flex-wrap gap-x-1.5 text-xs text-muted-foreground tabular-nums [&>*+*]:border-l [&>*+*]:pl-1.5";
 /** GitHub's colours, as the sidebar's pull requests have them. */
 const STATES: Record<PullRequestInfo["state"], string> = {
 	open: "bg-success/12 text-success",
@@ -440,9 +439,9 @@ function ThreadRow({ thread }: { readonly thread: Thread }) {
 			<External url={thread.url}>
 				<span className="font-mono text-xs">{where}</span>
 			</External>
-			<p className={NOTE}>
-				{thread.author}
-				{thread.outdated ? ` · ${t("outdated")}` : ""}
+			<p className={FACTS}>
+				<span>{thread.author}</span>
+				{thread.outdated ? <span>{t("outdated")}</span> : null}
 			</p>
 			{thread.excerpt === "" ? null : <p className="text-sm text-pretty wrap-anywhere">{thread.excerpt}</p>}
 		</li>

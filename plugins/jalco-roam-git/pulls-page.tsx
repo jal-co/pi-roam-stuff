@@ -13,6 +13,7 @@ import {
 	ErrorLine,
 	EyeIcon,
 	Input,
+	Item,
 	LockIcon,
 	PenLineIcon,
 	RefreshCwIcon,
@@ -24,7 +25,6 @@ import {
 	UserCheckIcon,
 	UserRoundIcon,
 	UserRoundXIcon,
-	UsersIcon,
 } from "./kit/kit.js";
 import { Avatar, DiffStat, LabelChip, RunMark, StateGlyph, When } from "./people.tsx";
 import { PullView } from "./pull-view.tsx";
@@ -124,9 +124,13 @@ function Page({
 					{list.value === undefined ? (
 						list.error === undefined && <Waiting />
 					) : rows.length === 0 ? (
-						<p className="px-3 py-8 text-center text-muted-foreground">
-							{words.trim() === "" ? `No ${scope} pull requests.` : "Nothing matches."}
-						</p>
+						<Empty>
+							<EmptyHeader>
+								<EmptyDescription>
+									{words.trim() === "" ? `No ${scope} pull requests.` : "Nothing matches."}
+								</EmptyDescription>
+							</EmptyHeader>
+						</Empty>
 					) : (
 						(Object.keys(GROUPS) as Group[]).map((group) => (
 							<GroupRows
@@ -163,7 +167,6 @@ function Page({
 const GROUPS = {
 	asked: [EyeIcon, "Your review"],
 	mine: [PenLineIcon, "Yours"],
-	others: [UsersIcon, "Involved"],
 } as const;
 
 function GroupRows({
@@ -237,48 +240,52 @@ function RowButton({
 	readonly onPick: (ref: PullRef) => void;
 }) {
 	return (
-		<button
-			aria-current={picked || undefined}
+		<Item
+			asChild
 			className={cn(
-				"flex w-full gap-2.5 rounded-md px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+				"flex-nowrap items-start text-left focus-visible:ring-inset",
 				picked ? "bg-muted" : "hover:bg-muted/50",
 			)}
-			data-pull-row={keyOf(row)}
-			onClick={() => onPick({ repo: row.repo, number: row.number })}
-			type="button"
 		>
-			<StateGlyph className="mt-0.5" state={row.state} />
-			<span className="flex min-w-0 flex-1 flex-col gap-1">
-				<span className="flex min-w-0 items-start gap-1.5">
-					<span className="line-clamp-2 min-w-0 wrap-anywhere @xl/list:line-clamp-1">{row.title}</span>
-					<span className="flex h-5 shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground tabular-nums">
-						#{row.number}
-						{row.private && <LockIcon aria-label="Private" className="size-3" role="img" />}
+			<button
+				aria-current={picked || undefined}
+				data-pull-row={keyOf(row)}
+				onClick={() => onPick({ repo: row.repo, number: row.number })}
+				type="button"
+			>
+				<StateGlyph className="mt-0.5" state={row.state} />
+				<span className="flex min-w-0 flex-1 flex-col gap-1">
+					<span className="flex min-w-0 items-start gap-1.5">
+						<span className="line-clamp-2 min-w-0 wrap-anywhere @xl/list:line-clamp-1">{row.title}</span>
+						<span className="flex h-5 shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground tabular-nums">
+							#{row.number}
+							{row.private && <LockIcon aria-label="Private" className="size-3" role="img" />}
+						</span>
+						<DiffStat
+							additions={row.additions}
+							className="ml-auto hidden h-5 items-center text-[11px] @md/list:inline-flex"
+							deletions={row.deletions}
+						/>
 					</span>
-					<DiffStat
-						additions={row.additions}
-						className="ml-auto hidden h-5 items-center text-[11px] @md/list:inline-flex"
-						deletions={row.deletions}
-					/>
+					<span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+						<span className="flex min-w-0 items-center gap-1">
+							<Avatar actor={row.author} className="size-3.5" />
+							<span className="truncate">{row.author.login}</span>
+						</span>
+						<span className="min-w-0 truncate">{row.repo}</span>
+						<span className="hidden min-w-0 gap-1 @xl/list:flex">
+							{row.labels.slice(0, 3).map((label) => (
+								<LabelChip key={label.name} label={label} />
+							))}
+						</span>
+						<span className="ml-auto flex min-w-0 items-center gap-2">
+							<Standing row={row} />
+							<When at={row.updatedAt} />
+						</span>
+					</span>
 				</span>
-				<span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-					<span className="flex min-w-0 items-center gap-1">
-						<Avatar actor={row.author} className="size-3.5" />
-						<span className="truncate">{row.author.login}</span>
-					</span>
-					<span className="min-w-0 truncate">{row.repo}</span>
-					<span className="hidden min-w-0 gap-1 @xl/list:flex">
-						{row.labels.slice(0, 3).map((label) => (
-							<LabelChip key={label.name} label={label} />
-						))}
-					</span>
-					<span className="ml-auto flex min-w-0 items-center gap-2">
-						<Standing row={row} />
-						<When at={row.updatedAt} />
-					</span>
-				</span>
-			</span>
-		</button>
+			</button>
+		</Item>
 	);
 }
 

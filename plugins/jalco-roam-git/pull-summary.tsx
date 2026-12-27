@@ -21,7 +21,7 @@ import {
 	TagIcon,
 	UsersIcon,
 } from "./kit/kit.js";
-import { Avatar, Faces, LabelChip, RUN_WORDS, RunMark, VERDICTS } from "./people.tsx";
+import { Avatar, Faces, LabelChip, RUN_WORDS, RunMark, SmallBadge, VERDICTS } from "./people.tsx";
 import { type PullShown, SaidCard } from "./pull-talk.tsx";
 import type { Pull, Run } from "./pulls.ts";
 import { BotsSlot, NewestSlot, ResolvedSlot } from "./pulls-data.ts";
@@ -132,7 +132,7 @@ function RunRow({ run }: { readonly run: Run }) {
 				<span className="min-w-0 shrink-[2] truncate text-muted-foreground">{run.workflow}</span>
 			)}
 			<span className="ml-auto flex shrink-0 items-center gap-2 text-muted-foreground tabular-nums">
-				{run.required && <span className="rounded border border-border px-1 text-[10px] leading-4">Required</span>}
+				{run.required && <SmallBadge>Required</SmallBadge>}
 				{run.took !== null && run.state !== "skipped" ? took(run.took) : RUN_WORDS[run.state]}
 				{run.url !== null && <ArrowUpRightIcon aria-hidden className="size-3.5" />}
 			</span>

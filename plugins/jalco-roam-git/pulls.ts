@@ -45,7 +45,7 @@ export const Label = obj({ name: str({ max: 200 }), color: str({ max: 10 }) });
 export type Label = Static<typeof Label>;
 
 /** Why a pull request is in the list. */
-export const Group = oneOf("asked", "mine", "others");
+export const Group = oneOf("asked", "mine");
 export type Group = Static<typeof Group>;
 
 /** A pull request as a row of the list. */
