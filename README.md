@@ -55,6 +55,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | Plugin | What it does | Original |
 | --- | --- | --- |
 | [PowerToys](plugins/powertoys) | How long each turn, tool and subagent took, meters of the machine in the sidebar, pane buttons, and files dropped into terminals | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
+| [MCP page](plugins/mcp-servers) | Every MCP server Pi uses on one page, with the apps, accounts and tools behind Executor, and one search through all their tools |  |
 | [Guardrails](plugins/guardrails) | A small model checks commits, pushes, deletes and the like against what you asked for. What you didn't ask for waits for your yes |  |
 | [Hide secrets](plugins/hide-secrets) | API keys, tokens and passwords are hidden before a chat stores them or a model reads them |  |
 | [1Password](plugins/onepassword) | Agents use what is in your 1Password without seeing it: they name an item, and you allow it once, for the chat or always |  |
@@ -74,7 +75,7 @@ pi-roam plugin install "$PWD/plugins/kit"           # the components the others 
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
+# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, mcp-servers, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach
