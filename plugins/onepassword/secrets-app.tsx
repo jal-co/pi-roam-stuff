@@ -1,14 +1,19 @@
-// The Secrets page: the items of 1Password by name, a switch for those agents use without asking, and what was typed in
+// The Secrets page: the items of 1Password by category, a switch for those agents use without asking, and what was typed in
 // for agents, which Roam Secrets keeps.
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { type AppProps, homePath, plugin, useComponent, useLinkHref, useLinks, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ReactNode, useId, useState } from "react";
-import type { ItemRef, ItemRow, PageState } from "./contract.ts";
+import type { ItemRef, PageState } from "./contract.ts";
+import { groupsOf, keyOf, type Row } from "./groups.ts";
 import {
 	ArrowLeftIcon,
 	Button,
+	ChevronRightIcon,
 	cn,
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
 	ErrorLine,
 	InputGroup,
 	InputGroupAddon,
@@ -27,20 +32,8 @@ import { useSecretsPage } from "./use-page.ts";
 /** Roam Secrets' list of what was typed in, if it is installed. It draws nothing while there is none. */
 const TypedIn = plugin("roam.secrets").component<Record<never, never>>("saved-list");
 
-const keyOf = ({ vault, item }: ItemRef) => `${vault}/${item}`;
-
-type Row = Pick<ItemRow, "vault" | "item" | "title" | "vaultName"> & { readonly gone: boolean };
-
-/** The items, those agents may use first. One allowed before and not in 1Password now can still be turned off. */
-export function rowsOf({ items, always, trouble }: PageState, query: string): Row[] {
-	const allowed = new Set(always.map(keyOf));
-	const known = new Set(items.map(keyOf));
-	const gone = trouble === null ? always.filter((each) => !known.has(keyOf(each))) : [];
-	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-	return [...gone.map((each) => ({ ...each, gone: true })), ...items.map((each) => ({ ...each, gone: false }))]
-		.filter(({ title, vaultName }) => words.every((word) => `${title} ${vaultName}`.toLowerCase().includes(word)))
-		.sort((a, b) => Number(allowed.has(keyOf(b))) - Number(allowed.has(keyOf(a))));
-}
+/** A list this short is open from the start. */
+const SHORT = 12;
 
 export function SecretsAppView(_props: AppProps) {
 	const { t } = useMessages(messages);
@@ -113,12 +106,21 @@ function AskFirst({ on, set, disabled }: { readonly on: boolean; readonly set: (
 
 function Items({ state, set, disabled }: { readonly state: PageState; readonly set: (ref: ItemRef, on: boolean) => void; readonly disabled: boolean }) {
 	const { t } = useMessages(messages);
-	const id = useId();
 	const [query, setQuery] = useState("");
-	const allowed = new Set(state.always.map(keyOf));
-	const rows = rowsOf(state, query);
-	const vaults = new Set(state.items.map(({ vault }) => vault)).size;
+	// Where a row stands is settled when the page opens, so none moves from under the pointer as it is switched.
+	const [first] = useState(() => new Set(state.always.map(keyOf)));
+	const [turned, setTurned] = useState<Readonly<Record<string, boolean>>>({});
+	const on = new Set(state.always.map(keyOf));
+	const { allowed, groups } = groupsOf(state, query, first);
+	const searching = query.trim() !== "";
+	const vaults = new Set(state.items.map(({ vault }) => vault)).size > 1;
 	if (state.items.length === 0 && state.always.length === 0) return <p className="text-pretty text-muted-foreground">{t("empty")}</p>;
+	const shared = { disabled, on, set, vaults };
+	const head = (
+		<span aria-hidden="true" className="ms-auto text-xs font-normal text-muted-foreground">
+			{t("switchHead")}
+		</span>
+	);
 	return (
 		<section className="flex flex-col gap-2">
 			<InputGroup>
@@ -134,35 +136,86 @@ function Items({ state, set, disabled }: { readonly state: PageState; readonly s
 					</InputGroupAddon>
 				)}
 			</InputGroup>
-			{rows.length === 0 ? (
+			{allowed.length === 0 && groups.length === 0 ? (
 				<p className="py-6 text-center text-muted-foreground">{t("nothing")}</p>
 			) : (
-				<>
-					<div aria-hidden="true" className="flex justify-between pt-2 text-xs text-muted-foreground">
-						<span>{t("listHead")}</span>
-						<span>{t("switchHead")}</span>
-					</div>
-					<ul className="flex flex-col">
-						{rows.map((row, at) => (
-							<li className="flex min-h-11 items-center gap-3 border-b py-1.5 last:border-b-0" data-secret-item={row.item} key={keyOf(row)}>
-								<span className="min-w-0 flex-1 truncate" id={`${id}-${at}`} title={row.title}>
-									{row.title}
-								</span>
-								{row.gone || vaults > 1 ? (
-									<span className="max-w-2/5 shrink-0 truncate text-muted-foreground">{row.gone ? t("gone") : row.vaultName}</span>
-								) : null}
-								<Switch
-									aria-label={`${row.title}: ${t("without")}`}
-									checked={allowed.has(keyOf(row))}
-									disabled={disabled}
-									onCheckedChange={(on: boolean) => set({ vault: row.vault, item: row.item }, on)}
-								/>
-							</li>
-						))}
-					</ul>
-				</>
+				<div className="flex flex-col">
+					{allowed.length === 0 ? null : (
+						<div className="pb-3">
+							<h2 className="flex min-h-11 items-center gap-2 text-sm font-medium">
+								{t("allowed")} <Count>{allowed.length}</Count>
+								{head}
+							</h2>
+							<Rows {...shared} name={t("allowed")} rows={allowed} />
+						</div>
+					)}
+					{groups.map(({ name, rows }) => {
+						const open = searching || (turned[name] ?? state.items.length <= SHORT);
+						return (
+							<Collapsible className="border-t first:border-t-0" data-secret-group={name} key={name} onOpenChange={(next: boolean) => setTurned({ ...turned, [name]: next })} open={open}>
+								<h2 className="text-sm">
+									<CollapsibleTrigger
+										className="group/fold flex min-h-11 w-full items-center gap-2 rounded-md text-start font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+										disabled={searching}
+									>
+										{name} <Count>{rows.length}</Count>
+										{searching ? null : <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/fold:rotate-90 motion-reduce:transition-none" />}
+										{open ? head : null}
+									</CollapsibleTrigger>
+								</h2>
+								<CollapsibleContent className="pb-3">
+									<Rows {...shared} name={name} rows={rows} />
+								</CollapsibleContent>
+							</Collapsible>
+						);
+					})}
+				</div>
 			)}
 		</section>
+	);
+}
+
+const Count = ({ children }: { readonly children: number }) => <span className="font-normal text-muted-foreground tabular-nums">{children}</span>;
+
+function Rows({
+	name,
+	rows,
+	on,
+	vaults,
+	set,
+	disabled,
+}: {
+	readonly name: string;
+	readonly rows: readonly Row[];
+	readonly on: ReadonlySet<string>;
+	/** Whether to say which vault each is in. */
+	readonly vaults: boolean;
+	readonly set: (ref: ItemRef, on: boolean) => void;
+	readonly disabled: boolean;
+}) {
+	const { t } = useMessages(messages);
+	return (
+		<ul aria-label={name} className="flex flex-col">
+			{rows.map((row) => {
+				const more = [row.gone ? t("gone") : vaults ? row.vaultName : "", row.detail].filter(Boolean).join(", ");
+				return (
+					<li className="flex min-h-11 items-center gap-3 border-b py-1.5 last:border-b-0" data-secret-item={row.item} key={keyOf(row)}>
+						<div className="flex min-w-0 flex-1 flex-col">
+							<span className="truncate" title={row.title}>
+								{row.title}
+							</span>
+							{more === "" ? null : <span className="truncate text-xs text-muted-foreground">{more}</span>}
+						</div>
+						<Switch
+							aria-label={`${[row.title, row.detail].filter(Boolean).join(", ")}: ${t("without")}`}
+							checked={on.has(keyOf(row))}
+							disabled={disabled}
+							onCheckedChange={(next: boolean) => set({ vault: row.vault, item: row.item }, next)}
+						/>
+					</li>
+				);
+			})}
+		</ul>
 	);
 }
 

@@ -39,6 +39,10 @@ export type ItemRef = Static<typeof ItemRef>;
 export const ItemRow = obj({ vault: OpId, item: OpId, title: Text, vaultName: Text, category: Text });
 export type ItemRow = Static<typeof ItemRow>;
 
+/** An item as the owner's page has it, with when it was made: two can have one name. */
+export const PageItem = obj({ vault: OpId, item: OpId, title: Text, vaultName: Text, category: Text, added: Text });
+export type PageItem = Static<typeof PageItem>;
+
 /** A part of an item: its name and what it is, never its value. */
 export const FieldRow = obj({ id: Text, label: Text, kind: oneOf("secret", "code", "text") });
 export type FieldRow = Static<typeof FieldRow>;
@@ -107,7 +111,7 @@ export const PageState = obj({
 	/** Whether the sign-in was made on the page; otherwise the server's environment has it. */
 	own: bool(),
 	askFirst: bool(),
-	items: arr(ItemRow),
+	items: arr(PageItem),
 	always: arr(obj({ vault: OpId, item: OpId, title: Text, vaultName: Text, at: EpochMs })),
 });
 export type PageState = Static<typeof PageState>;

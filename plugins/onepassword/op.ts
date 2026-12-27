@@ -3,7 +3,7 @@
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { FieldRow, ItemRef, ItemRow, Trouble } from "./contract.ts";
+import type { FieldRow, ItemRef, ItemRow, PageItem, Trouble } from "./contract.ts";
 
 /** Where a person's own tools are, which an app's server has no `PATH` for. */
 const TOOLS = [join(homedir(), ".local/bin"), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].join(":");
@@ -43,6 +43,7 @@ type RawItem = {
 	readonly id: string;
 	readonly title?: string;
 	readonly category?: string;
+	readonly created_at?: string;
 	readonly vault: { readonly id: string; readonly name?: string };
 };
 type RawField = {
@@ -55,15 +56,16 @@ type RawField = {
 	readonly ssh_formats?: { readonly openssh?: { readonly value?: string } };
 };
 
-export async function listItems(token: string | undefined): Promise<ItemRow[]> {
+export async function listItems(token: string | undefined): Promise<PageItem[]> {
 	const items = JSON.parse((await op(["item", "list"], token)) || "[]") as RawItem[] | null;
 	return (items ?? [])
-		.map(({ id, title = "", category = "", vault }) => ({
+		.map(({ id, title = "", category = "", created_at = "", vault }) => ({
 			vault: vault.id,
 			item: id,
 			title: title.slice(0, 500) || id,
 			vaultName: (vault.name ?? "").slice(0, 500),
 			category: category.slice(0, 500),
+			added: created_at.slice(0, 500),
 		}))
 		.sort((a, b) => a.title.localeCompare(b.title));
 }

@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { EpochMs, SessionId } from "@earendil-works/pi-roam/v1";
+import type { PageItem, PageState } from "../contract.ts";
 import { allow, missingOf, spend, takeBack, unset } from "../grants.ts";
+import { groupsOf, keyOf } from "../groups.ts";
 import { fieldOf, itemOf } from "../op.ts";
 import { readsWithOp } from "../op-command.ts";
 import type { Kept } from "../own.server.ts";
@@ -66,4 +68,29 @@ it("covers one run of one command, a chat, or everything", () => {
 	allow(kept, "once", A, "x", [key], at(0));
 	takeBack(kept, "once", A, "x", [key]);
 	assert.deepEqual(missingOf(kept, A, "x", [key], at(0)), [key]);
+});
+
+const listed = (id: string, title: string, category: string, added: string): PageItem => ({ vault: "vaultagents1", item: `item${id}`, title, vaultName: "Agents", category, added });
+
+it("groups by 1Password's category, with what is allowed first, and tells two of one name apart", () => {
+	const items = [
+		listed("aaaa", "Shop", "LOGIN", "2026-03-02T12:00:00Z"),
+		listed("bbbb", "Shop", "LOGIN", "2026-04-05T12:00:00Z"),
+		listed("cccc", "Stock", "API_CREDENTIAL", "2026-03-02T12:00:00Z"),
+		listed("dddd", "Stock", "API_CREDENTIAL", "2026-03-02T12:00:00Z"),
+		listed("eeee", "Mail", "CREDIT_CARD", "2026-03-02T12:00:00Z"),
+	];
+	const left = { vault: "vaultagents1", item: "itemgone", title: "Old key", vaultName: "Agents", at: at(0) };
+	const state: PageState = { trouble: null, own: false, askFirst: true, items, always: [left] };
+	const listFor = (query: string) => {
+		const { allowed, groups } = groupsOf(state, query, new Set([keyOf(items[4]!)]));
+		return [allowed.map(({ title }) => title), ...groups.map(({ name, rows }) => `${name}: ${rows.map(({ item }) => item).join()}`)];
+	};
+	assert.deepEqual(listFor(""), [["Old key", "Mail"], "API credentials: itemcccc,itemdddd", "Logins: itemaaaa,itembbbb"]);
+	assert.deepEqual(listFor("stock"), [[], "API credentials: itemcccc,itemdddd"]);
+	const details = groupsOf(state, "", new Set()).groups.flatMap(({ rows }) => rows.map(({ detail }) => detail));
+	assert.equal(new Set(details).size, 5, "all differ");
+	assert.match(details[0]!, /2026, ID …cccc$/);
+	assert.match(details[2] ?? "", /^$/, "a name of its own says nothing");
+	assert.match(details[3]!, /2026$/);
 });

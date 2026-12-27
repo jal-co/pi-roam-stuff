@@ -31,7 +31,11 @@ it("lists items without a value, lets one through, and is the only page of secre
 		assert.ok(!((await browser.evaluate("document.documentElement.outerHTML")) as string).includes(VALUE));
 		const first = `document.querySelector('[data-secret-item="itemdeploykey"] [role=switch]')`;
 		await browser.evaluate(`${first}.click()`);
-		await browser.wait(`${first}.getAttribute("aria-checked") === "true" && document.querySelector("[data-secret-item]").dataset.secretItem === "itemdeploykey"`);
+		await browser.wait(`${first}.getAttribute("aria-checked") === "true"`);
+		// It stays where it was, and is among the always allowed when the page opens again.
+		assert.equal(await browser.evaluate(`${first}.closest("[data-secret-group]")?.dataset.secretGroup`), "API credentials");
+		await page.open("/?app=jalco.onepassword.app");
+		await browser.wait(`${first} !== null && ${first}.closest("[data-secret-group]") === null`);
 	} finally {
 		await page.close(context);
 		for (const [name, value] of Object.entries({ ONEPASSWORD_OP, OP_SERVICE_ACCOUNT_TOKEN })) {
