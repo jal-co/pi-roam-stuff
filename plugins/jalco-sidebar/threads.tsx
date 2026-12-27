@@ -21,7 +21,7 @@ import {
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { markOf, TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
 	PinnedSessions,
 	ReturnedSessions,
@@ -50,6 +50,7 @@ import {
 import { type Far, FarRow, useFarSessions } from "./machines.tsx";
 import { messages } from "./messages.ts";
 import { NewChat, NewRepoChat, useMayStart } from "./new-chat.tsx";
+import { AddProject, RemoveProject, useProjects } from "./projects.tsx";
 import { byRepoName, bySession, waits } from "./order.ts";
 import { sidebarPlugin } from "./plugin.ts";
 import { type RepoName, useRepos } from "./repos.tsx";
@@ -101,6 +102,8 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	const elsewhere = useShownElsewhere();
 	const ready = useSaidReady();
 	const mayStart = useMayStart(model);
+	const projects = useProjects(root);
+	const [justAdded, setJustAdded] = useState<string>();
 	const route = useRoute();
 	const waited = useRef<ReadonlySet<string>>(new Set());
 	const rows = lists.flatMap(rowsOf).filter(({ row }) => !elsewhere.includes(row));
@@ -110,7 +113,7 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
 	const shared = { model, now, waiting, machines };
-	const groupShared = { ...shared, mayStart };
+	const groupShared = { ...shared, mayStart, known: unfiled.kind === "ready" };
 	const inPlay = [...groups.inbox, ...groups.working];
 	const [repoOf, watching] = useRepos(inPlay);
 	const waitingNow = new Set([
@@ -123,7 +126,7 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	});
 	const placed = (entry: Entry) => ({ id: idOf(entry), waits: up.has(idOf(entry)) });
 	const entries = [...inPlay, ...far].sort((a, b) => bySession(placed(a), placed(b)));
-	const { repos, loose } = byRepo(entries, (each) => (isFar(each) ? (each.far.repo ?? undefined) : repoOf(each)));
+	const { repos, loose } = byRepo(projects, entries, (each) => (isFar(each) ? (each.far.repo ?? undefined) : repoOf(each)));
 	const moreThreads = moreOf(unfiled, returned, working);
 	return (
 		<>
@@ -141,12 +144,20 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 				<section aria-label={t("threads")}>
 					<SidebarGroup>
 						<SidebarGroupLabel>{t("repositories")}</SidebarGroupLabel>
+						<AddProject onAdded={setJustAdded} root={root} />
 						<SidebarGroupContent>
 							<SidebarMenu className="gap-1">
-								{repos.map(({ repo, sessions }) => (
-									<RepoGroup {...groupShared} key={repo.key} repo={repo} sessions={sessions} />
+								{repos.map(({ repo, added, sessions }) => (
+									<RepoGroup
+										{...groupShared}
+										added={added}
+										key={repo.key}
+										repo={repo}
+										sessions={sessions}
+										show={repo.key === justAdded}
+									/>
 								))}
-								<RepoGroup {...groupShared} empty={unfiled.kind === "ready"} repo={undefined} sessions={loose} />
+								<RepoGroup {...groupShared} repo={undefined} sessions={loose} />
 							</SidebarMenu>
 						</SidebarGroupContent>
 					</SidebarGroup>
@@ -170,17 +181,19 @@ const idOf = (entry: Entry): string => (isFar(entry) ? entry.far.session : entry
 /** What waits for the person: a failure, an answer they haven't seen, a question. A run under way moves nothing. */
 const UP: ReadonlySet<string> = new Set(["failed", "unread", "done", "needs-you"]);
 
-type RepoRows = { readonly repo: RepoName; readonly sessions: readonly Entry[] };
+type RepoRows = { readonly repo: RepoName; readonly added: boolean; readonly sessions: readonly Entry[] };
 
-/** `sessions`, in their order, by repository; `loose`: in none that is known. */
-function byRepo(sessions: readonly Entry[], repoOf: (entry: Entry) => RepoName | undefined) {
-	const repos = new Map<string, { readonly repo: RepoName; readonly sessions: Entry[] }>();
+/** `sessions`, in their order, by repository, and the added ones without any; `loose`: in none that is known. */
+function byRepo(projects: readonly RepoName[], sessions: readonly Entry[], repoOf: (entry: Entry) => RepoName | undefined) {
+	const repos = new Map<string, RepoRows & { readonly sessions: Entry[] }>(
+		projects.map((repo) => [repo.key, { repo, added: true, sessions: [] }]),
+	);
 	const loose: Entry[] = [];
 	for (const row of sessions) {
 		const repo = repoOf(row);
 		const group = repo && repos.get(repo.key);
 		if (repo === undefined) loose.push(row);
-		else if (group === undefined) repos.set(repo.key, { repo, sessions: [row] });
+		else if (group === undefined) repos.set(repo.key, { repo, added: false, sessions: [row] });
 		else group.sessions.push(row);
 	}
 	const named: readonly RepoRows[] = [...repos.values()].sort((a, b) => byRepoName(a.repo, b.repo));
@@ -192,14 +205,20 @@ function RepoGroup({
 	repo,
 	sessions,
 	mayStart,
-	empty = false,
+	known,
+	added = false,
+	show = false,
 	...shared
 }: RowsProps & {
 	readonly repo: RepoName | undefined;
 	readonly sessions: readonly Entry[];
 	readonly mayStart: boolean;
-	/** Whether it may say it has none: its sessions are read. */
-	readonly empty?: boolean;
+	/** Whether it may say it has none: the sessions are read. */
+	readonly known: boolean;
+	/** Whether the person added it. */
+	readonly added?: boolean;
+	/** Whether to bring it into view: it was just added. */
+	readonly show?: boolean;
 }) {
 	const { t } = useWords();
 	const { model, waiting } = shared;
@@ -211,9 +230,13 @@ function RepoGroup({
 					? each.on.online && (each.far.state === "needs-you" || each.far.state === "failed")
 					: waiting.has(each.row) || each.attention === "failed",
 			);
+	const item = useRef<HTMLLIElement>(null);
+	useEffect(() => {
+		if (show) item.current?.scrollIntoView({ block: "nearest" });
+	}, [show]);
 	const here = sessions.filter((each): each is Row => !isFar(each));
 	return (
-		<SidebarMenuItem data-threads-group="repo" data-threads-repo={key}>
+		<SidebarMenuItem data-threads-group="repo" data-threads-repo={key} ref={item}>
 			<SidebarMenuButton aria-expanded={open} onClick={() => setChosen(!open)} title={repo?.key.replace(/^[^/]*:/, "")}>
 				{repo === undefined ? <MessagesSquareIcon /> : <FolderGit2Icon />}
 				<span className="flex-1 truncate">{repo?.name ?? t("noProject")}</span>
@@ -227,15 +250,20 @@ function RepoGroup({
 			</SidebarMenuButton>
 			{!mayStart ? null : repo === undefined ? (
 				<NewChat root={model.root} />
-			) : here.length === 0 ? null : (
-				<NewRepoChat repo={repo} root={model.root} sessions={here} />
+			) : here.length === 0 && !added ? null : (
+				<NewRepoChat added={added} repo={repo} root={model.root} sessions={here} />
 			)}
 			{shown.length === 0 ? null : (
 				<SidebarMenuSub className="mr-0 gap-0 pr-0">
 					<Rows {...shared} nested rows={shown} />
 				</SidebarMenuSub>
 			)}
-			{open && empty && sessions.length === 0 ? <Note text={t("chatsEmpty")} /> : null}
+			{open && known && sessions.length === 0 ? (
+				<div className="flex items-center justify-between pl-6">
+					<Note text={t("chatsEmpty")} />
+					{repo === undefined || !added ? null : <RemoveProject repo={repo} root={model.root} />}
+				</div>
+			) : null}
 		</SidebarMenuItem>
 	);
 }

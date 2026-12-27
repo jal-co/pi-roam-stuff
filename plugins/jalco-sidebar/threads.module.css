@@ -62,7 +62,12 @@
 		inset-block-start: 10px;
 	}
 
-	.rail .plus.plus.plus::after {
+	.rail .add.add.add {
+		inset-block-start: 18px;
+	}
+
+	.rail .plus.plus.plus::after,
+	.rail .add.add.add::after {
 		display: block;
 	}
 }

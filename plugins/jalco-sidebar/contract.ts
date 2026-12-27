@@ -20,6 +20,7 @@ import {
 	SessionId,
 	type Static,
 	str,
+	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -168,6 +169,26 @@ export const SessionRepos = sidebarPlugin.remote("repos", {
 		/** Asks its machine about its checkout; `null`: in none, or the machine is out of reach. */
 		look: method(obj({}), nullable(Look)),
 		/** The main checkout of repository `key` as the session's machine has it; `null`: gone, or out of reach. */
+		checkout: method(obj({ key: str() }), nullable(Checkout)),
+	},
+});
+
+/** A repository the owner added, and its main checkout: listed with no chats too, until it is removed. */
+export const Project = obj({ key: str(), name: str(), machine: MachineId, folder: str() });
+export type Project = Static<typeof Project>;
+
+/** The added repositories, for the owner; `workspace`: where their machines are reached from. */
+export const Projects = sidebarPlugin.remote("projects", {
+	version: 1,
+	params: { workspace: WorkspaceId },
+	hostAddress: () => Server(),
+	admission: obj({}),
+	state: { projects: listOf(Project) },
+	methods: {
+		/** Adds the repository a folder is in; answers its `key`, `null`: it is in none, or out of reach. */
+		add: method(obj({ machine: MachineId, folder: str({ max: 1000 }) }), nullable(str())),
+		remove: method(obj({ key: str() })),
+		/** Its main checkout, if it is still there. */
 		checkout: method(obj({ key: str() }), nullable(Checkout)),
 	},
 });

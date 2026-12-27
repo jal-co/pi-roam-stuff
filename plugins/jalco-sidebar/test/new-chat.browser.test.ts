@@ -84,11 +84,13 @@ async function world(home: string) {
 			const agent = await ctx.get(AgentKind.contract, { workspace, thing: idOf(AgentKind, rows[0]!)! });
 			return (await until(agent.location, (location) => location !== null, ctx))?.folder;
 		}, context);
-	return { ...page, shop, tree, folderOf };
+	return { ...page, home, shop, tree, folderOf };
 }
 
 /** A phone's rail is in a drawer, there but out of view while closed. */
 const RAIL_SHOWS = `(document.querySelector("[data-coding-rail]")?.getBoundingClientRect().right ?? 0) > 0`;
+
+const STILL = "document.getAnimations().every((each) => each.playState !== 'running' || each.effect.getComputedTiming().iterations === Infinity)";
 
 const group = (name: string) =>
 	`[...document.querySelectorAll("[data-threads-group=repo]")].find((each) => each.textContent.includes(${JSON.stringify(name)}))`;
@@ -125,8 +127,9 @@ it("looks right at every size", { skip: BROWSER_SKIP, timeout: 300_000 }, async 
 			for (const scheme of ["light", "dark"] as const) {
 				await browser.colorScheme(scheme);
 				await browser.wait(RAIL_SHOWS);
-				await browser.wait("document.getAnimations().every((each) => each.playState !== 'running' || each.effect.getComputedTiming().iterations === Infinity)");
+				await browser.wait(STILL);
 				assert.ok((await browser.evaluate<number>(OFF_CENTRE)) < 1, size);
+				assert.ok((await browser.evaluate<number>(HEADING_OFF)) < 1, `${size} heading`);
 				if (SHOTS) await browser.screenshot(join(SHOTS, `${size}-${scheme}.png`));
 			}
 		}
@@ -138,6 +141,12 @@ const OFF_CENTRE = `Math.max(...[...document.querySelectorAll("[data-threads-new
 	const middle = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
 	return Math.abs(middle(plus) - middle(plus.closest("[data-threads-group]").querySelector("button")));
 }))`;
+
+const HEADING_OFF = `(() => {
+	const middle = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+	const plus = document.querySelector("[data-threads-add]");
+	return Math.abs(middle(plus) - middle(plus.parentElement.firstElementChild));
+})()`;
 
 const press = (name: string) => `(${group(name)}).querySelector("[data-threads-new]").click()`;
 const rows = (name: string) => `(${group(name)}).querySelectorAll("[data-threads-row]").length`;
@@ -186,6 +195,7 @@ it("keeps the + of No project while it has no chats, and works from the keyboard
 		await page.open(`/?app=${CodingApp}`);
 		await browser.click("[data-coding-rail-open]");
 		await browser.wait(`${group("No project")} !== undefined`);
+		await browser.wait(STILL);
 		if (SHOTS) await browser.screenshot(join(SHOTS, "empty.png"));
 		await browser.evaluate(`(${group("No project")}).querySelector("[data-threads-new]").focus()`);
 		assert.equal(await browser.evaluate("document.activeElement.ariaLabel"), "New chat with no project");
@@ -196,3 +206,57 @@ it("keeps the + of No project while it has no chats, and works from the keyboard
 		await page.close(context);
 	}
 });
+
+for (const [size, viewport] of [["desktop", DESKTOP], ["narrow", { ...PHONE, width: 320 }]] as const) {
+	it(`adds a project, keeps it with no chats, and removes it (${size})`, { skip: BROWSER_SKIP, timeout: 60_000 }, async () => {
+		await withWorld(async ({ browser, server, home, folderOf }) => {
+			const tools = join(home, "tools");
+			git("init", "-q", tools);
+			await mkdir(join(tools, "src"));
+			await mkdir(join(home, "notes"));
+			await browser.size(viewport);
+			const showRail = async () => {
+				if (!(await browser.evaluate(RAIL_SHOWS))) await browser.click("[data-coding-rail-open]");
+				await browser.wait(RAIL_SHOWS);
+				await browser.wait(STILL);
+			};
+			const shot = async (name: string) => {
+				if (!SHOTS) return;
+				await browser.wait(STILL);
+				await browser.screenshot(join(SHOTS, `${name}-${size}.png`));
+			};
+			const add = async (folder: string) => {
+				await showRail();
+				await browser.settled("[data-threads-add]");
+				await browser.click("[data-threads-add]");
+				await browser.wait(`document.querySelector("[data-command-menu] input") !== null`);
+				await shot("picker");
+				await browser.type("[data-command-menu] input", folder);
+				await browser.wait(`document.querySelector("[data-command-menu] [data-command-row]")?.textContent.includes("Use ")`);
+				await browser.enter();
+				await browser.wait(`document.querySelector("[data-command-menu]") === null`);
+			};
+			await add(join(home, "notes"));
+			await browser.wait(`document.querySelector("[data-coding-rail]").textContent.includes("No Git repository in")`);
+			await shot("not-repository");
+			await add(join(tools, "src"));
+			await browser.wait(`${group("tools")}?.textContent.includes("No chats.")`);
+			await showRail();
+			await shot("added");
+			await browser.evaluate("location.reload()");
+			await browser.wait(`${group("tools")}?.textContent.includes("No chats.") && ${group("shop")} !== undefined`);
+			await showRail();
+			await browser.evaluate(`(${group("tools")}).querySelector("[data-threads-remove]").click()`);
+			await browser.wait(`${group("tools")} === undefined`);
+			await add(tools);
+			await browser.wait(`${group("tools")} !== undefined`);
+			await browser.evaluate(press("tools"));
+			await browser.wait(`${rows("tools")} === 1`);
+			const made = await browser.evaluate<string>(`(${group("tools")}).querySelector("[data-threads-row]").dataset.threadsRow`);
+			assert.equal(await folderOf(made), tools);
+			assert.equal(await browser.evaluate(`(${group("tools")}).querySelector("[data-threads-remove]")`), null);
+			assert.deepEqual(browser.errors, []);
+			assert.deepEqual(server.errors, []);
+		});
+	});
+}

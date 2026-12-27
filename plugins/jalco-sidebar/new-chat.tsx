@@ -1,5 +1,6 @@
 // The + of the list's groups. With no project it opens the coding app's start screen. That screen can't be told a
 // folder, so in a repository the chat is made at once, in the repository's main checkout, named by its first message.
+// A repository the person added (`projects.tsx`) says its checkout itself, others the machine of one of their chats.
 // One still unused is opened again instead of making another.
 import { type SelectionRow, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { type SessionSummary, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -13,7 +14,7 @@ import {
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
-import { type Checkout, SessionRepos, SETTLED } from "./contract.ts";
+import { type Checkout, Projects, SessionRepos, SETTLED } from "./contract.ts";
 import { cn, ErrorLine, PlusIcon, SidebarMenuAction, Spinner } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import type { RepoName } from "./repos.tsx";
@@ -43,14 +44,16 @@ export function NewChat({ root }: { readonly root: WorkspaceId }) {
 	);
 }
 
-/** Starts a chat in `repo`, whose checkout the machine of one of its `sessions` knows. */
+/** Starts a chat in `repo`: `added` by the person, or with `sessions` in it. */
 export function NewRepoChat({
 	root,
 	repo,
+	added,
 	sessions,
 }: {
 	readonly root: WorkspaceId;
 	readonly repo: RepoName;
+	readonly added: boolean;
 	readonly sessions: readonly Row[];
 }) {
 	const { t } = useMessages(messages);
@@ -68,10 +71,13 @@ export function NewRepoChat({
 		if (make === undefined || action.pending) return;
 		void action.run((context) =>
 			host.root(async (ctx) => {
-				let checkout: Checkout | null = null;
+				const { key } = repo;
+				let checkout: Checkout | null = added
+					? await (await ctx.get(Projects, { workspace: root })).checkout({ key }, ctx)
+					: null;
 				for (const { row } of sessions) {
-					checkout = await (await ctx.get(SessionRepos, { session: sessionOf(row) })).checkout({ key: repo.key }, ctx);
 					if (checkout !== null) break;
+					checkout = await (await ctx.get(SessionRepos, { session: sessionOf(row) })).checkout({ key }, ctx);
 				}
 				if (checkout === null) throw new Error(t("noCheckout", repo.name));
 				const { workspace } = await make.makeWorkspace(
