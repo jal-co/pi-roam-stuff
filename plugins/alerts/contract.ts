@@ -1,4 +1,4 @@
-// What the server hears: from a session's worker how a run ended, from the owner's pages which chat they look at. And
+// What the server hears: from a session's worker how a run ended and which command is idle, from the owner's pages which chat they look at. And
 // what it tells the pages: the chat of the alert that was clicked.
 import { bool, EpochMs, method, nullable, obj, oneOf, Server, SessionId, type Static, str, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { alertsPlugin } from "./plugin.ts";
@@ -8,6 +8,8 @@ export type Clicked = Static<typeof Clicked>;
 
 export const Ended = obj({ kind: oneOf("done", "failed"), text: str({ max: 400 }) });
 export type Ended = Static<typeof Ended>;
+
+export const Idle = obj({ text: str({ max: 400 }) });
 
 /** For the owner's pages. */
 export const AlertsDesk = alertsPlugin.remote("desk", {
@@ -31,5 +33,5 @@ export const SessionEnds = alertsPlugin.remote("ends", {
 	hostAddress: () => Server(),
 	admission: obj({}),
 	state: {},
-	methods: { ended: method(Ended) },
+	methods: { ended: method(Ended), idle: method(Idle) },
 });

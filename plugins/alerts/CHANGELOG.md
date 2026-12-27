@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- An alert when a command of an agent has printed nothing and used almost no CPU for 3 minutes. The command runs on, and
+  the agent hears of it when it ends.
+
 ## [0.3.1]
 
 - With `mac.ts`, a click opens a chat at Radius in the Pi Roam app; without the app, in your browser.

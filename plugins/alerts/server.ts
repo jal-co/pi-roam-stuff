@@ -30,7 +30,7 @@ import {
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { PublicAddresses, ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
 import { join } from "node:path";
-import { AlertsDesk, Clicked, Ended, SessionEnds } from "./contract.ts";
+import { AlertsDesk, Clicked, Ended, Idle, SessionEnds } from "./contract.ts";
 import { type Line, openHelper, type Outlet } from "./helper.ts";
 import { Looking } from "./looking.ts";
 import { alertsPlugin } from "./plugin.ts";
@@ -51,6 +51,7 @@ const Notifier = alertsPlugin.local("notifier", {
 		looking: method(obj({ page: str(), session: nullable(WorkspaceId) })),
 		take: method(obj({ at: EpochMs }), bool()),
 		ended: method(obj({ session: SessionId, ended: Ended })),
+		idle: method(obj({ session: SessionId, idle: Idle })),
 	},
 });
 
@@ -139,6 +140,21 @@ export function serveAlerts(host: FacetHost<PiRoamPrincipal>, open: Opens): void
 			}
 		};
 
+		/** Shows news of a chat's run in place of the news before it. */
+		const showRun = async (session: SessionId, subtitle: string, text: string, ctx: Context): Promise<void> => {
+			outlet?.send({
+				show: {
+					id: `run:${session}`,
+					session,
+					title: await nameOf(session as unknown as WorkspaceId, ctx),
+					subtitle,
+					body: plainLine(text),
+					looking: looking.at(session),
+					...linkTo(session),
+				},
+			});
+		};
+
 		return {
 			clicked: self.derive([clicked], ([now]) => now),
 			owner: self.derive([owner], ([now]) => now),
@@ -153,17 +169,11 @@ export function serveAlerts(host: FacetHost<PiRoamPrincipal>, open: Opens): void
 				return true;
 			},
 			ended: async ({ session, ended }, ctx) => {
-				outlet?.send({
-					show: {
-						id: `run:${session}`,
-						session,
-						title: await nameOf(session as unknown as WorkspaceId, ctx),
-						subtitle: ENDS[ended.kind],
-						body: plainLine(ended.text),
-						looking: looking.at(session),
-						...linkTo(session),
-					},
-				});
+				await showRun(session, ENDS[ended.kind], ended.text, ctx);
+				return null;
+			},
+			idle: async ({ session, idle }, ctx) => {
+				await showRun(session, "Idle command", idle.text, ctx);
 				return null;
 			},
 		};
@@ -191,7 +201,10 @@ export function serveAlerts(host: FacetHost<PiRoamPrincipal>, open: Opens): void
 		SessionEnds,
 		({ session }, _principal, _admitted, self) => {
 			const notifier = self.get(Notifier, {});
-			return { ended: (ended, ctx) => notifier.ended({ session, ended }, ctx) };
+			return {
+				ended: (ended, ctx) => notifier.ended({ session, ended }, ctx),
+				idle: (idle, ctx) => notifier.idle({ session, idle }, ctx),
+			};
 		},
 		{ admit: ({ session }, principal) => constant(principal.kind === "worker" && principal.session === session ? PRESENT : NOT_YOURS) },
 	);

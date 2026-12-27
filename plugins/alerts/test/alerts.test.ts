@@ -7,10 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context, type SessionId, sessionOf, uuidv7, type WorkspaceId, withTicks } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, type SessionId, sessionOf, until as untilValue, uuidv7, type WorkspaceId, withTicks } from "@earendil-works/pi-roam/v1";
 import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { AgentConversation, ROOT_MAIN, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { callAnswer, ids, owner as machineOwner, type PagePerson, TEST_MODEL_PROVIDER, type TestServer, testModelProvider, testServer } from "@earendil-works/pi-roam/v1/testing";
+import type { ConversationView } from "@earendil-works/pi-roam/v1/web";
 import { AlertsDesk } from "../contract.ts";
 import type { Line } from "../helper.ts";
 import { fakeHelper } from "./fake-helper.ts";
@@ -27,6 +28,7 @@ beforeEach(async () => {
 	await fakeHelper(folder);
 	// No machine of this Mac's owner.
 	process.env.JALCO_ALERTS_SSH = "/usr/bin/false";
+	process.env.JALCO_ALERTS_IDLE_MS = "4000";
 	t = await testServer({ plugins: [ROOT, TEST_MODEL_PROVIDER, await addressed(join(folder, "test-address"))] }, context);
 	if (process.platform !== "darwin") reader = await readSocket(t.dataDir);
 	owner = await machineOwner(t, context);
@@ -112,3 +114,48 @@ it("alerts when an agent asks, once", async () => {
 	assert.equal(asked[0]?.session, one);
 	assert.match(asked[0]!.body, /Which name\?/);
 });
+
+const bash = (command: string) => callAnswer("bash", { command, timeout: 60 });
+const idleAlerts = async () => (await lines()).flatMap((line) => ("show" in line && line.show.subtitle === "Idle command" ? [line.show] : []));
+
+it("alerts once for an idle command, which runs on, and tells the agent once it ends", async () => {
+	const one = await session("Run the tests", [bash("echo started; sleep 12; echo > ended.txt; echo finished"), "Done."]);
+	await say(one);
+	const [first] = await shown(1);
+	assert.equal(first?.subtitle, "Idle command");
+	assert.match(first!.body, /^Nothing for 4 seconds: echo started; sleep 12/);
+	assert.equal((await shown(2))[1]?.subtitle, "Finished");
+	assert.equal((await idleAlerts()).length, 1);
+	assert.match(await toolResult(one), /finished[\s\S]*idle for over 4 seconds/);
+});
+
+it("has no alert for a command that prints, works, or starts others", async () => {
+	for (const command of [
+		"for n in 1 2 3 4 5 6 7 8 9; do echo $n; sleep 1; done",
+		"end=$((SECONDS + 9)); while [ $SECONDS -lt $end ]; do :; done",
+		"for n in 1 2 3 4 5 6 7 8 9; do sleep 1; done",
+	]) {
+		const before = (await lines()).length;
+		await say(await session("Busy", [bash(command), "Done."]));
+		await until(async () => (await lines()).length > before);
+	}
+	assert.deepEqual(await idleAlerts(), []);
+});
+
+async function until(ready: () => Promise<boolean>): Promise<void> {
+	for (let tries = 0; tries < 200; tries++) {
+		if (await ready()) return;
+		await new Promise((done) => setTimeout(done, 100));
+	}
+	throw new Error("it never came");
+}
+
+/** What the agent was told of its last call. */
+async function toolResult(of: SessionId): Promise<string> {
+	const client = await t.client(owner, context);
+	return client.root(async (ctx) => {
+		const talk = withTicks(await ctx.get(AgentConversation, { session: of, conversation: ROOT_MAIN }), "read")!;
+		const view = (await untilValue(talk.view, (now) => now !== null, ctx)) as ConversationView;
+		return JSON.stringify(view.entries.filter((entry) => entry.kind === "pi.tool-result").at(-1)?.model);
+	}, context) as Promise<string>;
+}

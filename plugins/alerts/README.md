@@ -7,10 +7,15 @@ macOS notifications from Pi Roam.
 | **Needs you** | an agent asks something you can answer |
 | **Failed** | a chat's run ended without an answer (not one you stopped) |
 | **Finished** | a chat's run ended with an answer |
+| **Idle command** | a command of an agent has printed nothing and used almost no CPU for 3 minutes |
 
 A chat you're looking at gives none, unless you've left the Mac for two minutes. Each chat keeps only its latest
-Finished or Failed. Click an alert to open its chat in the Pi Roam app. Looking at a chat, or answering its request
+Finished, Failed or Idle command. Click an alert to open its chat in the Pi Roam app. Looking at a chat, or answering its request
 anywhere, removes its alerts. They go to the owner of the Pi.
+
+An idle command runs on: one waiting on a slow server looks just like one that hangs, so whether to stop it is up to
+you. Each command alerts once. The agent hears of it when the command ends, as it can't be told while it waits for one.
+Commands an agent runs side by side count together, so a busy one hides an idle one.
 
 ## Set it up
 
@@ -44,7 +49,7 @@ macOS shows notifications only for an app, so the server builds a small one with
 (`helper-source.ts`, about 100 lines) into Pi Roam's cache folder, and runs it while it runs (`helper.ts`). Nothing
 leaves your machines.
 
-`worker.ts` says how each run ended. `server.ts` follows the owner's request inbox and decides. `web.tsx` says which
+`worker.ts` says how each run ended, and `idle.ts` which command is idle, from its output and `ps`. `server.ts` follows the owner's request inbox and decides. `web.tsx` says which
 chat has the focus and opens the one clicked.
 
 Tests run a real server with a stand-in for the Mac app (`test/fake-helper.ts`), so nothing shows on the screen.
