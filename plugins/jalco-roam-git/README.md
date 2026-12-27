@@ -6,7 +6,7 @@ threads and diffs; comment, review and merge there. Watch one, and the agent get
 > A fork of [GitHub](https://github.com/PepijnSenders/pi-roam-plugins/tree/main/github) by Pepijn Senders, with a pull
 > request view after [T3 Code](https://github.com/pingdotgg/t3code)'s. Both are MIT, see `LICENSE`.
 
-It takes the place of the GitHub plugin (`atlas.github`): switch that one off first. The watches and remembered pull
+It takes the place of the GitHub plugin (`atlas.github`): uninstall that one first. The watches and remembered pull
 requests are kept under its name, so they carry over, and with both on each watch would be told twice.
 
 ## What it adds

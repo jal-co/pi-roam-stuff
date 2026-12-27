@@ -15,8 +15,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Command](plugins/command) | One board for what waits on you: questions to answer in place, pull requests to merge, your Linear issues and every agent task. A coordinator chat dispatches work and hears the reports |  |
 | [Home page](plugins/home-page) | A calm page to start from: what waits for you, what works now, and your last sessions |  |
 | [jalco-sidebar](plugins/jalco-sidebar) | The sidebar as one list: sessions by repository, where each stands, its pull requests, Stash and Clean up | Based on [Threads](https://github.com/dbachelder/pi-roam-threads) by Dan Bachelder |
-| [GitHub](plugins/github) | A session's pull request beside its chat: checks, reviews, open threads. Watch it and the agent hears of changes | [Pepijn Senders](https://github.com/PepijnSenders/pi-roam-plugins) |
-| [Roam Git](plugins/jalco-roam-git) | Takes GitHub's place: your pull requests on a page and beside a chat, with checks, threads and diffs. Comment, review and merge there | Based on GitHub by [Pepijn Senders](https://github.com/PepijnSenders/pi-roam-plugins), after [T3 Code](https://github.com/pingdotgg/t3code) |
+| [Roam Git](plugins/jalco-roam-git) | Your pull requests on a page and beside a chat, with checks, threads and diffs. Comment, review and merge there | Based on GitHub by [Pepijn Senders](https://github.com/PepijnSenders/pi-roam-plugins), after [T3 Code](https://github.com/pingdotgg/t3code) |
 | [Desktop alerts](plugins/alerts) | macOS notifications when an agent needs you, fails or finishes. Click one to open the chat |  |
 
 **Chat**
@@ -75,7 +74,7 @@ pi-roam plugin install "$PWD/plugins/kit"           # the components the others 
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, github or jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
+# and any of: pi-controls, agent-messages, alerts, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach

@@ -5497,22 +5497,6 @@
       }
     }
   }
-  .\[\&\>\*\+\*\]\:before\:mr-1\.5 {
-    &>*+* {
-      &::before {
-        content: var(--tw-content);
-        margin-right: calc(var(--spacing) * 1.5);
-      }
-    }
-  }
-  .\[\&\>\*\+\*\]\:before\:text-muted-foreground {
-    &>*+* {
-      &::before {
-        content: var(--tw-content);
-        color: var(--muted-foreground);
-      }
-    }
-  }
   .\[\&\>\*\+\*\]\:before\:content-\[\'·\'\] {
     &>*+* {
       &::before {
