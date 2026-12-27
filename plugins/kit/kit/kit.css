@@ -3065,11 +3065,6 @@
       border-bottom-width: 0px;
     }
   }
-  .only\:block {
-    &:only-child {
-      display: block;
-    }
-  }
   .empty\:hidden {
     &:empty {
       display: none;

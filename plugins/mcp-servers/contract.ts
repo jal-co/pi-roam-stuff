@@ -19,7 +19,7 @@ export const McpPageView = mcpPagePlugin.view("page");
 export const AccountStatus = oneOf("healthy", "credentials_rejected", "forbidden", "upstream_unavailable", "check_failed", "unchecked");
 export type AccountStatus = Static<typeof AccountStatus>;
 
-/** An app Executor routes to. */
+/** An app Executor routes to; its own isn't one. */
 export const ExecutorApp = obj({
 	id: str(),
 	slug: str(),
@@ -33,7 +33,7 @@ export const ExecutorApp = obj({
 	tools: union([arr(McpTool), nul()]),
 	/** The parts of it whose tools couldn't be listed. */
 	unlisted: arr(str()),
-	/** Its calls in the last 7 days; `null` for Executor's own app, which this page calls itself. */
+	/** Its calls in the last 7 days; `null`: Executor couldn't count them. */
 	calls: union([obj({ count: int({ min: 0 }), capped: bool(), last: union([str(), nul()]) }), nul()]),
 });
 export type ExecutorApp = Static<typeof ExecutorApp>;

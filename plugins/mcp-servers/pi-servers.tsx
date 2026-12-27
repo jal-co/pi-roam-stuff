@@ -2,7 +2,8 @@
 import type { ThingListRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { type McpServerId, McpServerKind, type McpStatus } from "@earendil-works/pi-roam/v1/mcp";
 import { type Held, type Hold, useAction, useLinks, useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
-import { Button, ErrorLine, RefreshCwIcon, ServerIcon, SettingsIcon } from "./kit/kit.js";
+import { Button, ErrorLine, RefreshCwIcon, SettingsIcon } from "./kit/kit.js";
+import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { searched } from "./search.ts";
 import { ServerRow, type Tone } from "./server-row.tsx";
@@ -28,7 +29,7 @@ export function PiServerRow({ pi, server, query }: { readonly pi: WorkspaceId; r
 			facts={tools.length > 0 ? [t("tools", tools.length)] : []}
 			found={searched(query, [row.name], tools)}
 			id={row.name}
-			mark={<ServerIcon className="size-4" />}
+			mark={<McpIcon />}
 			name={row.name}
 			query={query}
 			state={t(status?.kind ?? (hold.kind === "loading" ? "connecting" : "failed"))}
