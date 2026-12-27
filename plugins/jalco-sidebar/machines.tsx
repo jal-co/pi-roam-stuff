@@ -3,7 +3,6 @@
 import { arr } from "@earendil-works/pi-roam/v1";
 import { useAction, useHeld, usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
-import { WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useMemo } from "react";
 import { ActionError } from "./action-error.tsx";
@@ -19,6 +18,7 @@ import {
 import { FarMachine, type FarSession, Machines } from "./machines-contract.ts";
 import { addressOf } from "./machines-address.ts";
 import { messages } from "./messages.ts";
+import { StateMark } from "./state.tsx";
 import { threadsWeb } from "./web-plugin.ts";
 
 const READ = ["others"] as const;
@@ -104,21 +104,14 @@ export function FarRow({ far, on, nested }: Far & { readonly nested: boolean }) 
 /** What it is at. A machine out of reach is only known to be that. */
 function Said({ far, online }: { readonly far: FarSession; readonly online: boolean }) {
 	const { t } = useMessages(messages);
-	const word = "text-xs whitespace-nowrap tabular-nums";
-	if (!online) return <span className={cn(word, "text-muted-foreground")}>{t("offline")}</span>;
+	if (!online) return <span className={"text-xs whitespace-nowrap text-muted-foreground"}>{t("offline")}</span>;
 	switch (far.state) {
 		case "needs-you":
-			return <span className={cn(word, "text-(--semantic-color-text-on-secondary-fill-warning)")}>{t("needsYou")}</span>;
+			return <StateMark state="needsYou" />;
 		case "failed":
-			return <span className={cn(word, "text-(--semantic-color-text-negative)")}>{t("failed")}</span>;
 		case "done":
-			return <span className={cn(word, "text-(--semantic-color-text-positive)")}>{t("done")}</span>;
 		case "working":
-			return (
-				<span aria-label={t("working")} role="img" title={t("working")}>
-					<WorkingMark working />
-				</span>
-			);
+			return <StateMark state={far.state} />;
 		case "idle":
 			return <TimeAgo at={far.at} className="font-mono text-[11px] text-muted-foreground" />;
 	}

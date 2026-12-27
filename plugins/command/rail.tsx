@@ -9,10 +9,10 @@ import { useEffect, useRef, useState } from "react";
 import { useRequests } from "./answer.tsx";
 import { AllSessions, type Board, type BoardId, BoardKind, SCREEN } from "./contract.ts";
 import { Endings } from "./endings.tsx";
-import { Badge, LayoutListIcon, MessageSquareIcon, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./kit/kit.js";
+import { Badge, cn, LayoutListIcon, MessageSquareIcon, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./kit/kit.js";
 import { commandPlugin } from "./plugin.ts";
 import styles from "./rail.module.css";
-import { useSaysReady, useShowsElsewhere, useShowsInbox } from "./shown-elsewhere.ts";
+import { useSaysReported, useShowsElsewhere, useShowsInbox } from "./shown-elsewhere.ts";
 import { type State, stateOf } from "./state.ts";
 
 /** Command's two: the board (what waits on you, your issues) and the coordinator (the chat that runs it). */
@@ -80,13 +80,13 @@ function Coordinator({
 					<span className="flex-1 truncate">Coordinator</span>
 					<span className="text-xs text-muted-foreground tabular-nums">
 						{waiting.includes(row.row) ? (
-							<span className="text-warning">Needs you</span>
+							<Dot className="bg-(--semantic-color-text-warning)" says="Needs you" />
 						) : state === "working" ? (
 							<span aria-label="Working" className="flex" role="img" title="Working"><WorkingMark working /></span>
 						) : state === "failed" ? (
-							<span className="text-destructive">Failed</span>
+							<Dot className="bg-(--semantic-color-text-negative)" says="Failed" />
 						) : state === "unread" ? (
-							<span className="text-success">New</span>
+							<Dot className="bg-(--semantic-color-text-information)" says="New" />
 						) : (
 							<TimeAgo at={row.touchedAt} className="font-mono text-[11px]" />
 						)}
@@ -94,6 +94,14 @@ function Coordinator({
 				</a>
 			</SidebarMenuButton>
 		</SidebarMenuItem>
+	);
+}
+
+function Dot({ says, className }: { readonly says: string; readonly className: string }) {
+	return (
+		<span aria-label={says} className="grid size-4 place-items-center" role="img" title={says}>
+			<span className={cn("size-2 rounded-full", className)} />
+		</span>
 	);
 }
 
@@ -128,26 +136,19 @@ const DOTS: Record<Exclude<State, "idle">, string> = {
 	unread: "var(--semantic-color-text-information)",
 };
 
-/** What a task reported, in place of jalco-sidebar's own word or time on its row (jalco.sidebar: the row's
- * second child). Not over "Needs you", nor on a stashed session. */
-function sidebarWord(session: string, state: "stuck" | "done"): string {
-	const word = `:is([data-threads-group="inbox"], [data-threads-group="repo"], [data-threads-group="pinned"]) [data-threads-row="${CSS.escape(session)}"] > :nth-child(2) > :not([data-tone="warning"])`;
-	return `${word} { font-size: 0; } ${word} > svg { display: none; } ${word}::after { content: "${state === "stuck" ? "Stuck" : "Ready"}"; color: ${DOTS[state]}; font: var(--semantic-typography-ui-tertiary); }`;
-}
-
 /** Publishes every session's dot as a stylesheet keyed by its row's id: the rows are the coding app's, untouched. And
- * which are ready or stuck, which jalco-sidebar puts first. */
+ * which are ready or stuck, which jalco-sidebar marks and puts first. */
 function Dots({ root, thing }: { readonly root: WorkspaceId; readonly thing: BoardId }) {
 	const { board, sessions } = useBoard(root, thing);
 	const tasks = board?.tasks ?? [];
 	const rows = (sessions ?? []).map((row) => ({ row: row.row, state: stateOf(row, tasks.find((task) => task.session === row.row)) }));
-	useSaysReady(rows.filter(({ state }) => state === "done" || state === "stuck").map(({ row }) => row));
+	const saying = (said: State) => rows.filter(({ state }) => state === said).map(({ row }) => row);
+	useSaysReported(saying("done"), saying("stuck"));
 	const css = rows
 		.map(({ row, state }) => {
 			if (state === "idle") return "";
 			const live = state === "working" ? ` --command-live: ${styles["command-live"] ?? "none"} 1.6s ease-in-out infinite;` : "";
-			const dot = `[data-coding-rail] [data-coding-row="${CSS.escape(row)}"] { --command-dot: ${DOTS[state]}; --command-ring: none;${live} }`;
-			return state === "stuck" || state === "done" ? `${dot}\n${sidebarWord(row, state)}` : dot;
+			return `[data-coding-rail] [data-coding-row="${CSS.escape(row)}"] { --command-dot: ${DOTS[state]}; --command-ring: none;${live} }`;
 		})
 		.join("\n");
 	const [sheet] = useState(() => new CSSStyleSheet());

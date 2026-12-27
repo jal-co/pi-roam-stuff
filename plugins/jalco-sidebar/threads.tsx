@@ -57,7 +57,8 @@ import { sidebarPlugin } from "./plugin.ts";
 import { type RepoName, useRepos } from "./repos.tsx";
 import { DetailsDialog } from "./session-card.tsx";
 import { type Machines, SessionRow, useMachineNames } from "./session-row.tsx";
-import { useSaidReady, useShownElsewhere } from "./shown-elsewhere.ts";
+import { type Reported, useReported, useShownElsewhere } from "./shown-elsewhere.ts";
+import { stateOf } from "./state.tsx";
 import { useNow } from "./use-now.ts";
 import { useWaiting } from "./use-waiting.ts";
 import { threadsWeb } from "./web-plugin.ts";
@@ -101,7 +102,7 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	const far = useFarSessions();
 	const lists = [unfiled, returned, pinned, working, snoozed];
 	const elsewhere = useShownElsewhere();
-	const ready = useSaidReady();
+	const reported = useReported();
 	const mayStart = useMayStart(model);
 	const projects = useProjects(root);
 	const [justAdded, setJustAdded] = useState<string>();
@@ -113,12 +114,12 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	const groups = grouped(rows, waiting, now);
 	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
-	const shared = { model, now, waiting, machines };
+	const shared = { model, now, waiting, reported, machines };
 	const groupShared = { ...shared, mayStart, known: unfiled.kind === "ready" };
 	const inPlay = [...groups.inbox, ...groups.working];
 	const [repoOf, watching] = useRepos(inPlay);
-	const waitingNow = new Set([
-		...inPlay.filter((row) => waiting.has(row.row) || ready.includes(row.row) || UP.has(markOf(row))).map(({ row }) => row as string),
+	const waitingNow = new Set<string>([
+		...inPlay.filter((row) => waiting.has(row.row) || reported.has(row.row) || UP.has(markOf(row))).map(({ row }) => row),
 		...far.filter(({ far, on }) => on.online && UP.has(far.state)).map(({ far }) => far.session),
 	]);
 	const up = waits(waitingNow, waited.current, route.kind === "target" ? route.path.at(-1) : undefined);
@@ -132,7 +133,13 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	return (
 		<>
 			{watching}
-			<DetailsDialog machines={machines} />
+			<DetailsDialog
+				machines={machines}
+				stateIn={(session) => {
+					const row = rows.find((each) => each.row === session);
+					return row && stateOf(row, waiting.has(session), reported.get(session));
+				}}
+			/>
 			<ErrorLine text={failed?.kind === "failed" ? failed.error : undefined} />
 			<div data-coding-pinned={root}>
 				{groups.pinned.length === 0 ? null : (
@@ -366,6 +373,7 @@ type RowsProps = {
 	readonly model: RailModel;
 	readonly now: number;
 	readonly waiting: Waiting;
+	readonly reported: ReadonlyMap<string, Reported>;
 	readonly machines: Machines;
 };
 
@@ -373,6 +381,7 @@ function Rows({
 	rows,
 	now,
 	waiting,
+	reported,
 	nested = false,
 	...shared
 }: RowsProps & {
@@ -386,11 +395,11 @@ function Rows({
 		return (
 			<SessionRow
 				{...shared}
-				asks={asked !== undefined}
 				group={groupOf(row, asked, now)}
 				key={row.row}
 				nested={nested}
 				row={row}
+				state={stateOf(row, asked !== undefined, reported.get(row.row))}
 			/>
 		);
 	});

@@ -25,6 +25,7 @@ import {
 } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import type { Machines } from "./session-row.tsx";
+import { type State, StateMark } from "./state.tsx";
 
 /** What each session's machine last said; asked again once older than `FRESH`. */
 type Said = { readonly at: number; readonly look?: Look | null; readonly failed?: boolean };
@@ -60,10 +61,10 @@ function subscribe(changed: () => void): () => void {
 	return () => readers.delete(changed);
 }
 
-type CardProps = { readonly session: WorkspaceId; readonly name: string; readonly machines: Machines };
+type CardProps = { readonly session: WorkspaceId; readonly name: string; readonly machines: Machines; readonly state: State | undefined };
 
 /** `children`, the row (one element), with its card beside it. */
-export function SessionCard({ session, name, machines, children }: CardProps & { readonly children: ReactNode }) {
+export function SessionCard({ session, name, machines, state, children }: CardProps & { readonly children: ReactNode }) {
 	const [, ask] = useLook(session);
 	const { open, instant, row, card } = useCardRow(session, ask);
 	return (
@@ -86,7 +87,7 @@ export function SessionCard({ session, name, machines, children }: CardProps & {
 				sideOffset={16}
 				{...card}
 			>
-				<Card machines={machines} name={name} session={session} />
+				<Card machines={machines} name={name} session={session} state={state} />
 			</HoverCardContent>
 		</HoverCard>
 	);
@@ -95,7 +96,13 @@ export function SessionCard({ session, name, machines, children }: CardProps & {
 const NEVER = 1e9;
 
 /** The same, asked for from a row's menu: the way in without a pointer that hovers. */
-export function DetailsDialog({ machines }: { readonly machines: Machines }) {
+export function DetailsDialog({
+	machines,
+	stateIn,
+}: {
+	readonly machines: Machines;
+	readonly stateIn: (session: WorkspaceId) => State | undefined;
+}) {
 	const { t } = useMessages(messages);
 	const asking = useAsking();
 	if (asking?.details !== true) return null;
@@ -103,13 +110,13 @@ export function DetailsDialog({ machines }: { readonly machines: Machines }) {
 		<Modal onClose={() => ask(undefined)}>
 			<DialogContent aria-describedby={undefined} className="font-sans">
 				<DialogTitle className="sr-only">{t("details")}</DialogTitle>
-				<Card machines={machines} name={asking.name} session={asking.session} />
+				<Card machines={machines} name={asking.name} session={asking.session} state={stateIn(asking.session)} />
 			</DialogContent>
 		</Modal>
 	);
 }
 
-function Card({ session, name, machines }: CardProps) {
+function Card({ session, name, machines, state }: CardProps) {
 	const { t } = useMessages(messages);
 	const where = useConversationLocation(sessionOf(session), undefined);
 	const location = where.kind === "ready" ? where.chosen : null;
@@ -123,6 +130,14 @@ function Card({ session, name, machines }: CardProps) {
 	return (
 		<div className="flex flex-col gap-2">
 			<p className="line-clamp-2 leading-5 font-medium">{name}</p>
+			{state === undefined || state === "idle" ? null : (
+				<p className="flex h-5 items-center gap-2 text-xs">
+					<span aria-hidden="true" className="-mx-px flex">
+						<StateMark state={state} />
+					</span>
+					{t(state)}
+				</p>
+			)}
 			<dl className="flex flex-col gap-1 text-xs text-muted-foreground">
 				{location === null ? null : (
 					<Fact icon={here ? <LaptopIcon /> : <ServerIcon />} label={t("machine")}>

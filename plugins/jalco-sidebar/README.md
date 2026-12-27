@@ -7,8 +7,9 @@ The sidebar as one list: your sessions by the git repository they work in, with 
 - **Repositories** are found from what the agents do, so there is nothing to set up. Sessions in none are under **No project**.
 - **+** on **Repositories** adds a project from a folder on any of your machines. It stays without chats, until **Remove**.
 - **+** on a repository starts a chat in its main checkout; on **No project**, one in no repository.
-- **A row** says whether the session works, failed, needs you or has an answer you haven't seen, else how long ago it
-  last did something. Resting on it shows its machine, folder, branch, changes and the ports open there; by touch, Details
+- **A row** ends with a mark while the session works, and a dot after: amber needs you, red failed or is stuck, green is
+  ready, blue has an answer you haven't seen. Else it says how long ago it last did something. Resting on it says the state
+  in words and shows its machine, folder, branch, changes and the ports open there; by touch, Details
   in its menu.
 - **Stash** puts a session away until a time, or until you bring it back. It waits under **Stashed**, nothing in it
   stops, and it comes back early if it fails or asks you something. [Command](../command)'s coordinator can do it too.

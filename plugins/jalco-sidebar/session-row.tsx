@@ -7,7 +7,6 @@
 import { type Context, type SelectionRow, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import {
-	TaskAltIcon,
 	useAction,
 	useLinks,
 	useMessages,
@@ -16,8 +15,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { type RailModel, type RailRow, RailRowView } from "@earendil-works/pi-roam/v1/web/coding";
 import { useMachines } from "@earendil-works/pi-roam/v1/web/environments";
-import { markOf, reasonOf, TimeAgo, useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
-import { WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
+import { reasonOf, TimeAgo, useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { memo, useMemo } from "react";
 import { ActionError } from "./action-error.tsx";
 import { askAfterMenu } from "./asking.ts";
@@ -44,6 +42,7 @@ import styles from "./session-row.module.css";
 import { Tip } from "./tip.tsx";
 import { language } from "./snooze-choices.ts";
 import { SnoozeMenu } from "./snooze-menu.tsx";
+import { type State, StateMark } from "./state.tsx";
 
 type Row = SelectionRow<WorkspaceId>;
 
@@ -70,14 +69,14 @@ export const SessionRow = memo(function SessionRow({
 	machines,
 	row,
 	group,
-	asks,
+	state,
 	nested,
 }: {
 	readonly model: RailModel;
 	readonly machines: Machines;
 	readonly row: Row;
 	readonly group: Group;
-	readonly asks: boolean;
+	readonly state: State;
 	readonly nested: boolean;
 }) {
 	const railRow = useMemo(() => railRowOf(row), [row]);
@@ -90,7 +89,7 @@ export const SessionRow = memo(function SessionRow({
 				<RailRowView model={model} row={railRow} />
 			</div>
 			<span className={styles.status}>
-				<Status asks={asks} group={group} row={row} />
+				<Status group={group} row={row} state={state} />
 			</span>
 			<span className={styles.quick}>
 				<Quick busy={action.pending} group={group} railRow={railRow} row={row} run={run} />
@@ -106,7 +105,7 @@ export const SessionRow = memo(function SessionRow({
 	const Line = nested ? SidebarMenuSubButton : SidebarMenuButton;
 	return (
 		<Item>
-			<SessionCard machines={machines} name={row.name} session={row.row}>
+			<SessionCard machines={machines} name={row.name} session={row.row} state={state}>
 				<Line asChild className={`${shape} min-h-8 py-1`} isActive={selected}>
 					{line}
 				</Line>
@@ -117,7 +116,7 @@ export const SessionRow = memo(function SessionRow({
 });
 
 /** What the session is at, or how long ago it last was at something. */
-function Status({ row, group, asks }: { readonly row: Row; readonly group: Group; readonly asks: boolean }) {
+function Status({ row, group, state }: { readonly row: Row; readonly group: Group; readonly state: State }) {
 	const { t } = useMessages(messages);
 	if (group === "snoozed") {
 		const at = wakeLabel(filingOf(row).until, Date.now(), language());
@@ -128,35 +127,8 @@ function Status({ row, group, asks }: { readonly row: Row; readonly group: Group
 			</span>
 		);
 	}
-	if (asks)
-		return (
-			<span className={styles.word} data-tone="warning">
-				{t("needsYou")}
-			</span>
-		);
-	switch (markOf(row)) {
-		case "failed":
-			return (
-				<span className={styles.word} data-tone="negative" title={reasonOf(row)}>
-					{t("failed")}
-				</span>
-			);
-		case "working":
-			return (
-				<span aria-label={t("working")} className={styles.word} role="img" title={t("working")}>
-					<WorkingMark working />
-				</span>
-			);
-		case "unread":
-			return (
-				<span className={styles.word} data-tone="positive">
-					<TaskAltIcon />
-					{t("done")}
-				</span>
-			);
-		case "idle":
-			return <TimeAgo at={row.touchedAt} className={`${styles.word} ${styles.time}`} />;
-	}
+	if (state === "idle") return <TimeAgo at={row.touchedAt} className={`${styles.word} ${styles.time}`} />;
+	return <StateMark state={state} title={state === "failed" ? reasonOf(row) : undefined} />;
 }
 
 type QuickProps = {

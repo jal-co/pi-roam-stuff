@@ -78,8 +78,8 @@ it("shows a goal's plan among the tasks", { skip: BROWSER_SKIP }, async () => {
 		await browser.wait(`${count} !== null && ${count}.getBoundingClientRect().right <= innerWidth`);
 		await browser.size(DESKTOP);
 		// The sidebar hears which tasks are ready or stuck.
-		const ready = `(document.documentElement.getAttribute("data-rail-ready") ?? "").split(" ").sort().join(" ")`;
-		await browser.wait(`${ready} === ${JSON.stringify([api, footer].sort().join(" "))}`);
+		const said = `(document.documentElement.getAttribute("data-rail-reported") ?? "").split(" ").map((each) => each.split(":")[0]).sort().join(" ")`;
+		await browser.wait(`${said} === ${JSON.stringify([api, footer].sort().join(" "))}`);
 		// A goal's task isn't listed twice.
 		const shop = (await browser.evaluate(`document.querySelector('section[aria-label="shop"]').textContent`)) as string;
 		assert.match(shop, /Tidy the footer/);

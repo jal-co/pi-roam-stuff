@@ -33,8 +33,8 @@ last launched on, else the first with the repository; each machine's card says w
 its worktree, base branch and base commit. Clean up runs `git worktree remove` on the task's machine for the worktree on
 its branch, never by force and never on the main checkout (`clean-up.ts`).
 
-- **The sidebar's sessions** come from [jalco-sidebar](../jalco-sidebar), by the repository they work in. Command adds a
-  task's "Stuck" and "Ready" to them.
+- **The sidebar's sessions** come from [jalco-sidebar](../jalco-sidebar), by the repository they work in. Command tells
+  it which tasks are stuck or ready, for their dots.
 - **The Command session**: made from the app, with the coordinator's rules as instructions. It can also read Linear
   through a Linear MCP server and write the issues.
 

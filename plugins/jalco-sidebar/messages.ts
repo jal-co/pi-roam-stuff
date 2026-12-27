@@ -52,6 +52,8 @@ export const messages = sidebarPlugin.messages({
 		done: "Done",
 		needsYou: "Needs you",
 		failed: "Failed",
+		stuck: "Stuck",
+		ready: "Ready",
 		offline: "Offline",
 		onMachine: (name: string, machine: string) => `${name}, on ${machine}`,
 		notOpened: (machine: string) => `The Pi Roam app couldn't open this on ${machine}. Try again when it is online.`,

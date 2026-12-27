@@ -64,7 +64,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--semantic-dimension-space-gap-x-small);
-	color: var(--tone, var(--semantic-color-text-secondary));
+	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-tertiary);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
@@ -73,22 +73,6 @@
 .time {
 	font-family: var(--semantic-font-family-code);
 	font-size: 11px;
-}
-
-.word[data-tone="positive"] {
-	--tone: var(--semantic-color-text-positive);
-}
-
-.word[data-tone="negative"] {
-	--tone: var(--semantic-color-text-negative);
-}
-
-.word[data-tone="information"] {
-	--tone: var(--semantic-color-text-information);
-}
-
-.word[data-tone="warning"] {
-	--tone: var(--semantic-color-text-on-secondary-fill-warning);
 }
 
 :is(.word, .machine, .pull, .pullLine) svg {

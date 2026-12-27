@@ -5,9 +5,9 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 const SESSIONS = "data-rail-shown-elsewhere";
 const INBOX = "data-rail-inbox-elsewhere";
-const READY = "data-rail-ready";
+const REPORTED = "data-rail-reported";
 const read = () => document.documentElement.getAttribute(SESSIONS) ?? "";
-const readReady = () => document.documentElement.getAttribute(READY) ?? "";
+const readReported = () => document.documentElement.getAttribute(REPORTED) ?? "";
 const readInbox = () => document.documentElement.hasAttribute(INBOX);
 const idsOf = (said: string) => said.split(" ").filter(Boolean);
 
@@ -32,7 +32,7 @@ export function useShowsInbox(shows: boolean): void {
 
 function subscribe(changed: () => void): () => void {
 	const watch = new MutationObserver(changed);
-	watch.observe(document.documentElement, { attributeFilter: [SESSIONS, INBOX, READY] });
+	watch.observe(document.documentElement, { attributeFilter: [SESSIONS, INBOX, REPORTED] });
 	return () => watch.disconnect();
 }
 
@@ -41,18 +41,30 @@ export function useShownElsewhere(): readonly string[] {
 	return useMemo(() => idsOf(said), [said]);
 }
 
-/** Says `sessions` reported themselves ready or stuck, while the caller is mounted. */
-export function useSaysReady(sessions: readonly string[]): void {
-	const said = sessions.join(" ");
+/** What a task said of itself. */
+export type Reported = "ready" | "stuck";
+
+/** Says which sessions reported themselves ready or stuck, while the caller is mounted. */
+export function useSaysReported(ready: readonly string[], stuck: readonly string[]): void {
+	const said = [...ready.map((id) => `${id}:ready`), ...stuck.map((id) => `${id}:stuck`)].join(" ");
 	useEffect(() => {
-		document.documentElement.setAttribute(READY, said);
-		return () => document.documentElement.removeAttribute(READY);
+		document.documentElement.setAttribute(REPORTED, said);
+		return () => document.documentElement.removeAttribute(REPORTED);
 	}, [said]);
 }
 
-export function useSaidReady(): readonly string[] {
-	const said = useSyncExternalStore(subscribe, readReady);
-	return useMemo(() => idsOf(said), [said]);
+export function useReported(): ReadonlyMap<string, Reported> {
+	const said = useSyncExternalStore(subscribe, readReported);
+	return useMemo(
+		() =>
+			new Map(
+				idsOf(said).map((each) => {
+					const [id = "", state] = each.split(":");
+					return [id, state === "stuck" ? "stuck" : "ready"];
+				}),
+			),
+		[said],
+	);
 }
 
 export const useInboxElsewhere = (): boolean => useSyncExternalStore(subscribe, readInbox);
