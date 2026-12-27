@@ -47,9 +47,12 @@ export function ThreadsRail({ model: given }: { readonly model: RailModel }) {
 					</SidebarMenu>
 				</SidebarHeader>
 				<SidebarContent className="overflow-visible" data-coding-browse="">
-					{sections.map((section) =>
-						section.slot === "body" && section.order < PINS ? <Body key={section.part} model={model} section={section} /> : null,
-					)}
+					{/* One list of places to go, whichever plugin each is from. */}
+					<div className="flex flex-col py-2 *:py-0">
+						{sections.map((section) =>
+							section.slot === "body" && section.order < PINS ? <Body key={section.part} model={model} section={section} /> : null,
+						)}
+					</div>
 					<Threads model={model}>
 						{sections.map((section) =>
 							section.slot === "body" && section.order >= PINS && !REPLACED.has(section.part) ? (

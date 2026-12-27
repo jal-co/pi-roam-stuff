@@ -2365,6 +2365,11 @@
       width: 100%;
     }
   }
+  .\*\:py-0 {
+    :is(& > *) {
+      padding-block: 0px;
+    }
+  }
   .not-first\:border-t {
     &:not(*:first-child) {
       border-top-style: var(--tw-border-style);
