@@ -16,6 +16,7 @@ always, and the value goes straight into the command you read before you said ye
 
 The page lists your items by name, for the Pi's owner only, and never shows a value.
 
+- It opens in the coding app, where a chat would be.
 - Items are grouped by their category in 1Password. Search looks through all groups.
 - **Without asking**: agents use this item without a question. Always, on the question, turns it on.
 - **Agents ask first** refuses `op read`, `op item get`, `op run` and `op inject` in an agent's own commands, so the

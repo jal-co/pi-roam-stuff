@@ -1,13 +1,10 @@
 // The Secrets page: the items of 1Password by category, a switch for those agents use without asking, and what was typed in
 // for agents, which Roam Secrets keeps.
-import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
-import { type AppProps, homePath, plugin, useComponent, useLinkHref, useLinks, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
-import { type ReactNode, useId, useState } from "react";
+import { plugin, useComponent, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useId, useState } from "react";
 import type { ItemRef, PageState } from "./contract.ts";
 import { groupsOf, keyOf, type Row } from "./groups.ts";
 import {
-	ArrowLeftIcon,
 	Button,
 	ChevronRightIcon,
 	cn,
@@ -35,11 +32,19 @@ const TypedIn = plugin("roam.secrets").component<Record<never, never>>("saved-li
 /** A list this short is open from the start. */
 const SHORT = 12;
 
-export function SecretsAppView(_props: AppProps) {
+export function SecretsPage() {
 	const { t } = useMessages(messages);
 	const me = useMe();
 	if (me === undefined) return null;
-	return <Frame>{me.kind === "person" && me.owner ? <OwnerPage /> : <p className="text-muted-foreground">{t("onlyOwner")}</p>}</Frame>;
+	return (
+		<div data-secrets-page="" data-ui="kit" style={{ display: "contents" }}>
+			<div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background font-sans text-sm text-foreground">
+				<div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 select-text" data-selectable="">
+					{me.kind === "person" && me.owner ? <OwnerPage /> : <p className="text-muted-foreground">{t("onlyOwner")}</p>}
+				</div>
+			</div>
+		</div>
+	);
 }
 
 function OwnerPage() {
@@ -216,39 +221,5 @@ function Rows({
 				);
 			})}
 		</ul>
-	);
-}
-
-/** The page: the way back to where the reader was, and one column. */
-function Frame({ children }: { readonly children: ReactNode }) {
-	const { t } = useMessages(messages);
-	const route = useRoute();
-	const links = useLinks();
-	const href = useLinkHref();
-	const back = (
-		<>
-			<ArrowLeftIcon data-icon="inline-start" />
-			{t("back")}
-		</>
-	);
-	return (
-		<main data-secrets-page="" data-ui="kit" style={{ display: "contents" }}>
-			<div className="flex min-h-full w-full flex-col font-sans text-sm text-foreground">
-				<div className="p-2 text-muted-foreground">
-					{route.kind === "target" || route.kind === "at" ? (
-						<Button onClick={() => links.open(route.target, { kind: "app", app: CodingApp })} size="sm" variant="ghost">
-							{back}
-						</Button>
-					) : (
-						<Button asChild size="sm" variant="ghost">
-							<a href={href(homePath([]))}>{back}</a>
-						</Button>
-					)}
-				</div>
-				<div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-2 pb-8 select-text" data-selectable="">
-					{children}
-				</div>
-			</div>
-		</main>
 	);
 }

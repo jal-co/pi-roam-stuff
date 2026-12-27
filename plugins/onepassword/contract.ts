@@ -1,6 +1,7 @@
 // What the page and a session's worker ask of the server, and the question a person answers. A value leaves the server
 // in one place only: `Use.take`, to the session's own worker, for the command a person allowed.
 import {
+	admin,
 	arr,
 	bool,
 	EpochMs,
@@ -27,7 +28,14 @@ export const AccountKind = onePasswordPlugin.thing("item", { version: 1, ticks: 
 export type AccountId = IdOf<typeof AccountKind>;
 export const AccountId = str<AccountId>();
 
-export const SecretsApp = onePasswordPlugin.app("app");
+/** The Secrets page's place in the coding app, one per Pi. It holds nothing: `Page` below answers only the owner. */
+export const SecretsKind = onePasswordPlugin.thing("secrets", {
+	version: 1,
+	input: obj({}),
+	ticks: { open: { label: messages.message("openPage"), for: "people", gives: [], atLeast: admin } },
+	seed: { name: "Secrets", input: {} },
+});
+export const SecretsView = onePasswordPlugin.view("secrets");
 
 /** 1Password's ids: never read as an option of `op`. */
 const OpId = str({ pattern: "^[A-Za-z0-9]{10,64}$" });

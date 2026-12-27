@@ -15,7 +15,7 @@ import {
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { admitOwner, ServerRuntime, serveRequestTypes, thingServer } from "@earendil-works/pi-roam/v1/server";
-import { AccountKind, Allow, Page, Use, UseItem } from "./contract.ts";
+import { AccountKind, Allow, Page, SecretsKind, Use, UseItem } from "./contract.ts";
 import { serveKeeper } from "./keeper.ts";
 import { messages } from "./messages.ts";
 import { Keeper } from "./own.server.ts";
@@ -30,6 +30,7 @@ const notOpen = () => invalid("args", "onepassword: the question is no longer op
 export default defineFacet((host, self) => {
 	serveRequestTypes(self, [UseItem]);
 	thingServer(host, AccountKind, { implement: () => ({}) });
+	thingServer(host, SecretsKind, { implement: () => ({}) });
 	serveKeeper(host);
 
 	contribute(host, onePasswordPlugin.id("reader"), (self) => {
