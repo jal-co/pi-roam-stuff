@@ -20,6 +20,7 @@ import {
 	SessionId,
 	type Static,
 	str,
+	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -130,6 +131,9 @@ export const SessionPulls = sidebarPlugin.remote("pulls", {
 export const Repo = obj({ key: str(), name: str(), score: int({ min: 0 }) });
 export type Repo = Static<typeof Repo>;
 
+/** How much work in one repository settles a session there: three changed files, or going there six times. */
+export const SETTLED = 12;
+
 /** A folder an agent worked in, and how much it says about where the work is. */
 export const Visit = obj({ folder: str({ max: 1000 }), weight: int({ min: 1 }) });
 export type Visit = Static<typeof Visit>;
@@ -146,12 +150,16 @@ export const Look = obj({
 });
 export type Look = Static<typeof Look>;
 
+/** A folder on a machine. */
+export const Checkout = obj({ machine: MachineId, folder: str() });
+export type Checkout = Static<typeof Checkout>;
+
 /**
  * The repositories a session works in, the likeliest first, and the one it settled in (`home`, one row or none): the
  * first it did real work in, which it keeps. Its worker says which folders it saw.
  */
 export const SessionRepos = sidebarPlugin.remote("repos", {
-	version: 2,
+	version: 3,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
 	admission: obj({}),
@@ -160,5 +168,27 @@ export const SessionRepos = sidebarPlugin.remote("repos", {
 		visited: method(obj({ visits: arr(Visit, { max: 20 }), machine: MachineId })),
 		/** Asks its machine about its checkout; `null`: in none, or the machine is out of reach. */
 		look: method(obj({}), nullable(Look)),
+		/** The main checkout of repository `key` as the session's machine has it; `null`: gone, or out of reach. */
+		checkout: method(obj({ key: str() }), nullable(Checkout)),
+	},
+});
+
+/** A repository the owner added, and its main checkout: listed with no chats too, until it is removed. */
+export const Project = obj({ key: str(), name: str(), machine: MachineId, folder: str() });
+export type Project = Static<typeof Project>;
+
+/** The added repositories, for the owner; `workspace`: where their machines are reached from. */
+export const Projects = sidebarPlugin.remote("projects", {
+	version: 1,
+	params: { workspace: WorkspaceId },
+	hostAddress: () => Server(),
+	admission: obj({}),
+	state: { projects: listOf(Project) },
+	methods: {
+		/** Adds the repository a folder is in; answers its `key`, `null`: it is in none, or out of reach. */
+		add: method(obj({ machine: MachineId, folder: str({ max: 1000 }) }), nullable(str())),
+		remove: method(obj({ key: str() })),
+		/** Its main checkout, if it is still there. */
+		checkout: method(obj({ key: str() }), nullable(Checkout)),
 	},
 });

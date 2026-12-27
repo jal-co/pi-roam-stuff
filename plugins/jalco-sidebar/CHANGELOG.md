@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- The + on Repositories adds a project: pick a folder on any of your machines. It stays in the list with no chats too, until
+  you remove it.
+- A + on each repository starts a chat in its main checkout. Chats is gone: what was in it is under No project, in the same
+  list and with a + of its own.
 - The rows other plugins put above the sessions stand together, without gaps.
 - It draws with the Components plugin, which has to be installed first.
 - The Home page plugin can show a session's repository.

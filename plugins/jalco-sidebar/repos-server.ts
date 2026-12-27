@@ -17,30 +17,27 @@ import {
 	str,
 } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
-import { type ExecutionEnv, Things } from "@earendil-works/pi-roam/v1/server";
+import { admitOwner, type ExecutionEnv, Things } from "@earendil-works/pi-roam/v1/server";
 import { MachineConnections, reachMachine } from "@earendil-works/pi-roam/v1/server/environments";
-import { Repo, SessionRepos } from "./contract.ts";
+import { Checkout, Project, Projects, Repo, SessionRepos, SETTLED } from "./contract.ts";
 import { LOOK } from "./look-script.ts";
 import { threadsPlugin } from "./stored.ts";
 import { admitPresent } from "./pulls-server.ts";
 import { type Found, lookOf, repoOf } from "./visits.ts";
 
-/** Where in its home repository a session last worked. */
-const Place = obj({ machine: MachineId, folder: str() });
-
-/** How much work in one repository settles a session there: three changed files, or going there six times. */
-const SETTLED = 12;
-
 /** Every session's repositories. It checks no caller: `SessionRepos` does. */
 export const RepoStore = threadsPlugin.local("repo-store", {
-	version: 1,
+	version: 2,
 	params: {},
 	members: {
 		repos: queries(Repo, { ofSession: obj({ session: SessionId }) }),
 		home: queries(Repo, { ofSession: obj({ session: SessionId }) }),
 		/** Adds what was seen; the first repository to reach `SETTLED` becomes the session's home, for good. */
 		add: method(obj({ session: SessionId, machine: MachineId, repos: arr(obj({ repo: Repo, top: str() })) })),
-		place: method(obj({ session: SessionId }), nullable(Place)),
+		/** Where in its home repository a session last worked. */
+		place: method(obj({ session: SessionId }), nullable(Checkout)),
+		/** Where in repository `key` it last worked. */
+		placeIn: method(obj({ session: SessionId, key: str() }), nullable(Checkout)),
 		/** The repository its row is under: its home, else the likeliest. */
 		top: method(obj({ session: SessionId }), nullable(obj({ key: str(), name: str() }))),
 		forget: method(obj({ session: SessionId })),
@@ -60,6 +57,31 @@ const Homes = threadsPlugin.table("homes", {
 	key: ["session"],
 });
 
+/** The added repositories. It checks no caller: `Projects` does. */
+const ProjectStore = threadsPlugin.local("project-store", {
+	version: 1,
+	params: {},
+	members: {
+		projects: queries(Project, { all: obj({}) }),
+		get: method(obj({ key: str() }), nullable(Project)),
+		put: method(Project),
+		remove: method(obj({ key: str() })),
+	},
+});
+
+const Added = threadsPlugin.table("projects", {
+	version: 1,
+	columns: { key: str(), name: str(), machine: str<MachineId>(), folder: str() },
+	key: ["key"],
+});
+
+/** Where a session last worked in each repository, settled there or not. */
+const Places = threadsPlugin.table("places", {
+	version: 1,
+	columns: { session: SessionId, key: str(), machine: str<MachineId>(), folder: str() },
+	key: ["session", "key"],
+});
+
 /**
  * The folder's shared git folder, its checkout, then its origin. The folder comes as an argument, never in the script's text; one
  * that is gone (a removed worktree) is told by the nearest folder above it.
@@ -71,6 +93,14 @@ c=$(git -C "$d" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) |
 printf '%s\\n' "$c"
 git -C "$d" rev-parse --show-toplevel 2>/dev/null || echo
 git -C "$d" remote get-url origin 2>/dev/null || true`;
+
+/** The main checkout of the one at `$1`; the one itself where a bare repository has no main one. */
+const MAIN = `cd -- "$1" 2>/dev/null || exit 0
+c=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
+if [ "$(git rev-parse --path-format=absolute --git-dir)" = "$c" ] || [ "$(git --git-dir="$c" config --bool core.bare)" = true ]
+then git rev-parse --show-toplevel
+else git worktree list --porcelain | sed -n '1s/^worktree //p'
+fi`;
 
 /** What `script` prints about `folder` on `env`'s machine; nothing where it fails. */
 async function ask(env: ExecutionEnv, script: string, folder: string, context: Context): Promise<string> {
@@ -88,10 +118,19 @@ async function ask(env: ExecutionEnv, script: string, folder: string, context: C
 	return ran.ok && ran.value.exitCode === 0 ? out : "";
 }
 
+/** The repository `folder` is in, with its main checkout; asked anew, as a worktree may be gone since. */
+async function mainOf(env: ExecutionEnv, folder: string, machine: MachineId, ctx: Context): Promise<Project | undefined> {
+	const found = repoOf(await ask(env, WHERE, folder, ctx), machine);
+	if (found === undefined) return undefined;
+	const main = (await ask(env, MAIN, found.top, ctx)).trim();
+	return main === "" ? undefined : { key: found.key, name: found.name, machine, folder: main };
+}
+
 export function serveRepos(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(RepoStore, (_params, self) => {
 		const repos = self.table(Repos);
 		const homes = self.table(Homes);
+		const places = self.table(Places);
 		const ofSession = ({ session }: { session: SessionId }) =>
 			query(Repos)
 				.where((c) => eq(c.session, session))
@@ -111,6 +150,7 @@ export function serveRepos(host: FacetHost<PiRoamPrincipal>): void {
 						const { key, name } = repo;
 						const score = ((await tx.get(repos, { session, key }))?.score ?? 0) + repo.score;
 						tx.put(repos, { session, key, name, score });
+						tx.put(places, { session, key, machine, folder: top });
 						scored.push({ key, name, score, top });
 					}
 					const settled = scored.sort((a, b) => b.score - a.score).find(({ score }) => score >= SETTLED);
@@ -126,6 +166,14 @@ export function serveRepos(host: FacetHost<PiRoamPrincipal>): void {
 					const home = await tx.get(homes, { session });
 					return home === undefined ? null : { machine: home.machine, folder: home.folder };
 				}, ctx),
+			placeIn: async ({ session, key }, ctx) =>
+				self.tx(async (tx) => {
+					const place = await tx.get(places, { session, key });
+					if (place !== undefined) return { machine: place.machine, folder: place.folder };
+					// A session from before places were kept.
+					const home = await tx.get(homes, { session });
+					return home?.key === key ? { machine: home.machine, folder: home.folder } : null;
+				}, ctx),
 			top: async ({ session }, ctx) =>
 				self.tx(async (tx) => {
 					const home = await tx.get(homes, { session });
@@ -137,6 +185,7 @@ export function serveRepos(host: FacetHost<PiRoamPrincipal>): void {
 				self.tx(async (tx) => {
 					tx.deleteWhere(repos, (c) => eq(c.session, session));
 					tx.deleteWhere(homes, (c) => eq(c.session, session));
+					tx.deleteWhere(places, (c) => eq(c.session, session));
 					return null;
 				}, ctx),
 		};
@@ -179,8 +228,63 @@ export function serveRepos(host: FacetHost<PiRoamPrincipal>): void {
 					const on = await reachMachine(things, keep.value, session, place.machine, ctx);
 					return on === undefined ? null : (lookOf(await ask(on.env, LOOK, place.folder, ctx)) ?? null);
 				},
+				checkout: async ({ key }, ctx) => {
+					const place = await store.placeIn({ session, key }, ctx);
+					if (place === null) return null;
+					const { machine } = place;
+					const on = await reachMachine(things, keep.value, session, machine, ctx);
+					if (on === undefined) return null;
+					const main = await mainOf(on.env, place.folder, machine, ctx);
+					// Another repository may be above a folder that is gone.
+					return main?.key === key ? { machine, folder: main.folder } : null;
+				},
 			};
 		},
 		{ admit: admitPresent },
+	);
+	host.serve(ProjectStore, (_params, self) => {
+		const added = self.table(Added);
+		return {
+			projects: self.queries(added, { map: (row) => row }, { all: (_args: object) => query(Added).orderBy((c) => c.name, "asc") }),
+			get: ({ key }, ctx) => self.tx(async (tx) => (await tx.get(added, { key })) ?? null, ctx),
+			put: (project, ctx) =>
+				self.tx(async (tx) => {
+					tx.put(added, project);
+					return null;
+				}, ctx),
+			remove: ({ key }, ctx) =>
+				self.tx(async (tx) => {
+					tx.deleteWhere(added, (c) => eq(c.key, key));
+					return null;
+				}, ctx),
+		};
+	});
+	host.serve(
+		Projects,
+		({ workspace }, _principal, _admitted, self) => {
+			const store = self.get(ProjectStore, {});
+			const things = self.get(Things, {});
+			const keep = self.registry(MachineConnections);
+			const find = async ({ machine, folder }: Checkout, ctx: Context) => {
+				const on = await reachMachine(things, keep.value, workspace, machine, ctx);
+				return on === undefined ? undefined : mainOf(on.env, folder, machine, ctx);
+			};
+			return {
+				projects: self.list("projects", [[store.projects.all, {}]]).value,
+				add: async (at, ctx) => {
+					const project = await find(at, ctx);
+					if (project === undefined) return null;
+					await store.put(project, ctx);
+					return project.key;
+				},
+				remove: ({ key }, ctx) => store.remove({ key }, ctx),
+				checkout: async ({ key }, ctx) => {
+					const at = await store.get({ key }, ctx);
+					const now = at === null ? undefined : await find(at, ctx);
+					return now?.key === key ? { machine: now.machine, folder: now.folder } : null;
+				},
+			};
+		},
+		{ admit: admitOwner },
 	);
 }
