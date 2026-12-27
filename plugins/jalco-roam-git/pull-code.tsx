@@ -289,7 +289,7 @@ function FileDiff({
 				<>
 					{file.previous !== undefined && (
 						<p className="px-4 py-2 text-xs text-muted-foreground">
-							Was <span className="font-mono">{file.previous}</span>
+							Was <span className="font-mono wrap-anywhere">{file.previous}</span>
 						</p>
 					)}
 					{loose.length > 0 && (

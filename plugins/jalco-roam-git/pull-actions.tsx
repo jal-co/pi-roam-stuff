@@ -115,7 +115,7 @@ export function Actions({ pull, doing }: PullShown) {
 	const canClose = live && pull.can.update;
 	const choice = pull.state === "open" && pull.can.write && pull.merge.methods.length > 1;
 	return (
-		<div className="flex shrink-0 items-center gap-1.5">
+		<div className="flex max-w-full flex-wrap items-center gap-1.5">
 			{(menu.length > 0 || canClose || choice) && (
 				<Menu>
 					<DropdownMenuTrigger asChild>

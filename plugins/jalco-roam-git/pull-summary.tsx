@@ -65,14 +65,14 @@ function ReviewerFace({ reviewer }: { readonly reviewer: Reviewer }) {
 		<span
 			aria-label={name}
 			className={cn(
-				"inline-flex items-center gap-1.5 rounded-full bg-muted/50 py-0.5 pr-2 pl-0.5",
+				"inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-muted/50 py-0.5 pr-2 pl-0.5",
 				stale && "opacity-60",
 			)}
 			role="img"
 			title={name}
 		>
 			<Avatar actor={actor} className={cn("size-5 ring-2", RINGS[verdict])} />
-			<span className="max-w-32 truncate">{actor.login}</span>
+			<span className="max-w-32 min-w-0 truncate">{actor.login}</span>
 			{Icon === undefined ? (
 				<span className="size-1.5 rounded-full bg-warning" />
 			) : (
@@ -233,7 +233,7 @@ export function Summary({ pull, doing }: PullShown) {
 						) : why === undefined ? (
 							<span className="text-success">Ready</span>
 						) : (
-							<span>{why}</span>
+							<span className="min-w-0 wrap-anywhere">{why}</span>
 						)}
 						{pull.merge.standing === "behind" && pull.can.updateBranch && (
 							<Button

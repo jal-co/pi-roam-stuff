@@ -142,7 +142,7 @@ export function LabelChip({ label }: { readonly label: Label }) {
 			className="inline-block max-w-40 truncate rounded-full px-1.5 text-[11px] leading-[18px]"
 			style={{
 				background: `color-mix(in srgb, ${color} 18%, transparent)`,
-				color: `color-mix(in oklab, ${color} 45%, var(--foreground))`,
+				color: `color-mix(in oklab, ${color} 30%, var(--foreground))`,
 			}}
 			title={label.name}
 		>
