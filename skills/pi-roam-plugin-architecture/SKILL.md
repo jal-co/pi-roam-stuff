@@ -1,6 +1,6 @@
 ---
 name: pi-roam-plugin-architecture
-description: Decide how a Pi Roam plugin is built, from its files and facets to stored data, shared code, agent tools, prompt text and its links to other plugins. Use when starting, splitting, reviewing or restructuring one. For what it draws, use pi-roam-plugin-ui.
+description: Decide how a Pi Roam plugin is built, from its files and facets to stored data, shared code, agent tools, prompt text and its links to other plugins. Use when starting, splitting, reviewing or restructuring one. For what it draws, use pi-roam-plugin-ui and pi-roam-primitives.
 ---
 
 # Pi Roam plugin architecture
@@ -41,6 +41,7 @@ Name each thing the plugin keeps, then take the first match:
 | `own.ts`, `own.<facet>.ts` | what only this plugin's files share | itself |
 | `server.ts`, `worker.ts`, `web.tsx` | registrations and little else | one facet |
 | `messages.ts` | every text a person reads | every facet |
+| `primitives.web.ts` | the names of the shared parts, a copy nobody edits | the page |
 
 - A build bundles all that its imports reach. Server code reached from `contract.ts` ends up in the browser, or fails the build.
 - Give each concept its own file. When a facet file holds logic as well as registrations, move the logic out first, then change it.
@@ -56,6 +57,8 @@ Take the first that fits:
 4. None of these exists: read Pi Roam's page by its `data-*` attributes, in one file, with a comment naming the missing extension point. Observe the smallest element that works and look again at each Pi Roam update.
 
 MUST NOT pass data between plugins through DOM attributes, `window` or a storage key. Nothing types it or tells you when the other side changes it. Each plugin gets its own copy of an imported file, so a plain `createContext` or a module variable is never shared either.
+
+**Controls come from the Primitives plugin.** Three layers draw a page, and each owns one thing: `jalco.primitives` how a part behaves, the person's theme how it looks, your plugin what is there and where. So a plugin has `jalco.primitives` in `requires`, a copy of `primitives.web.ts`, and no buttons, dialogs or menus of its own. A component library bundled into a plugin is what this replaces: no theme reaches it, and each copy ages alone. The `pi-roam-primitives` skill has the wiring.
 
 List in `requires` only a plugin whose running code yours can't work without. A type import or a contribution to a registry is not a requirement: listing it makes people turn on plugins they don't need.
 
@@ -93,9 +96,9 @@ The UI skill says how these look. This is what the code under them needs.
 
 ## 5. Share code
 
-1. Pi Roam has it: use that directly. Don't wrap it to rename it.
+1. Primitives or Pi Roam has it: use that directly. Don't wrap it to rename it.
 2. One plugin needs it: keep it there.
-3. A second plugin needs the same behaviour: move the smallest common part to `shared/`, with its styles, and change both plugins in the same commit. Looking alike is not the same behaviour.
+3. A second plugin needs the same behaviour: move the smallest common part to `shared/`, with its styles, and change both plugins in the same commit. Looking alike is not the same behaviour. If it is a control, it becomes a part of `plugins/primitives` instead.
 
 Labels, permissions, navigation and actions stay in the plugin. MUST NOT import a sibling plugin's files.
 
@@ -152,7 +155,7 @@ Where this differs from his guide, and why:
 | relative imports of `shared/` | also copies with a check | his catalogue installs as one source. Folder plugins don't |
 | an agent guide for every plugin | only for one with tools | agents can already read the README |
 | one-word folder names | for new plugins with tools | a dash only turns into `_` in tool names, and renaming loses stored data |
-| Elanor and Pi's own controls | the repository's own parts, if it has them | the UI skill decides that. The patterns don't depend on it |
+| Elanor and Pi's own controls | the Primitives plugin | one theme then styles every plugin. The patterns don't depend on it |
 | `"default": "off"` | leave it out | it keeps a catalogue from turning on 20 plugins at once |
 
 Left out as his repository's own: icons, the website and its previews, catalogue and release scripts, Bun, issue triage and profiling captures.

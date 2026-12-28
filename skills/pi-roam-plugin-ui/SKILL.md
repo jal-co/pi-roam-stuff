@@ -26,13 +26,15 @@ Opening a view MUST NOT run a command, start a process or change the object. Peo
 
 ## 2. Choose the control
 
-1. The repository has parts of its own: use them. In `pi-roam-stuff` that is `plugins/primitives`, whose `Dialog`, `Menu` and `Popover` already do step 3, and which the person's theme styles. Two looks in one pane are worse than either one.
-2. It has none: use what `@earendil-works/pi-roam/v1/web` exports (`TitleRow`, `RowList` and its rows, `SearchField`, `ConfirmPopover`, `ErrorLine`, `NotAvailable`), then `@earendil-works/elanor-react`.
-3. Neither fits: write it inside the plugin. Extract it when a second plugin needs the same behaviour, and move both in that change. Looking alike is no reason to share.
+1. The plugin can require `jalco.primitives`: draw with it. The `pi-roam-primitives` skill says which part and how. Its `Dialog`, `Menu` and `Popover` already do step 3, and the person's theme styles them. Every plugin in `pi-roam-stuff` does this.
+2. It has to work alone, or its repository has other parts: use those parts, else what `@earendil-works/pi-roam/v1/web` exports (`TitleRow`, `RowList` and its rows, `SearchField`, `ConfirmPopover`, `ErrorLine`, `NotAvailable`), then `@earendil-works/elanor-react`.
+3. Neither fits: write it inside the plugin. Two looks in one pane are worse than either one, so match what stands around it. Extract it when a second plugin needs the same behaviour, and move both in that change. Looking alike is no reason to share.
 
 Leave out a heading that repeats the pane's tab.
 
 ## 3. Wire it to the page
+
+The first two rows are done for you by Primitives. MUST NOT do them again around its parts.
 
 | It has | It MUST | Because |
 | --- | --- | --- |

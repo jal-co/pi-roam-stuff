@@ -4,8 +4,8 @@ Version 0.3, checked against Pi Roam 1.12.0. It covers the plugins of this repos
 meet it yet. All of them draw with the shared parts.
 
 People run many plugins on one page, from people who never spoke to each other. This spec holds only what makes them clash
-there. How to build a plugin well is in the skills on [its interface](../skills/pi-roam-plugin-ui/SKILL.md) and
-[its architecture](../skills/pi-roam-plugin-architecture/SKILL.md).
+there. How to build a plugin well is in the skills on [its architecture](../skills/pi-roam-plugin-architecture/SKILL.md),
+[its interface](../skills/pi-roam-plugin-ui/SKILL.md) and [the shared parts](../skills/pi-roam-primitives/SKILL.md).
 
 ## Who owns what
 

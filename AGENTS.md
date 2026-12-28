@@ -17,7 +17,7 @@ Plugins for Pi Roam: one folder each under `plugins/`, and the build of their la
 - **Stored data.** A change to a stored schema, even an optional field, needs its version bumped and `migrate` to take the
   old one, or the plugin won't load. Check this again right before an apply.
 - **`package.json`.** Leave out `peerDependencies` and `dependencies`: a changed one puts a folder plugin in "needs install".
-- **The parts.** Draw with `plugins/primitives` (`jalco.primitives`): have it in `requires`, and the plugin in the
+- **The parts.** Read `skills/pi-roam-primitives/SKILL.md`. Draw with `plugins/primitives` (`jalco.primitives`): have it in `requires`, and the plugin in the
   `primitives.web.ts` line of `shared/copy.mjs`. A part two plugins need and it lacks goes in there, with a plain look, a test
   and Pierre Dark's look in `plugins/pierre-theme/primitives.ts`. Its names and attributes are a promise to themes.
 - **Layout classes.** A plugin's Tailwind classes are for its layout and its own surfaces, never a part's look. List the plugin
