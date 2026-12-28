@@ -1,4 +1,4 @@
-// Copies what several plugins share, and isn't drawn with the kit, into each: a plugin is installed as one folder and can't
+// Copies what several plugins share into each: a plugin is installed as one folder and can't
 // import from beside it. Change a file here, never its copies, and run `node shared/copy.mjs`; `--check` only compares.
 import { copyFileSync, readFileSync } from "node:fs";
 
