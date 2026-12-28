@@ -11,6 +11,7 @@
 | Checklist | `plugins/checklist` | [utsengar/pi-roam-checklist](https://github.com/utsengar/pi-roam-checklist) by Utkarsh Sengar, changed and renamed | MIT (`LICENSE` in the folder) |
 | Shared code | `shared` | Pane closing, the sidebar slot and the test helpers from [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo | MIT (`LICENSE` in the folder) |
 | The plugin UI skill | `skills/pi-roam-plugin-ui` | Adapted from [Designing Pi Roam plugins](https://rcarmo.github.io/pi-roam-plugins/design/) by Rui Carmo | MIT |
+| The plugin architecture skill | `skills/pi-roam-plugin-architecture` | Follows the guides of [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo | MIT |
 | Subscriptions | `plugins/subscriptions` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder, and `KINTSUGI-LICENSE.txt` by Lucas Meijer for the usage adapters) |
 | Office | `plugins/office` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder) |
 | PowerToys | `plugins/powertoys` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder) |

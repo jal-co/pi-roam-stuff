@@ -63,7 +63,8 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Roam Secrets](plugins/roam-secrets) | An agent asks for a password or token and uses it without seeing it | [haytham](https://github.com/haytham818/pi-roam-plugins) |
 
 [`ui/`](ui) is the shadcn/ui kit they are all drawn with, and [`shared/`](shared) the code several of them have a copy
-of. [`skills/`](skills) has what I have agents read before they draw anything in a plugin.
+of. [`skills/`](skills) has what I have agents read before they build a
+plugin or draw anything in one.
 
 ## Setup
 
