@@ -1,7 +1,7 @@
 // On a real server with real session workers and the test model: a run's end, a failure and a request each alert once, a
 // chat that is looked at says so, and only the owner's pages are heard.
 import assert from "node:assert/strict";
-import { appendFile, glob, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { appendFile, cp, glob, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { connect, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -151,6 +151,29 @@ return JSON.stringify(await Promise.all([run("(trap '' TERM; sleep 50; echo > la
 		if (call.includes("started")) assert.match(told, /started[\s\S]*was stopped: for 7 seconds/);
 	}
 	assert.ok(Date.now() - started < 45_000);
+});
+
+it("keeps an eye on a command that runs while the plugin is reloaded", async () => {
+	reader?.destroy();
+	await t.close(context);
+	t = await testServer({ plugins: [TEST_MODEL_PROVIDER] }, context);
+	const plugin = join(t.userRoot, "alerts");
+	await cp(ROOT, plugin, { recursive: true, filter: (path) => !/\/(node_modules|test)$/.test(path) });
+	await t.apply(context);
+	if (process.platform !== "darwin") reader = await readSocket(t.dataDir);
+	owner = await machineOwner(t, context);
+	pi = await t.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
+	const one = await session("Reloaded", [bash("echo started > here.txt; sleep 14; echo finished"), "Done."]);
+	await say(one);
+	await new Promise((done) => setTimeout(done, 2000));
+	const source = await readFile(join(plugin, "idle.ts"), "utf8");
+	await writeFile(join(plugin, "idle.ts"), source.replace("This command was idle", "Reloaded: this command was idle"));
+	const { steps } = await t.apply(context);
+	assert.match(JSON.stringify(steps), /"changed":\["alerts"\]/);
+	reader?.destroy();
+	if (process.platform !== "darwin") reader = await readSocket(t.dataDir);
+	await until(async () => (await finished()).length > 0);
+	assert.match(await toolResult(one), /finished[\s\S]*idle for over 4 seconds/);
 });
 
 const finished = async () => (await lines()).filter((line) => "show" in line && line.show.subtitle === "Finished");

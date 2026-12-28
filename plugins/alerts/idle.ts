@@ -25,8 +25,12 @@ type Watched = {
 
 type Idle = { readonly ms: number; readonly env: ExecutionEnv; readonly pids: readonly string[]; readonly own: boolean };
 
+/** Kept by the session's own process: a reload of the plugin must not lose the commands that run. */
+const RUNNING = Symbol.for("jalco.alerts.running");
+const kept: typeof globalThis & { [RUNNING]?: Map<TaskId, Watched> } = globalThis;
+
 export class IdleCommands {
-	readonly #watched = new Map<TaskId, Watched>();
+	readonly #watched = (kept[RUNNING] ??= new Map());
 
 	readonly hooks = [
 		hook(ToolTask, {
