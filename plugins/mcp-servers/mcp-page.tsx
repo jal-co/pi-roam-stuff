@@ -5,6 +5,7 @@ import { Fragment, useMemo, useState } from "react";
 import { isExecutor } from "./executor.ts";
 import { AppRow, appFound, ExecutorRefresh, useExecutorApps } from "./executor-apps.tsx";
 import { ErrorLine, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Loading, SearchIcon, XIcon } from "./kit/kit.js";
+import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { PiServerRow, SERVER_READ, toolsOf } from "./pi-servers.tsx";
 import { searched } from "./search.ts";
@@ -22,13 +23,23 @@ export function McpPage() {
 						<Servers pi={pi.held.data.info.workspace} />
 					) : (
 						<>
-							<h1 className="text-lg font-semibold">{t("title")}</h1>
+							<Title />
 							{pi.kind === "loading" ? <Loading>{t("loading")}</Loading> : pi.kind === "failed" ? <ErrorLine text={pi.error} /> : <p className="text-muted-foreground">{t("noAccess")}</p>}
 						</>
 					)}
 				</div>
 			</div>
 		</div>
+	);
+}
+
+function Title() {
+	const { t } = useMessages(messages);
+	return (
+		<h1 className="me-auto flex items-center gap-2 text-lg font-semibold">
+			<McpIcon size={20} />
+			{t("title")}
+		</h1>
 	);
 }
 
@@ -60,7 +71,7 @@ function Servers({ pi }: { readonly pi: WorkspaceId }) {
 	return (
 		<>
 			<header className="flex flex-wrap items-center gap-3">
-				<h1 className="me-auto text-lg font-semibold">{t("title")}</h1>
+				<Title />
 				{refresh ? <ExecutorRefresh asking={asking} readAt={readAt} refresh={refresh} /> : null}
 				<InputGroup className="sm:w-72">
 					<InputGroupAddon>
