@@ -11,6 +11,7 @@
 - The numbers of a model can be selected and copied. The first read says that it is loading, where it showed grey boxes.
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
+- Its cards are Primitives parts too, so a theme reaches them.
 - On a narrow page the dates under a chart no longer run into each other.
 
 ## [0.1.0]

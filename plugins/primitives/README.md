@@ -11,6 +11,8 @@ theme says how they look. Without a theme for them they look like Pi Roam.
 | `Menu`, `Popover`                                                                    | Back closes them, also when the plugin holds them open. Their keys don't reach the page                            |
 | `Tooltip`, `HoverCard`                                                               | A word or a closer look on hover and focus. Touch never shows them                                                 |
 | `Tabs`, `Collapsible`, `Command`                                                     | Arrows and typing move through them                                                                                |
+| `Card`, `Steps`                                                                      | A box around what belongs together, and what is done, under way and still to do                                     |
+| `Request`                                                                            | What an agent asks: in the chat, or standing on the message box. What it is about scrolls when it is long           |
 | `Item`, `Rail`                                                                       | Rows of a list, and rows of Pi Roam's sidebar                                                                      |
 | `Badge`, `Alert`, `ErrorLine`, `Empty`, `Loading`, `Spinner`, `Skeleton`, `Progress` | What state something is in, read out where it matters                                                              |
 | `Separator`, `Kbd`                                                                   | A line, and a key                                                                                                  |
@@ -69,7 +71,7 @@ Every part has its name in `data-primitive`. `primitives.web.ts` lists the names
 ```
 
 A theme that only changes Pi Roam's `--semantic-*` tokens needs none of this: the plain look is made of them.
-[`primitives.css`](primitives.css), [`fields.css`](fields.css) and [`display.css`](display.css) are that look, and [`../pierre-theme/primitives.ts`](../pierre-theme/primitives.ts) a whole
+[`primitives.css`](primitives.css), [`fields.css`](fields.css), [`cards.css`](cards.css) and [`display.css`](display.css) are that look, and [`../pierre-theme/primitives.ts`](../pierre-theme/primitives.ts) a whole
 other one.
 
 ## Changes

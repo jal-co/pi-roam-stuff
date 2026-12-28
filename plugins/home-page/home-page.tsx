@@ -18,7 +18,7 @@ import { OpenSessions, RecentSessions } from "./contract.ts";
 import { type CommandSays, FromCommand } from "./from-command.ts";
 import { PlusIcon } from "./drawn/icons.js";
 import { useNow } from "./use-now.ts";
-import { Button, Empty, ErrorLine, Skeleton } from "./primitives.web.ts";
+import { Button, Card, Empty, ErrorLine, Skeleton } from "./primitives.web.ts";
 import { Heading, Project, ROW } from "./rows.tsx";
 import { type Session, standingOf, type Wait } from "./standing.ts";
 import { useRequests } from "./use-requests.ts";
@@ -113,7 +113,8 @@ function Waiting({ waiting, projectOf }: { readonly waiting: readonly Wait[]; re
 	const [all, setAll] = useState(false);
 	if (waiting.length === 0)
 		return (
-			<section aria-label="Waiting for you" className="flex min-h-60 rounded-xl border bg-card/40">
+			<Card.Root asChild flush variant="quiet">
+			<section aria-label="Waiting for you" className="min-h-60">
 				<Empty.Root>
 						<Empty.Media className="size-auto bg-transparent [&>svg]:size-14">
 							<PiMark size={56} />
@@ -123,10 +124,12 @@ function Waiting({ waiting, projectOf }: { readonly waiting: readonly Wait[]; re
 					
 				</Empty.Root>
 			</section>
+			</Card.Root>
 		);
 	const shown = all ? waiting : waiting.slice(0, MOST_WAITING);
 	return (
-		<section aria-label="Waiting for you" className="rounded-xl border bg-card/40 p-2">
+		<Card.Root asChild className="p-2" flush variant="quiet">
+		<section aria-label="Waiting for you">
 			<h2 className="px-3 pt-2 pb-1 text-sm text-muted-foreground">Waiting for you</h2>
 			<ul>
 				{shown.map((wait) => (
@@ -147,6 +150,7 @@ function Waiting({ waiting, projectOf }: { readonly waiting: readonly Wait[]; re
 				</Button>
 			)}
 		</section>
+		</Card.Root>
 	);
 }
 

@@ -1,0 +1,184 @@
+/* Cards, what an agent asks for, and steps, in Pi Roam's look. */
+@layer primitives.base, primitives.theme;
+
+@layer primitives.base {
+	[data-primitive="card"],
+	[data-primitive="request"] {
+		display: flex;
+		flex-direction: column;
+		gap: var(--semantic-dimension-space-gap-medium);
+		min-inline-size: 0;
+		margin: 0;
+		border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+		border-radius: var(--semantic-dimension-radius-medium);
+		background: var(--semantic-color-background-surface);
+		color: var(--semantic-color-text-primary);
+		padding: var(--semantic-dimension-space-padding-large);
+		font: var(--semantic-typography-ui-primary);
+		list-style: none;
+	}
+
+	[data-primitive="card"][data-size="small"] {
+		gap: var(--semantic-dimension-space-gap-small);
+		padding: var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-medium);
+	}
+
+	[data-primitive="card"][data-variant="quiet"] {
+		background: color-mix(in oklab, var(--semantic-color-background-surface) 40%, transparent);
+	}
+
+	[data-primitive="card"][data-variant="outline"] {
+		border-color: var(--semantic-color-border-primary);
+		background: transparent;
+	}
+
+	/* Its rows are cut to its corners. */
+	[data-primitive="card"][data-flush] {
+		gap: 0;
+		overflow: hidden;
+		padding: 0;
+	}
+
+	[data-primitive="card-header"],
+	[data-primitive="request-header"] {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--semantic-dimension-space-gap-small);
+		min-inline-size: 0;
+	}
+
+	[data-primitive="card-title"],
+	[data-primitive="request-title"] {
+		margin: 0;
+		font: var(--semantic-typography-ui-label);
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
+	}
+
+	[data-primitive="card-description"],
+	[data-primitive="request-description"],
+	[data-primitive="request-header"] {
+		margin: 0;
+		color: var(--semantic-color-text-secondary);
+		overflow-wrap: anywhere;
+	}
+
+	[data-primitive="request-header"] {
+		font: var(--semantic-typography-ui-secondary);
+	}
+
+	[data-primitive="request-header"] svg {
+		flex-shrink: 0;
+		inline-size: 1rem;
+		block-size: 1rem;
+	}
+
+	[data-primitive="card-footer"],
+	[data-primitive="request-footer"] {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--semantic-dimension-space-gap-small);
+	}
+
+	[data-primitive="request-body"] {
+		display: flex;
+		flex-direction: column;
+		gap: var(--semantic-dimension-space-gap-medium);
+		inline-size: 100%;
+		min-inline-size: 0;
+		color: var(--semantic-color-text-primary);
+		font: var(--semantic-typography-ui-primary);
+	}
+
+	[data-primitive="request-quote"] {
+		max-block-size: 12rem;
+		overflow-y: auto;
+		margin: 0;
+		border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+		border-radius: var(--semantic-dimension-radius-small);
+		color: var(--semantic-color-text-secondary);
+		padding: var(--semantic-dimension-space-padding-small);
+		font: var(--semantic-typography-ui-secondary);
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
+		-webkit-user-select: text;
+		user-select: text;
+	}
+
+	[data-primitive="request-quote"][data-code] {
+		color: var(--semantic-color-text-primary);
+		font-family: var(--semantic-font-family-code);
+	}
+
+	/* On the message box, whose edge closes it below. */
+	[data-primitive="request"][data-docked] {
+		border: 0;
+		border-radius: var(--dock-radius, var(--semantic-dimension-radius-large))
+			var(--dock-radius, var(--semantic-dimension-radius-large)) 0 0;
+		box-shadow: inset 0 0 0 1px var(--semantic-color-border-secondary);
+		padding: 0;
+	}
+
+	[data-primitive="request-scroll"] {
+		display: flex;
+		flex-direction: column;
+		gap: var(--semantic-dimension-space-gap-medium);
+		min-block-size: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: var(--semantic-dimension-space-padding-large);
+	}
+
+	/* What is in it scrolls, rather than being pressed together. */
+	[data-primitive="request-scroll"] > * {
+		flex-shrink: 0;
+	}
+
+	[data-primitive="steps"] {
+		display: flex;
+		flex-direction: column;
+		gap: var(--semantic-dimension-space-gap-small);
+		margin: 0;
+		padding: 0;
+		font: var(--semantic-typography-ui-primary);
+		list-style: none;
+	}
+
+	[data-primitive="step"] {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--semantic-dimension-space-gap-small);
+		min-inline-size: 0;
+	}
+
+	[data-primitive="step-words"] {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* As tall as a line of its words, so that it stands beside the first. */
+	[data-primitive="step-mark"] {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		block-size: 1lh;
+	}
+
+	[data-primitive="step-mark"] svg {
+		inline-size: 1rem;
+		block-size: 1rem;
+	}
+
+	[data-primitive="step"][data-state="done"],
+	[data-primitive="step-mark"]:is([data-state="done"], [data-state="waiting"]) {
+		color: var(--semantic-color-text-secondary);
+	}
+
+	[data-primitive="step"][data-state="current"] > [data-primitive="step-words"] {
+		font-weight: var(--semantic-font-weight-ui-selected);
+	}
+}

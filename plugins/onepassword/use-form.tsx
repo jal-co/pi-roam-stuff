@@ -3,7 +3,7 @@ import type { Static } from "@earendil-works/pi-roam/v1";
 import { type RequestFormProps, useAction, useHeld, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { Allow, type HowLong, type UseItem } from "./contract.ts";
 import { KeyRoundIcon } from "./drawn/icons.js";
-import { Button, ErrorLine } from "./primitives.web.ts";
+import { Button, ErrorLine, Request } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type Props = RequestFormProps<Static<typeof UseItem.input>, Static<typeof UseItem.answer>>;
@@ -24,7 +24,7 @@ export function UseForm({ request, input, canAnswer, refreshing, pending, failed
 	};
 	return (
 		<div data-ask-dock="" data-secret-use="" data-ui="onepassword" style={{ display: "contents" }}>
-			<div className="flex w-full min-w-0 flex-col gap-3 font-sans text-sm text-foreground">
+			<Request.Body>
 				<ErrorLine text={action.error ?? (failed ? t("failed") : undefined)} />
 				{/* One item is named above, by the request's title. */}
 				<ul className="flex min-w-0 flex-col gap-1">
@@ -36,19 +36,14 @@ export function UseForm({ request, input, canAnswer, refreshing, pending, failed
 						</li>
 					))}
 				</ul>
-				<p className="wrap-anywhere text-muted-foreground">{input.reason}</p>
-				<pre
-					aria-label={t("command")}
-					className="max-h-48 overflow-y-auto rounded-md border p-3 font-mono text-xs whitespace-pre-wrap wrap-anywhere"
-					role="region"
-					tabIndex={0}
-				>
+				<Request.Description>{input.reason}</Request.Description>
+				<Request.Quote aria-label={t("command")} code>
 					{input.command}
-				</pre>
+				</Request.Quote>
 				{me !== undefined && !owner ? (
 					<p className="text-muted-foreground">{t("onlyOwner")}</p>
 				) : (
-					<div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
+					<Request.Footer className="max-sm:grid max-sm:grid-cols-2">
 						<Button className="sm:mr-auto" disabled={busy} onClick={() => void decline()} variant="ghost">
 							{t("decline")}
 						</Button>
@@ -61,9 +56,9 @@ export function UseForm({ request, input, canAnswer, refreshing, pending, failed
 						<Button disabled={busy || held === undefined} onClick={allow("once")}>
 							{t("once")}
 						</Button>
-					</div>
+					</Request.Footer>
 				)}
-			</div>
+			</Request.Body>
 		</div>
 	);
 }

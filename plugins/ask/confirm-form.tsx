@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { Confirm } from "./contract.ts";
 import { Docked } from "./docked.tsx";
 import { cn } from "./cn.ts";
-import { Button, ErrorLine, Spinner } from "./primitives.web.ts";
+import { Button, ErrorLine, Request, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type Props = RequestFormProps<Static<typeof Confirm.input>, Static<typeof Confirm.answer>>;
@@ -19,14 +19,14 @@ export function ConfirmForm(props: Props) {
 			label={t("confirmTitle")}
 			withNote={(answer, note) => ({ ...answer, note })}
 			sheet={(form, hint) => (
-				<div className="flex flex-col gap-4 font-sans text-sm text-foreground">
+				<Request.Body className="gap-4">
 					<div className="flex flex-col gap-1">
-						<p className="font-medium text-pretty wrap-anywhere">{form.input.title}</p>
-						{form.input.message && <p className="whitespace-pre-wrap text-muted-foreground wrap-anywhere">{form.input.message}</p>}
-						{form.why && <p className="whitespace-pre-wrap text-muted-foreground wrap-anywhere">{form.why}</p>}
+						<Request.Title asChild size="small"><p>{form.input.title}</p></Request.Title>
+						{form.input.message && <Request.Description asChild><p className="whitespace-pre-wrap">{form.input.message}</p></Request.Description>}
+						{form.why && <Request.Description asChild><p className="whitespace-pre-wrap">{form.why}</p></Request.Description>}
 					</div>
 					<ConfirmActions {...form} hint={hint} />
-				</div>
+				</Request.Body>
 			)}
 		>
 			<div className="contents" data-ui="ask">
@@ -44,7 +44,7 @@ function ConfirmActions({ canAnswer, refreshing, pending, failed, answer, declin
 	return (
 		<div className="flex flex-col gap-2 font-sans">
 			<ErrorLine text={failed ? t("failed") : undefined} />
-			<div className="flex items-center justify-end gap-2">
+			<Request.Footer>
 				<Button className={cn("text-muted-foreground", !hint && "mr-auto")} disabled={disabled} onClick={() => void decline()} title={t("skipHint")} variant="ghost">
 					{t("skip")}
 				</Button>
@@ -56,7 +56,7 @@ function ConfirmActions({ canAnswer, refreshing, pending, failed, answer, declin
 					{pending ? <Spinner /> : null}
 					{t("yes")}
 				</Button>
-			</div>
+			</Request.Footer>
 		</div>
 	);
 }

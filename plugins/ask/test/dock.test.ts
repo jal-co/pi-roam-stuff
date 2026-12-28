@@ -12,7 +12,7 @@ import { AgentConversation, ROOT_MAIN, SessionWorkspace } from "@earendil-works/
 import { BROWSER_SKIP, callAnswer, ids, openPage, owner as machineOwner, TEST_MODEL_PROVIDER, testModelProvider } from "@earendil-works/pi-roam/v1/testing";
 
 const SLOT = "[data-jalco-ask-slot]";
-const SHEET = `document.querySelector("${SLOT} > section:not([data-leaving])")`;
+const SHEET = `document.querySelector("${SLOT} > [data-primitive=request]:not([data-leaving])")`;
 
 it("a form comes out of the composer, takes its words as a note and goes back down", { skip: BROWSER_SKIP, timeout: 120_000 }, async () => {
 	const folder = await mkdtemp(join(tmpdir(), "ask-dock-"));

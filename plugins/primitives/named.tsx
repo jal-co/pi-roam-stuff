@@ -7,7 +7,7 @@ export function named<Props extends object>(name: string, Part: ComponentType<Pr
 	return (props: Props): ReactElement => <Part {...props} data-primitive={name} />;
 }
 
-type Tag = "button" | "div" | "fieldset" | "kbd" | "legend" | "li" | "p" | "span" | "ul";
+type Tag = "button" | "div" | "fieldset" | "kbd" | "legend" | "li" | "ol" | "p" | "span" | "ul";
 
 /** An element with its name, or its one child with it. `fixed` is what it has unless it is given another. */
 export function box<Element extends Tag>(name: string, tag: Element, fixed?: ComponentProps<Element>) {

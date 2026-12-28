@@ -2,7 +2,7 @@
 import { type Static } from "@earendil-works/pi-roam/v1";
 import type { RequestFormProps } from "@earendil-works/pi-roam/v1/web";
 import type { ApprovalAsk } from "./contract.ts";
-import { Button, ErrorLine } from "./primitives.web.ts";
+import { Button, ErrorLine, Request } from "./primitives.web.ts";
 
 type Props = RequestFormProps<Static<typeof ApprovalAsk.input>, Static<typeof ApprovalAsk.answer>>;
 
@@ -11,15 +11,15 @@ export function ApprovalForm({ input, canAnswer, refreshing, pending, failed, an
 	const disabled = pending || refreshing;
 	return (
 		<div data-ask-dock="" data-ui="command" style={{ display: "contents" }}>
-			<div className="flex w-full flex-col gap-3 font-sans text-sm text-foreground">
+			<Request.Body>
 				<ErrorLine text={failed ? "That didn't go through. Try again." : undefined} />
-				{input.about && <p className="whitespace-pre-wrap text-muted-foreground wrap-anywhere select-text">{input.about}</p>}
+				{input.about && <Request.Description className="whitespace-pre-wrap select-text">{input.about}</Request.Description>}
 				{input.commits && input.commits.length > 0 && <p className="font-mono text-xs text-muted-foreground wrap-anywhere select-text">{input.commits.join(", ")}</p>}
-				<div className="flex items-center justify-end gap-2">
+				<Request.Footer>
 					<Button disabled={disabled} variant="outline" onClick={() => void decline()}>Not now</Button>
 					<Button disabled={disabled} onClick={() => void answer({})}>Approve</Button>
-				</div>
-			</div>
+				</Request.Footer>
+			</Request.Body>
 		</div>
 	);
 }

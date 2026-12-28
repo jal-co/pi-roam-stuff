@@ -6,6 +6,7 @@ import {
 	Alert,
 	Badge,
 	Button,
+	Card,
 	Checkbox,
 	Collapsible,
 	Command,
@@ -24,10 +25,12 @@ import {
 	Progress,
 	Radio,
 	Rail,
+	Request,
 	Select,
 	Separator,
 	Skeleton,
 	Spinner,
+	Steps,
 	Switch,
 	Tabs,
 	Textarea,
@@ -268,6 +271,97 @@ export function Overlays() {
 					</HoverCard.Trigger>
 					<HoverCard.Content>A closer look. Touch never shows it.</HoverCard.Content>
 				</HoverCard.Root>
+			</Shown>
+		</>
+	);
+}
+
+export function Cards() {
+	const [pick, setPick] = useState("tonight");
+	return (
+		<>
+			<Shown
+				names="card card-header card-title card-description card-footer"
+				says="data-variant, data-size, data-flush"
+			>
+				<div className={styles.stack}>
+					<Card.Root>
+						<Card.Header>
+							<Card.Title>Orders today</Card.Title>
+							<Badge tone="positive">Up</Badge>
+						</Card.Header>
+						<Card.Description>Forty two, six more than yesterday.</Card.Description>
+						<Card.Footer>
+							<Button size="small" variant="outline">
+								See them
+							</Button>
+						</Card.Footer>
+					</Card.Root>
+					<Card.Root size="small" variant="quiet">
+						A quiet one, small
+					</Card.Root>
+					<Card.Root size="small" variant="outline">
+						An outline, small
+					</Card.Root>
+				</div>
+			</Shown>
+			<Shown names="steps step step-mark step-words" says="data-state">
+				<Card.Root className={styles.wide} size="small">
+					<Steps.Root>
+						<Steps.Step state="done">Read the orders</Steps.Step>
+						<Steps.Step busy state="current">
+							Move them to the new shop
+						</Steps.Step>
+						<Steps.Step state="current">Paused here</Steps.Step>
+						<Steps.Step state="waiting">Tell the customers</Steps.Step>
+					</Steps.Root>
+				</Card.Root>
+			</Shown>
+			<Shown
+				names="request request-header request-title request-description request-body request-quote request-footer"
+				says="data-code, data-size"
+			>
+				<Request.Root className={styles.wide}>
+					<Request.Header>
+						<span>Run a command</span>
+						<Badge tone="warning">Waiting for you</Badge>
+					</Request.Header>
+					<Request.Title>Copy the orders to the new shop?</Request.Title>
+					<Request.Description>The old one stays as it is.</Request.Description>
+					<Request.Body>
+						<Request.Quote aria-label="Command" code>
+							shop copy --from old --to new
+						</Request.Quote>
+						<Request.Footer>
+							<Button variant="outline">Don't</Button>
+							<Button>Run it</Button>
+						</Request.Footer>
+					</Request.Body>
+				</Request.Root>
+			</Shown>
+			<Shown names="request request-scroll" says="data-docked, --dock-radius">
+				<div className={styles.dock}>
+					<Request.Root aria-label="When to move" docked role="region">
+						<Request.Title size="small">When should the shop move?</Request.Title>
+						<Request.Body>
+							<Radio.Group aria-label="When" onValueChange={setPick} value={pick}>
+								{["tonight", "monday"].map((each) => (
+									<Field.Label key={each}>
+										<Field.Root orientation="horizontal">
+											<Radio.Item value={each} />
+											<span>{each === "tonight" ? "Tonight" : "On Monday"}</span>
+										</Field.Root>
+									</Field.Label>
+								))}
+							</Radio.Group>
+							<Request.Footer>
+								<Button variant="ghost">Skip</Button>
+								<Button>Answer</Button>
+							</Request.Footer>
+						</Request.Body>
+					</Request.Root>
+					<div className={styles.composer}>Message Pi…</div>
+				</div>
 			</Shown>
 		</>
 	);

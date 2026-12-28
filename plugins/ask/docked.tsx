@@ -9,6 +9,7 @@ import { LIMITS } from "./contract.ts";
 import { COMPOSERS, useDockSlot } from "./dock.tsx";
 import styles from "./docked.module.css";
 import { messages } from "./messages.ts";
+import { Request } from "./primitives.web.ts";
 
 /** The corner of the composer the slot stands on: its own card's, or the one a theme draws behind it (`::before`). */
 function composerRadius(slot: HTMLElement): string | undefined {
@@ -97,7 +98,7 @@ export function Docked<Input, Answer>({
 }) {
 	const { t } = useMessages(messages);
 	const anchor = useRef<HTMLSpanElement>(null);
-	const section = useRef<HTMLElement>(null);
+	const section = useRef<HTMLDivElement>(null);
 	const up = useRef<{ readonly sheet: HTMLElement; readonly slot: HTMLElement } | undefined>(undefined);
 	const sent = useRef(false);
 	/** The note sent, until it left the composer. */
@@ -163,9 +164,9 @@ export function Docked<Input, Answer>({
 				{t("answerBelow")}
 			</span>
 			{createPortal(
-				<section ref={section} className={styles.sheet} aria-label={label} data-ui="ask">
-					<div className={styles.scroll}>{sheet(answering, <NoteHint has={hasNote} />)}</div>
-				</section>,
+				<Request.Root ref={section} className={styles.sheet} aria-label={label} data-ui="ask" docked role="region">
+					{sheet(answering, <NoteHint has={hasNote} />)}
+				</Request.Root>,
 				slot,
 			)}
 		</>

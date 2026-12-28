@@ -52,14 +52,14 @@ it("asks about a script's command, and runs it at a press", { skip: BROWSER_SKIP
 		const session = await make(`touch pushed.txt && git status --short ; echo "${"averylongunbrokenword".repeat(12)}"`);
 		await page.open(`/w/${pi}/${home}/${session}?app=pi.coding.app`);
 		await say(session);
-		const card = `document.querySelector("[data-jalco-ask-slot] > section:not([data-leaving])")`;
+		const card = `document.querySelector("[data-jalco-ask-slot] > [data-primitive=request]:not([data-leaving])")`;
 		const button = (words: string) => `[...(${card}?.querySelectorAll("button") ?? [])].find((each) => each.textContent.trim() === ${JSON.stringify(words)})`;
 		const ready = `${button("Run it")} !== undefined && !${button("Run it")}.disabled`;
 		await browser.wait(ready);
 		assert.match((await browser.evaluate(`${card}.textContent`)) as string, /Git push.*touch pushed/s);
 		for (const [name, size] of [["desktop", DESKTOP], ["duo", { ...DESKTOP, width: 962, height: 676 }], ["phone", PHONE], ["narrow", { ...PHONE, width: 320 }]] as const) {
 			await browser.size(size);
-			await browser.settled("[data-jalco-ask-slot] > section");
+			await browser.settled("[data-jalco-ask-slot] > [data-primitive=request]");
 			if (SHOTS) await browser.screenshot(join(SHOTS, `guardrails-${name}.png`));
 			assert.equal(await browser.evaluate(`[...${card}.querySelectorAll("*")].some((each) => each.getBoundingClientRect().right > innerWidth + 1)`), false, `fits: ${name}`);
 		}

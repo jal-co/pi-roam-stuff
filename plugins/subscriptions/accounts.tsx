@@ -1,6 +1,6 @@
 import { useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { AccountDetails } from "./account-details.tsx";
-import { ErrorLine, Loading } from "./primitives.web.ts";
+import { Card, ErrorLine, Loading } from "./primitives.web.ts";
 import { timestamp } from "./limits.ts";
 import { messages } from "./messages.ts";
 import { RefreshButton } from "./refresh-button.tsx";
@@ -27,9 +27,9 @@ function Accounts() {
 			{accounts.length > 0 ? (
 				<div className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
 					{accounts.map((account) => (
-						<div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground" key={account.providerId}>
+						<Card.Root key={account.providerId}>
 							<AccountDetails account={account} now={now} />
-						</div>
+						</Card.Root>
 					))}
 				</div>
 			) : loading ? (

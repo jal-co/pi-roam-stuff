@@ -2,6 +2,7 @@
 
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
+- What needs you is a Primitives part too, so a theme reaches them.
 - A message this chat's agent sends to another session directly shows as Pi Roam's own card. The line for it never showed on
   an installed plugin, and logged an error on every page load.
 

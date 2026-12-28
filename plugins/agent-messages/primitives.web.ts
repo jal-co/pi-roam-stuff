@@ -17,7 +17,21 @@ import type { ComponentProps, ReactNode } from "react";
 const primitives = plugin("jalco.primitives");
 
 type Tag =
-	"a" | "button" | "div" | "fieldset" | "input" | "kbd" | "label" | "legend" | "li" | "p" | "span" | "textarea" | "ul";
+	| "a"
+	| "button"
+	| "div"
+	| "fieldset"
+	| "input"
+	| "kbd"
+	| "label"
+	| "legend"
+	| "li"
+	| "ol"
+	| "p"
+	| "pre"
+	| "span"
+	| "textarea"
+	| "ul";
 
 /** An element's own props. `asChild` puts the part on its one child in place of an element of its own. */
 export type PartProps<Element extends Tag> = ComponentProps<Element> & { readonly asChild?: boolean };
@@ -292,6 +306,61 @@ export const Item = {
 	Title: part<"div">("item-title"),
 	Description: part<"p">("item-description"),
 	Actions: part<"div">("item-actions"),
+};
+
+export type CardProps = PartProps<"div"> & {
+	/** "fill" by default. "quiet" is fainter, for a large one. "outline" is a line on the page. */
+	readonly variant?: "fill" | "quiet" | "outline";
+	readonly size?: "small" | "medium";
+	/** What is in it reaches its edge, such as rows with a line between them: `data-flush`. */
+	readonly flush?: boolean;
+};
+
+/** A box around what belongs together: figures, an account, a list. What an agent asks for is a `Request`. */
+export const Card = {
+	Root: primitives.component<CardProps>("card"),
+	/** Its title, and beside it a count or a button. */
+	Header: part<"div">("card-header"),
+	Title: part<"div">("card-title"),
+	Description: part<"div">("card-description"),
+	Footer: part<"div">("card-footer"),
+};
+
+/** What an agent needs from a person: a question, a yes, a secret. */
+export const Request = {
+	/**
+	 * Its card in the conversation. `docked`, it stands on the message box instead (`data-docked`): it scrolls by itself, and
+	 * whoever docks it gives it its place, and the round of its two upper corners in `--dock-radius`.
+	 */
+	Root: primitives.component<Omit<PartProps<"div">, "asChild"> & { readonly docked?: boolean }>("request"),
+	/** The quiet line over it: what kind it is, and where it stands. */
+	Header: part<"div">("request-header"),
+	/** What is asked, in one sentence. "small" for the words of one question among several. */
+	Title: primitives.component<PartProps<"div"> & { readonly size?: "small" | "medium" }>("request-title"),
+	/** Why. */
+	Description: part<"div">("request-description"),
+	/** The form that answers it. */
+	Body: part<"div">("request-body"),
+	/** What it is about, word for word: a report, or a command with `code`. A long one scrolls, so it needs an `aria-label`. */
+	Quote: primitives.component<PartProps<"pre"> & { readonly code?: boolean }>("request-quote"),
+	/** The answers, the one that goes ahead last. */
+	Footer: part<"div">("request-footer"),
+};
+
+export type StepProps = {
+	/** Where it stands: `data-state`. */
+	readonly state: "done" | "current" | "waiting";
+	/** The current one is being worked on right now: its mark turns. */
+	readonly busy?: boolean;
+};
+
+/** What is done, under way and still to do, in order. */
+export const Steps = {
+	Root: part<"ol">("steps"),
+	/** Its mark and its words. Say where it stands in words too, for a screen reader. */
+	Step: primitives.component<Omit<PartProps<"li">, "asChild"> & StepProps>("step"),
+	/** The mark alone, where only one step shows. */
+	Mark: primitives.component<ComponentProps<"span"> & StepProps>("step-mark"),
 };
 
 /** Rows of the sidebar, for `CodingRailSections` and the like. */

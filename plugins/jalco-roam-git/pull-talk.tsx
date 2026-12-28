@@ -7,7 +7,7 @@ import { Hunk } from "./diff.tsx";
 import { Html, plain } from "./html.tsx";
 import { cn } from "./cn.ts";
 import { CheckIcon, ChevronDownIcon, FileCode2Icon, Undo2Icon } from "./drawn/icons.js";
-import { Button, Collapsible, Spinner, Textarea } from "./primitives.web.ts";
+import { Button, Card, Collapsible, Spinner, Textarea } from "./primitives.web.ts";
 import { VERDICTS, When, Who } from "./people.tsx";
 import type { Pull, PullReview, PullThread, Remark } from "./pulls.ts";
 import { type Doing, keyOf, WordsSlot } from "./pulls-data.ts";
@@ -106,7 +106,6 @@ export function Verdict({ review }: { readonly review: Pick<PullReview, "state" 
 	);
 }
 
-const CARD = "min-w-0 rounded-lg border border-border";
 /** A long comment starts folded: a bot's report would push everything else away. */
 const LONG = 6_000;
 
@@ -135,7 +134,8 @@ function Body({ html }: { readonly html: string }) {
 /** What was said on its own, or with a review. */
 export function RemarkCard({ remark, review }: { readonly remark: Remark; readonly review?: PullReview | undefined }) {
 	return (
-		<article className={CARD}>
+		<Card.Root asChild className="overflow-visible" flush variant="outline">
+		<article>
 			<div className="rounded-t-lg bg-muted/40 px-3 py-2">
 				<Head remark={remark}>{review !== undefined && <Verdict review={review} />}</Head>
 			</div>
@@ -145,6 +145,7 @@ export function RemarkCard({ remark, review }: { readonly remark: Remark; readon
 				</div>
 			)}
 		</article>
+		</Card.Root>
 	);
 }
 
@@ -162,7 +163,8 @@ export function ThreadCard({
 	const busy = (what: "reply" | "resolve") => asked === what && doing.pending === what;
 	return (
 		<Collapsible.Root asChild onOpenChange={setOpen} open={open}>
-			<article className={cn(CARD, "bg-background")}>
+			<Card.Root asChild className="overflow-visible bg-background" flush variant="outline">
+			<article>
 				<Collapsible.Trigger className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
 					{open && !inCode ? (
 						<>
@@ -262,6 +264,7 @@ export function ThreadCard({
 					</div>
 				</Collapsible.Content>
 			</article>
+			</Card.Root>
 		</Collapsible.Root>
 	);
 }

@@ -8,6 +8,7 @@
   `~/.rex/worktrees`. Only those in a home count.
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
+- Its question is drawn with Primitives too, so a theme reaches them.
 
 ## [0.1.0]
 

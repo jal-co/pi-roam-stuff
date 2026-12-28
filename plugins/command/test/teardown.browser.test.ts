@@ -48,13 +48,13 @@ it("asks before a task is cleaned up", { skip: BROWSER_SKIP }, async () => {
 			await withTicks(feed, "send")!.submit({ parts: ["We're done, clean up"], whenBusy: "steer", requestId: uuidv7() }, ctx);
 		}, context);
 		await page.open(`/w/${pi}/${home}/${task}?app=pi.coding.app`);
-		const card = `document.querySelector("[data-jalco-ask-slot] > section:not([data-leaving])")`;
+		const card = `document.querySelector("[data-jalco-ask-slot] > [data-primitive=request]:not([data-leaving])")`;
 		const button = (words: string) => `[...(${card}?.querySelectorAll("button") ?? [])].find((each) => each.textContent.trim() === ${JSON.stringify(words)})`;
 		await browser.wait(`${button("Clean up")} !== undefined && !${button("Clean up")}.disabled`);
 		assert.match((await browser.evaluate(`${card}.textContent`)) as string, /Tidy the footer.*removes its worktree.*The footer is tidy/s);
 		for (const [name, size] of [["desktop", DESKTOP], ["phone", PHONE], ["narrow", { ...PHONE, width: 320 }]] as const) {
 			await browser.size(size);
-			await browser.settled("[data-jalco-ask-slot] > section");
+			await browser.settled("[data-jalco-ask-slot] > [data-primitive=request]");
 			assert.equal(await browser.evaluate(`[...${card}.querySelectorAll("*")].some((each) => each.getBoundingClientRect().right > innerWidth + 1)`), false, `fits: ${name}`);
 			if (SHOTS) await browser.screenshot(join(SHOTS, `teardown-${name}.png`));
 		}

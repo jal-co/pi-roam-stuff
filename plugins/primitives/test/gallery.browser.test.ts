@@ -15,7 +15,7 @@ const SHOTS = process.env.GALLERY_SHOTS;
 const THEMED = process.env.GALLERY_PLAIN === undefined;
 
 const names = new Set(
-	["primitives.css", "fields.css", "display.css"].flatMap((file) =>
+	["primitives.css", "fields.css", "display.css", "cards.css"].flatMap((file) =>
 		[...readFileSync(at(`../${file}`), "utf8").matchAll(/data-primitive="([a-z-]+)"/g)].map(([, name]) => name ?? ""),
 	),
 );

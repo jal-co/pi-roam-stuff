@@ -4,7 +4,7 @@ import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useState } from "react";
 import { cn } from "./cn.ts";
 import { ChevronRightIcon } from "./drawn/icons.js";
-import { Button, Collapsible } from "./primitives.web.ts";
+import { Button, Card, Collapsible } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { Found } from "./search.ts";
 
@@ -14,7 +14,11 @@ export type Tone = "good" | "wait" | "bad" | "none";
 const DOT: Record<Tone, string> = { good: "bg-success", wait: "bg-warning", bad: "bg-destructive", none: "bg-muted-foreground" };
 
 export function Rows({ children }: { readonly children: ReactNode }) {
-	return <ul className="divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">{children}</ul>;
+	return (
+		<Card.Root asChild flush>
+			<ul className="divide-y">{children}</ul>
+		</Card.Root>
+	);
 }
 
 export function ServerRow({

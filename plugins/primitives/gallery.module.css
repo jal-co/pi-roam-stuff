@@ -122,6 +122,29 @@
 	gap: 0.75rem;
 }
 
+.dock {
+	--dock-radius: 14px;
+
+	inline-size: 100%;
+	max-inline-size: 22rem;
+}
+
+/* Its foot goes behind the message box, as it does in a chat. */
+.dock > :first-child {
+	margin-inline: 0.75rem;
+	padding-block-end: 1.25rem;
+}
+
+.composer {
+	position: relative;
+	margin-block-start: -1.25rem;
+	border: 1px solid var(--semantic-color-border-primary);
+	border-radius: 18px;
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-secondary);
+	padding: 0.75rem 1rem;
+}
+
 .rail {
 	inline-size: 16rem;
 	max-inline-size: 100%;

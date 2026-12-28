@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Diff, type Lines } from "./diff.tsx";
 import { cn } from "./cn.ts";
 import { ChevronRightIcon, Columns2Icon, FileDiffIcon, Rows3Icon, Trash2Icon } from "./drawn/icons.js";
-import { Button, Checkbox, Collapsible, ErrorLine, Loading, Menu } from "./primitives.web.ts";
+import { Button, Card, Checkbox, Collapsible, ErrorLine, Loading, Menu } from "./primitives.web.ts";
 import { readPatch, type Side } from "./patch.ts";
 import { DiffStat, Facts } from "./people.tsx";
 import { type PullShown, ThreadCard, Words } from "./pull-talk.tsx";
@@ -194,7 +194,7 @@ function FileDiff({
 						<Waiting key={at} note={note} onDrop={() => setNotes((all) => all.filter((each) => each !== note))} />
 					))}
 					{writing && (
-						<div className="rounded-lg border border-border bg-background p-3">
+						<Card.Root className="bg-background" size="small" variant="outline">
 							<Words
 								busy={false}
 								label={
@@ -220,7 +220,7 @@ function FileDiff({
 								part={`${keyOf(pull)}:line`}
 								send="Add to review"
 							/>
-						</div>
+						</Card.Root>
 					)}
 				</div>
 			);

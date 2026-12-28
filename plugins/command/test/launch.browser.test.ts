@@ -71,7 +71,7 @@ it("launches from the card", { skip: BROWSER_SKIP }, async () => {
 
 		await page.open(`/w/${pi}/${hq}/${command}?app=pi.coding.app`);
 		// Both dispatches stand stacked on the composer, in Ask's slot, where the coordinator's words can't push them away.
-		const docked = `[...document.querySelectorAll("[data-jalco-ask-slot] > section:not([data-leaving])")]`;
+		const docked = `[...document.querySelectorAll("[data-jalco-ask-slot] > [data-primitive=request]:not([data-leaving])")]`;
 		// One whole form at a time; the next is named above it.
 		await browser.wait(`${docked}.length === 1 && ${docked}[0].textContent.includes("Next: Launch: Tidy the footer")`);
 		const shown = `${docked}[0]`;
@@ -91,11 +91,11 @@ it("launches from the card", { skip: BROWSER_SKIP }, async () => {
 		await browser.wait(`document.querySelector('[role=radiogroup]').textContent.includes("Repository there")`);
 		await browser.wait(`${launch} && !${launch}.disabled`);
 		if (SHOTS) {
-			await browser.settled("[data-jalco-ask-slot] > section");
+			await browser.settled("[data-jalco-ask-slot] > [data-primitive=request]");
 			await browser.screenshot(join(SHOTS, "dispatch-card.png"));
 			await browser.size(PHONE);
 			await browser.wait(`${launch} !== undefined`);
-			await browser.settled("[data-jalco-ask-slot] > section");
+			await browser.settled("[data-jalco-ask-slot] > [data-primitive=request]");
 			await browser.screenshot(join(SHOTS, "dispatch-card-phone.png"));
 		}
 		await browser.evaluate(`document.querySelector('[role=radiogroup] [role=radio]').click()`);
@@ -105,7 +105,7 @@ it("launches from the card", { skip: BROWSER_SKIP }, async () => {
 		// Launched: back in its card; the other comes down to the composer, until Not now.
 		if (SHOTS) await browser.screenshot(join(SHOTS, "dispatch-done.png"));
 		await browser.wait(`${shown}?.querySelector("h3")?.textContent.includes("Launch: Tidy the footer")`);
-		await browser.settled("[data-jalco-ask-slot] > section:not([data-leaving])");
+		await browser.settled("[data-jalco-ask-slot] > [data-primitive=request]:not([data-leaving])");
 		await browser.wait(`[...${docked}[0].querySelectorAll("button")].some((b) => b.textContent.trim() === "Launch" && !b.disabled)`);
 		await browser.evaluate(`[...${docked}[0].querySelectorAll("button")].find((b) => b.textContent.trim() === "Not now").click()`);
 		await browser.wait(`${docked}.length === 0`);

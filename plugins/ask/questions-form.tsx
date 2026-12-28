@@ -10,7 +10,7 @@ import { Docked } from "./docked.tsx";
 import type { QuestionAnswerValue, QuestionSpecValue, Questions } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { cn } from "./cn.ts";
-import { Button, Checkbox, Field, Radio, Spinner, Tabs, Textarea } from "./primitives.web.ts";
+import { Button, Checkbox, Field, Radio, Request, Spinner, Tabs, Textarea } from "./primitives.web.ts";
 import styles from "./questions-form.module.css";
 
 type Input = Static<typeof Questions.input>;
@@ -98,11 +98,11 @@ function QuestionsBody(props: Props & { readonly docked?: ReactNode }) {
 	const nextTab = () => setTab(index + 1 < questions.length ? String(index + 1) : REVIEW);
 
 	return (
-		<div className={cn("flex min-w-0 flex-col font-sans text-sm text-foreground", compact ? "gap-3" : "gap-4")}>
+		<Request.Body className={compact ? undefined : "gap-4"}>
 			{props.docked && (input.title || why) && (
 				<div className="flex flex-col gap-1">
-					{input.title && <p className="font-medium">{input.title}</p>}
-					{why && <p className="whitespace-pre-wrap text-muted-foreground">{why}</p>}
+					{input.title && <Request.Title asChild size="small"><p>{input.title}</p></Request.Title>}
+					{why && <Request.Description asChild><p className="whitespace-pre-wrap">{why}</p></Request.Description>}
 				</div>
 			)}
 			{many ? (
@@ -145,7 +145,7 @@ function QuestionsBody(props: Props & { readonly docked?: ReactNode }) {
 				/>
 			)}
 			{failed && <Field.Error>{t("failed")}</Field.Error>}
-			<div className="flex items-center justify-between gap-2">
+			<Request.Footer className="justify-between">
 				<Button variant="ghost" className="text-muted-foreground" disabled={disabled} onClick={() => void decline()} title={t("skipHint")}>
 					{t("skip")}
 				</Button>
@@ -160,8 +160,8 @@ function QuestionsBody(props: Props & { readonly docked?: ReactNode }) {
 						{pending ? t("submitting") : t("submit")}
 					</Button>
 				)}
-			</div>
-		</div>
+			</Request.Footer>
+		</Request.Body>
 	);
 }
 
@@ -268,7 +268,7 @@ function QuestionPanel({
 	return (
 		<div className="@container flex flex-col gap-3">
 			<div className="flex flex-col gap-1">
-				<p id={`${id}-question`} className={cn("font-medium text-pretty wrap-anywhere select-text", asked && "sr-only")}>{q.question}</p>
+				<Request.Title asChild size="small"><p id={`${id}-question`} className={asked ? "sr-only" : "select-text"}>{q.question}</p></Request.Title>
 				{options !== undefined && <p className="text-xs text-muted-foreground">{q.multiSelect ? t("pickMany") : t("pickOne")}</p>}
 			</div>
 			<div className={cn("grid items-start gap-3", hasPreviews && !compact && "@xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>

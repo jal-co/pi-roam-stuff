@@ -2,6 +2,7 @@
 
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
+- Its cards and forms are Primitives parts too, so a theme reaches them.
 - A request's form comes up out of the composer and stays stacked on it until it is answered, a yes or no's too.
 - What the composer holds goes along with an answer as its note; the agent gets it with every tool.
 - Another plugin's request form that carries `data-ask-dock` stands stacked on the composer while it is open, one at a

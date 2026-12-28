@@ -6,8 +6,7 @@ import { assignRouteColors, TYPE_COLORS } from "./colors.ts";
 import type { CacheRebillEvent, UsageReport } from "./contract.ts";
 import type { UsageMetric } from "./contract.web.ts";
 import { DayChart } from "./day-chart.tsx";
-import { cn } from "./cn.ts";
-import { Button, Empty } from "./primitives.web.ts";
+import { Button, Card, Empty } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { cost, dayLabel, exact, percent, routeOf, scaleFor, shareOf, tokens, when } from "./numbers.ts";
 
@@ -41,15 +40,13 @@ export function UsageReportView({ report, metric }: { readonly report: UsageRepo
 	);
 }
 
-function Card({ name, label, className, children }: { readonly name: string; readonly label: string; readonly className?: string; readonly children: ReactNode }) {
+function Section({ name, label, className, children }: { readonly name: string; readonly label: string; readonly className?: string; readonly children: ReactNode }) {
 	return (
-		<section
-			aria-label={label}
-			className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground", className)}
-			data-usage-section={name}
-		>
-			{children}
-		</section>
+		<Card.Root asChild className={className}>
+			<section aria-label={label} data-usage-section={name}>
+				{children}
+			</section>
+		</Card.Root>
 	);
 }
 
@@ -76,7 +73,7 @@ function Overview({ report, metric }: { readonly report: UsageReport; readonly m
 		return [...found].map(([name, each]) => ({ name, ...each })).sort((a, b) => b[metric] - a[metric]);
 	}, [colors, day, metric, orderedSeries]);
 	return (
-		<Card className="@3xl:flex-row @3xl:gap-8" label={t(byCost ? "costTitle" : "tokensTitle")} name="tokens">
+		<Section className="@3xl:flex-row @3xl:gap-8" label={t(byCost ? "costTitle" : "tokensTitle")} name="tokens">
 			<div className="flex min-w-0 flex-col gap-5 @3xl:w-60 @3xl:shrink-0">
 				<div className="flex flex-col gap-1">
 					<h3 className="text-xs font-normal text-muted-foreground">
@@ -129,7 +126,7 @@ function Overview({ report, metric }: { readonly report: UsageReport; readonly m
 					}))}
 				/>
 			</div>
-		</Card>
+		</Section>
 	);
 }
 
@@ -145,10 +142,10 @@ function Totals({ report: { totals, days }, metric }: { readonly report: UsageRe
 	return (
 		<dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4" data-usage-section="totals">
 			{facts.map(([label, value]) => (
-				<div className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card px-4 py-3 text-card-foreground" data-usage-fact={label} key={label}>
+				<Card.Root className="gap-1" data-usage-fact={label} key={label} size="small">
 					<dt className="truncate text-xs text-muted-foreground">{label}</dt>
 					<dd className="text-lg font-medium tabular-nums">{value}</dd>
-				</div>
+				</Card.Root>
 			))}
 		</dl>
 	);
@@ -163,7 +160,7 @@ function TypesCard({ report: { totals } }: { readonly report: UsageReport }) {
 	const all = TYPES.reduce((sum, type) => sum + totals[type], 0);
 	const shown = TYPES.filter((type) => totals[type] > 0);
 	return (
-		<Card label={t("typesTitle")} name="types">
+		<Section label={t("typesTitle")} name="types">
 			<h3 className="text-sm font-medium">{t("typesTitle")}</h3>
 			<div aria-hidden="true" className="flex h-2 gap-0.5">
 				{shown.map((type) => (
@@ -184,7 +181,7 @@ function TypesCard({ report: { totals } }: { readonly report: UsageReport }) {
 					</li>
 				))}
 			</ul>
-		</Card>
+		</Section>
 	);
 }
 
@@ -194,7 +191,7 @@ function CacheCard({ report }: { readonly report: UsageReport }) {
 	const picked = day === undefined ? undefined : report.days[day];
 	const shown = picked ?? report.totals;
 	return (
-		<Card label={t("cacheTitle")} name="cache">
+		<Section label={t("cacheTitle")} name="cache">
 			<header className="flex flex-col gap-0.5">
 				<h3 className="text-sm font-medium">{picked ? t("cacheOn", dayLabel(picked.day)) : t("cacheTitle")}</h3>
 				<p className="text-muted-foreground tabular-nums">
@@ -227,7 +224,7 @@ function CacheCard({ report }: { readonly report: UsageReport }) {
 					</li>
 				))}
 			</ul>
-		</Card>
+		</Section>
 	);
 }
 function MissesSection({ misses }: { readonly misses: readonly CacheRebillEvent[] }) {

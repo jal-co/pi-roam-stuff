@@ -324,9 +324,6 @@
   &.h-10 {
     height: calc(var(--spacing) * 10);
   }
-  &.max-h-48 {
-    max-height: calc(var(--spacing) * 48);
-  }
   &.min-h-7 {
     min-height: calc(var(--spacing) * 7);
   }
@@ -482,15 +479,8 @@
   &.rounded-full {
     border-radius: calc(infinity * 1px);
   }
-  &.rounded-lg {
-    border-radius: var(--radius);
-  }
   &.rounded-md {
     border-radius: calc(var(--radius) - 2px);
-  }
-  &.border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
   }
   &.border-\[1\.5px\] {
     border-style: var(--tw-border-style);
@@ -534,9 +524,6 @@
   }
   &.bg-warning {
     background-color: var(--warning);
-  }
-  &.p-3 {
-    padding: calc(var(--spacing) * 3);
   }
   &.px-1 {
     padding-inline: var(--spacing);

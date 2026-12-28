@@ -1,5 +1,6 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { appView, Components, command, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { CardRoot, RequestQuote, RequestRoot, RequestTitle, StepMark, StepRow } from "./cards.tsx";
 import { DialogContent, DialogRoot } from "./dialog.tsx";
 import * as show from "./display.tsx";
 import * as float from "./floating.tsx";
@@ -13,6 +14,7 @@ import * as part from "./primitives.web.ts";
 import "./primitives.css";
 import "./fields.css";
 import "./display.css";
+import "./cards.css";
 import * as radix from "./radix.js";
 
 export default defineFacet((_host, self) => {
@@ -94,6 +96,21 @@ export default defineFacet((_host, self) => {
 		componentOf(part.Item.Title, box("item-title", "div")),
 		componentOf(part.Item.Description, box("item-description", "p")),
 		componentOf(part.Item.Actions, box("item-actions", "div")),
+		componentOf(part.Card.Root, CardRoot),
+		componentOf(part.Card.Header, box("card-header", "div")),
+		componentOf(part.Card.Title, box("card-title", "div")),
+		componentOf(part.Card.Description, box("card-description", "div")),
+		componentOf(part.Card.Footer, box("card-footer", "div")),
+		componentOf(part.Request.Root, RequestRoot),
+		componentOf(part.Request.Header, box("request-header", "div")),
+		componentOf(part.Request.Title, RequestTitle),
+		componentOf(part.Request.Description, box("request-description", "div")),
+		componentOf(part.Request.Body, box("request-body", "div")),
+		componentOf(part.Request.Quote, RequestQuote),
+		componentOf(part.Request.Footer, box("request-footer", "div")),
+		componentOf(part.Steps.Root, box("steps", "ol")),
+		componentOf(part.Steps.Step, StepRow),
+		componentOf(part.Steps.Mark, StepMark),
 		componentOf(part.Rail.Group, box("rail-group", "div")),
 		componentOf(part.Rail.Label, box("rail-label", "div")),
 		componentOf(part.Rail.List, box("rail-list", "ul")),

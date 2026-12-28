@@ -325,9 +325,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  &.overflow-hidden {
-    overflow: hidden;
-  }
   &.overflow-y-auto {
     overflow-y: auto;
   }
@@ -337,18 +334,8 @@
   &.rounded-full {
     border-radius: calc(infinity * 1px);
   }
-  &.rounded-xl {
-    border-radius: calc(var(--radius) + 4px);
-  }
-  &.border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
-  }
   &.bg-background {
     background-color: var(--background);
-  }
-  &.bg-card {
-    background-color: var(--popover);
   }
   &.bg-destructive {
     background-color: var(--destructive);
@@ -414,9 +401,6 @@
   }
   &.break-words {
     overflow-wrap: break-word;
-  }
-  &.text-card-foreground {
-    color: var(--foreground);
   }
   &.text-destructive {
     color: var(--destructive);

@@ -488,6 +488,88 @@ export function primitivesSheet(): string {
 		font-size: 0.75rem;
 	}
 
+	:is([data-primitive="card"], [data-primitive="request"]) {
+		gap: 16px;
+		border-color: ${text(9)};
+		border-radius: 14px;
+		background: ${RAISED};
+		padding: 16px;
+		font: 400 ${UI};
+	}
+	[data-primitive="request"] {
+		gap: 12px;
+	}
+	[data-primitive="card"][data-size="small"] {
+		gap: 8px;
+		padding: 12px 14px;
+	}
+	[data-primitive="card"][data-variant="quiet"] {
+		background: color-mix(in oklab, ${RAISED} 40%, transparent);
+	}
+	[data-primitive="card"][data-variant="outline"] {
+		border-radius: 10px;
+		background: transparent;
+	}
+	[data-primitive="card"][data-flush] {
+		gap: 0;
+		padding: 0;
+	}
+	[data-primitive="card-title"] {
+		font: 500 ${UI};
+	}
+	[data-primitive="request-title"] {
+		font: 500 1rem / 1.375 var(--semantic-font-family-ui);
+	}
+	[data-primitive="request-title"][data-size="small"] {
+		font: 500 ${UI};
+	}
+	[data-primitive="request-header"] {
+		font: 400 ${UI};
+	}
+	:is([data-primitive="card-footer"], [data-primitive="request-footer"], [data-primitive="card-header"], [data-primitive="request-header"]) {
+		gap: 8px;
+	}
+	[data-primitive="request-body"] {
+		gap: 12px;
+		font: 400 ${UI};
+	}
+	[data-primitive="request-quote"] {
+		border-color: ${text(9)};
+		border-radius: 8px;
+		padding: 12px;
+		font: 400 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
+	}
+	[data-primitive="request-quote"][data-code] {
+		font-family: var(--semantic-font-family-code);
+	}
+	[data-primitive="request"][data-docked] {
+		border-radius: var(--dock-radius, 18px) var(--dock-radius, 18px) 0 0;
+		background: ${SURFACE};
+		box-shadow: var(--jalco-elev-float);
+		padding: 0;
+	}
+	[data-primitive="request-scroll"] {
+		gap: 12px;
+		padding: 16px;
+	}
+	[data-primitive="steps"] {
+		gap: 6px;
+		font: 400 ${UI};
+	}
+	[data-primitive="step"] {
+		gap: 8px;
+	}
+	[data-primitive="step-mark"] svg {
+		inline-size: 14px;
+		block-size: 14px;
+	}
+	[data-primitive="step-mark"][data-state="waiting"] {
+		opacity: 0.7;
+	}
+	[data-primitive="step"][data-state="current"] > [data-primitive="step-words"] {
+		font-weight: 500;
+	}
+
 	[data-primitive="rail-group"] {
 		padding: 8px;
 	}

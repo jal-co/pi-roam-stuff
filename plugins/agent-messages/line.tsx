@@ -6,7 +6,7 @@ import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { type ReactNode, type Ref, useState } from "react";
 import { cn } from "./cn.ts";
 import { ArrowUpIcon, ChevronRightIcon } from "./drawn/icons.js";
-import { Button, Collapsible } from "./primitives.web.ts";
+import { Button, Card, Collapsible } from "./primitives.web.ts";
 import { linkText, pieces, type Piece, runs } from "./parse.ts";
 
 const IN_CODING = { kind: "app", app: CodingApp } as const;
@@ -31,8 +31,8 @@ export function Line(props: {
 }) {
 	const { tone, sent = false, word, name, nameRef, summary, end, open, onOpen, children } = props;
 	const needs = tone === "needs";
-	return (
-		<Collapsible.Root open={open} onOpenChange={onOpen} className={cn("@container text-sm", needs && "rounded-xl border bg-card px-3 py-1")}>
+	const line = (
+		<>
 			<Collapsible.Trigger className={cn("group/line flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md text-start pointer-coarse:min-h-11", PRESS)}>
 				<span aria-hidden className="flex size-3.5 flex-none items-center justify-center">
 					{sent ? <ArrowUpIcon className="size-3.5 text-muted-foreground" /> : <span className={cn("size-[7px] rounded-full", DOT[tone])} />}
@@ -46,6 +46,11 @@ export function Line(props: {
 				<ChevronRightIcon aria-hidden className={cn("size-3.5 flex-none text-muted-foreground transition-[rotate,opacity] duration-150 ease-out", open ? "rotate-90" : "opacity-50 group-hover/line:opacity-100 group-focus-visible/line:opacity-100")} />
 			</Collapsible.Trigger>
 			<Collapsible.Content className="flex flex-col gap-2 pt-0.5 pb-2 ps-5.5 select-text data-[state=closed]:hidden">{children}</Collapsible.Content>
+		</>
+	);
+	return (
+		<Collapsible.Root asChild open={open} onOpenChange={onOpen} className="@container text-sm">
+			{needs ? <Card.Root className="px-3 py-1" flush>{line}</Card.Root> : <div>{line}</div>}
 		</Collapsible.Root>
 	);
 }

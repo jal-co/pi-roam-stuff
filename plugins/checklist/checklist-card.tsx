@@ -5,6 +5,7 @@ import { type ThingViewProps, useMessages, useThing } from "@earendil-works/pi-r
 import type { ToolCall } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type PlanId, PlanKind, type Step, type Steps, UpdatedDetails, UpdatedSubject } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { Card } from "./primitives.web.ts";
 import { Rows } from "./rows.tsx";
 import { useWorking } from "./use-working.ts";
 
@@ -47,13 +48,13 @@ function Checklist({ steps, working }: { readonly steps: readonly Step[]; readon
 	const done = steps.filter(({ status }) => status === "done").length;
 	return (
 		<div data-checklist-card="" data-ui="checklist">
-			<div className="flex w-full flex-col gap-2 rounded-xl border bg-card px-3.5 py-3 font-sans text-sm text-foreground select-text">
-				<div className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+			<Card.Root className="select-text" size="small">
+				<Card.Header className="text-xs text-muted-foreground">
 					<span className="font-medium">{t("cardTitle")}</span>
 					<span className="flex-none tabular-nums">{t("doneOf", done, steps.length)}</span>
-				</div>
+				</Card.Header>
 				<Rows steps={steps} working={working} />
-			</div>
+			</Card.Root>
 		</div>
 	);
 }

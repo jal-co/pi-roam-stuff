@@ -34,6 +34,9 @@ Take the first row that fits:
 | must answer before going on | `Dialog` |
 | reads or changes something beside its button | `Popover` |
 | moves between views of one thing | `Tabs` |
+| is asked something by an agent | `Request` in its card, with `Request.Quote` for the command or report it is about |
+| sees figures, an account or a list set apart | `Card`. With `flush` for rows that touch its edge |
+| follows what is done and what is next | `Steps` |
 | looks through a list | `Item`, or `Rail` in Pi Roam's sidebar |
 | needs the name of an icon | `aria-label` on the `Button`. `Tooltip` may repeat it, but touch never shows one |
 
@@ -114,7 +117,7 @@ A name and its attributes are a promise, because plugins keep their copy of the 
 
 1. For a theme or a new part, open the gallery (`/?app=jalco.primitives.gallery`). Its end lists each text that is too faint, in light and in dark.
 2. Look at it with the theme and without one, at 1280 and 390 wide. Without a theme it is plain but whole. A gap there means the plugin leaned on the theme.
-3. Search the plugin for `bg-`, `rounded`, `text-sm`, `font-`, `h-` and `p-` on a part, and remove each that isn't there for layout alone.
+3. Search the plugin for `bg-`, `rounded`, `text-sm`, `font-`, `h-` and `p-` on a part, and `border` or `rounded` around a box of your own, which is a `Card`. Remove each that isn't there for layout alone.
 4. In tests, find parts by role or by `[data-primitive="…"]`. On a phone Pi Roam's sidebar is a `role="dialog"` too, so use `[data-primitive="dialog-content"]`.
 
 </workflow>

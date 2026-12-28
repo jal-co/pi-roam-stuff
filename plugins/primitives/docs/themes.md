@@ -144,6 +144,7 @@ Open the gallery to see every part with its name: Cmd+K, **Open the Primitives g
 - Stay inside `primitives.theme`. A plugin's own layout has no layer, so it wins over yours. A theme without a layer would push buttons out of place in plugins you never saw.
 - Select by `data-primitive` and by what the part says of itself: `data-variant`, `data-size`, `data-tone`, `data-state`, `data-highlighted`, `data-disabled`, `data-invalid`. A plugin's classes and its `data-ui` are its own.
 - Use tokens for colours here too, so that one rule serves light and dark.
+- Give `card` and `request` one look unless you mean them to differ: people see them side by side in a chat. `request` with `data-docked` stands on the message box, so leave its lower corners square and take the upper ones from `--dock-radius`, which follows the box.
 - Set the hover, the open and the pressed look with the resting one. A button takes them from `--fill`, `--fill-hover` and `--fill-active`.
 - Write type in `rem` and line height as a ratio, such as `calc(1.25 / 0.875)`. People can make Pi's text bigger, which `px` ignores, and smaller words inside a part inherit a fixed line height and leave gaps.
 - Leave `position`, `inset` and `z-index` of what floats alone. Primitives keeps menus and dialogs inside the window.

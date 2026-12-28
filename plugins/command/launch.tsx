@@ -29,7 +29,7 @@ import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/p
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useId, useRef, useState } from "react";
 import { branchOf, issueBrief, taskBrief } from "./brief.ts";
-import { Button, Dialog, ErrorLine, Field, Input, Radio, Spinner, Textarea } from "./primitives.web.ts";
+import { Button, Dialog, ErrorLine, Field, Input, Radio, Request, Spinner, Textarea } from "./primitives.web.ts";
 import { type Board, type BoardId, BoardKind, type Checkout, type CheckoutStep, type Dispatch, type Issue, type Task } from "./contract.ts";
 
 const NONE = [] as const;
@@ -395,7 +395,7 @@ export function DispatchForm(props: DispatchProps) {
 	return (
 		// `data-ask-dock`: Ask stands it stacked on the composer while it waits, where it can't scroll away.
 		<div data-ask-dock="" data-ui="command" style={{ display: "contents" }}>
-			<div className="flex w-full flex-col gap-3 font-sans text-sm text-foreground">
+			<Request.Body>
 			<ErrorLine text={failed ? "Launched, but the coordinator wasn't told. Press Finish launching." : undefined} />
 			<OnBoard
 				root={root}
@@ -404,7 +404,7 @@ export function DispatchForm(props: DispatchProps) {
 				onCancel={() => void decline()}
 				onLaunched={(session) => void answer({ session })}
 			/>
-			</div>
+			</Request.Body>
 		</div>
 	);
 }

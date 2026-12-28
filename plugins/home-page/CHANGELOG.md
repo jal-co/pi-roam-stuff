@@ -6,6 +6,7 @@
   provider's in the sidebar.
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
+- Its card is a Primitives part too, so a theme reaches them.
 
 ## [0.1.0]
 

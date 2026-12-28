@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ResourceGroup, ResourceProcess, Resources, StoppedProcess } from "./contract.ts";
 import { cn } from "./cn.ts";
 import { CircleStopIcon, RefreshCwIcon } from "./drawn/icons.js";
-import { Button, ErrorLine, Progress } from "./primitives.web.ts";
+import { Button, Card, ErrorLine, Progress } from "./primitives.web.ts";
 import { Busy } from "./launch.tsx";
 import { type Act, List, type Row, type Section } from "./list.tsx";
 import type { Question } from "./prompts.tsx";
@@ -178,7 +178,8 @@ const titleOf = ({ kind, name, folder }: ResourceGroup) => (kind === "unknown" ?
 function MachineCard({ name, seen, onLook }: { readonly name: string; readonly seen: Seen | undefined; readonly onLook: () => void }) {
 	const now = seen?.now;
 	return (
-		<li data-machine={name} className="flex min-w-0 flex-col gap-2 rounded-lg border p-3">
+		<Card.Root asChild size="small" variant="outline">
+		<li data-machine={name}>
 			<div className="flex min-h-7 items-center gap-2">
 				<span className="min-w-0 truncate font-medium">{name}</span>
 				<span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{now?.kind === "live" ? `${now.host}, ${now.system}` : now?.kind === "offline" ? "Offline" : undefined}</span>
@@ -199,6 +200,7 @@ function MachineCard({ name, seen, onLook }: { readonly name: string; readonly s
 			)}
 			<ErrorLine text={seen?.error} />
 		</li>
+		</Card.Root>
 	);
 }
 

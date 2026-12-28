@@ -13,6 +13,7 @@ export const messages = primitivesPlugin.messages({
 		sections: "Sections",
 		buttons: "Buttons",
 		fields: "Fields",
+		cards: "Cards, steps and what an agent asks",
 		overlays: "Dialogs, menus and popovers",
 		moving: "Tabs, folds and search",
 		lists: "Lists and the sidebar",

@@ -16,7 +16,7 @@ import { PluginsApp, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type DrawnText, measureParts, measureTokens, needed, PAIRS } from "./contrast.ts";
 import styles from "./gallery.module.css";
-import { Buttons, Fields, Lists, Moving, Overlays, States } from "./gallery-parts.tsx";
+import { Buttons, Cards, Fields, Lists, Moving, Overlays, States } from "./gallery-parts.tsx";
 import { Glass } from "./icons.tsx";
 import { messages } from "./messages.ts";
 import { primitivesPlugin } from "./plugin.ts";
@@ -34,6 +34,7 @@ const SCHEMES = ["system", "light", "dark"] as const;
 const SECTIONS = [
 	["buttons", Buttons],
 	["fields", Fields],
+	["cards", Cards],
 	["overlays", Overlays],
 	["moving", Moving],
 	["lists", Lists],

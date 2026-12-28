@@ -14,7 +14,7 @@ const COPIES = {
 	"read-secret.ts": ["command", "onepassword"],
 	"pick-secret.ts": ["command", "onepassword"],
 	"primitives.web.ts": ["agent-messages", "ask", "autocompact", "checklist", "claude-relay", "command", "guardrails", "home-page", "jalco-roam-git", "jalco-sidebar", "mcp-servers", "office", "onepassword", "pi-controls", "pierre-theme", "powertoys", "primitives", "roam-secrets", "subscriptions", "systemmap", "usage"],
-	"cn.ts": ["agent-messages", "ask", "checklist", "claude-relay", "command", "jalco-roam-git", "jalco-sidebar", "mcp-servers", "office", "onepassword", "pierre-theme", "powertoys", "roam-secrets", "subscriptions", "usage"],
+	"cn.ts": ["agent-messages", "ask", "claude-relay", "command", "jalco-roam-git", "jalco-sidebar", "mcp-servers", "office", "onepassword", "pierre-theme", "powertoys", "roam-secrets", "subscriptions", "usage"],
 	"use-now.ts": ["claude-relay", "home-page", "mcp-servers"],
 	"test/tabs.tsx": ["office", "powertoys"],
 	"test/stage.ts": ["powertoys", "systemmap"],

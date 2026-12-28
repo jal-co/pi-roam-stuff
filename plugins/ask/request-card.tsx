@@ -9,9 +9,8 @@ import { Confirm } from "./contract.ts";
 import { useDockSlot } from "./dock.tsx";
 import { goDown } from "./docked.tsx";
 import styles from "./docked.module.css";
-import { cn } from "./cn.ts";
 import { CheckIcon } from "./drawn/icons.js";
-import { Badge, Button, Dialog, ErrorLine, Field, Radio, Spinner, Textarea } from "./primitives.web.ts";
+import { Badge, Button, Dialog, ErrorLine, Field, Radio, Request, Spinner, Textarea } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type State = ReturnType<typeof useRequest>;
@@ -35,7 +34,7 @@ function StatusBadge({ status }: { readonly status: Status }) {
 	const { t } = useMessages(messages);
 	const good = status === "answered" || status === "settled";
 	return (
-		<Badge className={cn("font-normal", status === "open" ? "bg-warning/12 text-warning" : good ? "bg-success/12 text-success" : "text-muted-foreground")}>
+		<Badge tone={status === "open" ? "warning" : good ? "positive" : "neutral"}>
 			{good ? <CheckIcon /> : null}
 			{t(WORDS[status])}
 		</Badge>
@@ -63,13 +62,13 @@ export function AskRequestCard({ request, at }: ComponentProps<typeof RequestCar
 	const elsewhere = view && view.workspace !== at.session ? placeOf(view) : undefined;
 	return (
 		<div className="contents" data-ui="ask">
-			<div className="flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 font-sans text-sm text-card-foreground" data-request-card={view ? statusOf(state) : "hidden"} data-reveal-border="">
-				<div className="flex min-w-0 items-center gap-2 text-muted-foreground">
-					{view && Icon ? <span aria-hidden className="flex [&_svg]:size-4"><Icon /></span> : null}
+			<Request.Root className="w-full" data-request-card={view ? statusOf(state) : "hidden"} data-reveal-border="">
+				<Request.Header>
+					{view && Icon ? <span aria-hidden className="flex"><Icon /></span> : null}
 					<span className="min-w-0 flex-1 truncate">{view ? [label, elsewhere].filter(Boolean).join(" · ") : t("asked")}</span>
 					{view ? <StatusBadge status={statusOf(state)} /> : null}
-				</div>
-				{view ? <Summary state={state} title={(words) => <h3 className={TITLE}>{words}</h3>} view={view} /> : null}
+				</Request.Header>
+				{view ? <Summary state={state} title={(words) => <Request.Title asChild><h3>{words}</h3></Request.Title>} view={view} /> : null}
 				<Form docks={{ label, title: view ? state.renderDescription(view) : label }} onOpen={open} state={state} />
 				{opened ? <Dialog.Root onClose={() => setOpened(false)}>
 					<Dialog.Content
@@ -84,17 +83,15 @@ export function AskRequestCard({ request, at }: ComponentProps<typeof RequestCar
 					>
 						<Dialog.Header>
 							<Dialog.Description className="pr-8 text-xs">{[label, view?.asker].filter(Boolean).join(" · ")}</Dialog.Description>
-							{view ? <Summary state={state} title={(words) => <Dialog.Title className={TITLE}>{words}</Dialog.Title>} view={view} /> : <Dialog.Title>{label}</Dialog.Title>}
+							{view ? <Summary state={state} title={(words) => <Request.Title asChild><Dialog.Title>{words}</Dialog.Title></Request.Title>} view={view} /> : <Dialog.Title>{label}</Dialog.Title>}
 						</Dialog.Header>
 						<Dialog.Body><Form state={state} /></Dialog.Body>
 					</Dialog.Content>
 				</Dialog.Root> : null}
-			</div>
+			</Request.Root>
 		</div>
 	);
 }
-
-const TITLE = "text-base leading-snug font-medium text-pretty wrap-anywhere";
 
 /** The full request, in the Inbox and on Command's board: its words, how it stands, its form. */
 export function AskRequestSheet({ state, requester, navigation }: ComponentProps<typeof RequestSheet>) {
@@ -109,7 +106,7 @@ export function AskRequestSheet({ state, requester, navigation }: ComponentProps
 				) : (
 					<header className="flex flex-col gap-3">
 						<div data-guest-of="ask">{requester ?? <span className="text-xs text-muted-foreground">{shown.asker}</span>}</div>
-						<Summary state={state} title={(words) => <h2 className={TITLE}>{words}</h2>} view={shown} />
+						<Summary state={state} title={(words) => <Request.Title asChild><h2>{words}</h2></Request.Title>} view={shown} />
 						{status === "open" ? null : <div><StatusBadge status={status} /></div>}
 						{navigation ? <div data-guest-of="ask">{navigation}</div> : null}
 					</header>
@@ -126,7 +123,7 @@ function Summary({ state, view, title }: { readonly state: State; readonly view:
 	return (
 		<div className="flex min-w-0 flex-col gap-1.5">
 			{title(state.renderDescription(view))}
-			{view.why ? <p className="text-pretty whitespace-pre-wrap wrap-anywhere text-muted-foreground select-text">{view.why}</p> : null}
+			{view.why ? <Request.Description asChild><p className="whitespace-pre-wrap select-text">{view.why}</p></Request.Description> : null}
 			{view.available && (view.type === AskRole.name || view.type === AskElevation.name) ? <Access view={view} /> : null}
 			<Settled state={state} view={view} />
 		</div>
@@ -250,7 +247,7 @@ const DOCKS = "data-ask-dock";
 function GuestDocked({ id, status, label, title, children }: { readonly id: string; readonly status: Status; readonly label: string; readonly title: ReactNode; readonly children: ReactNode }) {
 	const { t } = useMessages(messages);
 	const anchor = useRef<HTMLDivElement>(null);
-	const section = useRef<HTMLElement>(null);
+	const section = useRef<HTMLDivElement>(null);
 	const up = useRef<{ readonly sheet: HTMLElement; readonly slot: HTMLElement } | undefined>(undefined);
 	const [docks, setDocks] = useState(false);
 	// Whether it asks to dock shows once it is drawn.
@@ -290,22 +287,20 @@ function GuestDocked({ id, status, label, title, children }: { readonly id: stri
 			</div>
 			{first &&
 				createPortal(
-					<section aria-label={label} className={styles.sheet} data-ui="ask" ref={section}>
-						<div className={cn(styles.scroll, "flex flex-col gap-3 font-sans text-sm text-foreground")}>
-							{others.map((other) => (
-								<div className="flex min-w-0 items-center gap-2 border-b pb-2 text-muted-foreground" key={other.id}>
-									<span className="min-w-0 flex-1 truncate">{t("queued")}{other.title}</span>
-									<Button onClick={other.showNow} size="small" variant="ghost">
-										{t("showNow")}
-									</Button>
-								</div>
-							))}
-							<h3 className={TITLE}>{title}</h3>
-							<div data-guest-of="ask" data-request-form="">
-								{children}
-							</div>
+					<Request.Root aria-label={label} className={styles.sheet} data-ui="ask" docked ref={section} role="region">
+						{others.map((other) => (
+							<Request.Header className="border-b pb-2" key={other.id}>
+								<span className="min-w-0 flex-1 truncate">{t("queued")}{other.title}</span>
+								<Button onClick={other.showNow} size="small" variant="ghost">
+									{t("showNow")}
+								</Button>
+							</Request.Header>
+						))}
+						<Request.Title asChild><h3>{title}</h3></Request.Title>
+						<div data-guest-of="ask" data-request-form="">
+							{children}
 						</div>
-					</section>,
+					</Request.Root>,
 					slot,
 				)}
 		</>
@@ -336,8 +331,8 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 	};
 	return (
 		<div className="contents" data-ui="ask">
+			<Request.Body asChild>
 			<form
-				className="flex flex-col gap-3 font-sans text-sm"
 				onSubmit={(event) => {
 					event.preventDefault();
 					if (disabled) return;
@@ -372,7 +367,7 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 					</Radio.Group>
 				)}
 				<ErrorLine text={canAnswer && invalid ? t("invalidAnswer") : failed ? t("failed") : undefined} />
-				<div className="flex items-center justify-between gap-2">
+				<Request.Footer className="justify-between">
 					<Button className="text-muted-foreground" disabled={disabled} onClick={() => void decline()} title={t("skipHint")} type="button" variant="ghost">
 						{t("skip")}
 					</Button>
@@ -380,8 +375,9 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 						{pending ? <Spinner /> : null}
 						{t(pending ? "submitting" : "submit")}
 					</Button>
-				</div>
+				</Request.Footer>
 			</form>
+			</Request.Body>
 		</div>
 	);
 }

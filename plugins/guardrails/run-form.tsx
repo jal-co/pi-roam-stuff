@@ -2,7 +2,7 @@
 import type { Static } from "@earendil-works/pi-roam/v1";
 import { type RequestFormProps, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RunCommand } from "./contract.ts";
-import { Button, ErrorLine, Spinner } from "./primitives.web.ts";
+import { Button, ErrorLine, Request, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type Props = RequestFormProps<Static<typeof RunCommand.input>, Static<typeof RunCommand.answer>>;
@@ -13,15 +13,15 @@ export function RunForm({ input, canAnswer, refreshing, pending, failed, answer 
 	const disabled = pending || refreshing;
 	return (
 		<div data-ask-dock="" data-ui="guardrails" style={{ display: "contents" }}>
-			<div className="flex w-full min-w-0 flex-col gap-3 font-sans text-sm text-foreground">
+			<Request.Body>
 				<ErrorLine text={failed ? t("failed") : undefined} />
 				<div className="flex min-w-0 flex-col gap-1.5">
-					<pre aria-label={t("command")} className="max-h-48 overflow-y-auto rounded-md border p-3 font-mono text-xs whitespace-pre-wrap wrap-anywhere" role="region" tabIndex={0}>
+					<Request.Quote aria-label={t("command")} code>
 						{input.command}
-					</pre>
+					</Request.Quote>
 					{input.folder ? <p className="text-xs text-muted-foreground wrap-anywhere">{t("inFolder", input.folder)}</p> : null}
 				</div>
-				<div className="flex items-center justify-end gap-2">
+				<Request.Footer>
 					<Button disabled={disabled} onClick={() => void answer({ allow: false })} variant="outline">
 						{t("dont")}
 					</Button>
@@ -29,8 +29,8 @@ export function RunForm({ input, canAnswer, refreshing, pending, failed, answer 
 						{pending ? <Spinner /> : null}
 						{t("run")}
 					</Button>
-				</div>
-			</div>
+				</Request.Footer>
+			</Request.Body>
 		</div>
 	);
 }

@@ -426,15 +426,8 @@
   &.rounded-sm {
     border-radius: calc(var(--radius) - 4px);
   }
-  &.rounded-xl {
-    border-radius: calc(var(--radius) + 4px);
-  }
   &.rounded-xs {
     border-radius: var(--radius-xs);
-  }
-  &.border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
   }
   &.border-t {
     border-top-style: var(--tw-border-style);
@@ -447,12 +440,6 @@
   &.bg-background {
     background-color: var(--background);
   }
-  &.bg-card {
-    background-color: var(--popover);
-  }
-  &.p-4 {
-    padding: calc(var(--spacing) * 4);
-  }
   &.px-2 {
     padding-inline: calc(var(--spacing) * 2);
   }
@@ -464,9 +451,6 @@
   }
   &.py-2\.5 {
     padding-block: calc(var(--spacing) * 2.5);
-  }
-  &.py-3 {
-    padding-block: calc(var(--spacing) * 3);
   }
   &.ps-2 {
     padding-inline-start: calc(var(--spacing) * 2);
@@ -548,9 +532,6 @@
   }
   &.whitespace-nowrap {
     white-space: nowrap;
-  }
-  &.text-card-foreground {
-    color: var(--foreground);
   }
   &.text-foreground {
     color: var(--foreground);
