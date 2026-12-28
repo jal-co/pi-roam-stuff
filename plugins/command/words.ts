@@ -1,7 +1,9 @@
 // The words of the chats that were put away. Pi Roam reads an archived chat for nobody and leaves it out of its search,
 // so what was said is kept here as a chat goes: people's and the agent's words, no tool output. The chat itself stays
-// Pi Roam's, whole. Chats archived before this, or by Pi Roam's own Archive, have none here.
-import { arr, type Ctx, type FacetHost, method, obj, type PiRoamPrincipal, SessionId, str, withTicks } from "@earendil-works/pi-roam/v1";
+// Pi Roam's, whole. Chats archived before this, or by Pi Roam's own Archive, have none here. A chat removed for good takes
+// its words with it.
+import { arr, type Ctx, type FacetHost, gt, method, obj, type PiRoamPrincipal, query, SessionId, str, withTicks, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { Things } from "@earendil-works/pi-roam/v1/server";
 import { AgentConversation, ROOT_MAIN } from "@earendil-works/pi-roam/v1/sessions";
 import { hasWord } from "./history.ts";
 import { commandPlugin } from "./plugin.ts";
@@ -16,6 +18,10 @@ export const ChatWords = commandPlugin.local("chat-words", {
 		keep: method(obj({ session: SessionId, text: str() })),
 		/** For each of `sessions` kept: which of `words` it has, and the text around the first. */
 		find: method(obj({ words: arr(str()), sessions: arr(SessionId) }), arr(Heard)),
+		/** Removes the words of `session`. Safe to repeat. */
+		forget: method(obj({ session: SessionId })),
+		/** Removes the words of every chat removed for good; an archived one keeps its. It reads every row. */
+		forgetGone: method(obj({})),
 	},
 });
 
@@ -42,9 +48,39 @@ export function serveChatWords(host: FacetHost<PiRoamPrincipal>): void {
 					}
 					return found;
 				}, ctx),
+			forget: ({ session }, ctx) =>
+				self.tx(async (tx) => {
+					tx.delete(kept, { session });
+					return null;
+				}, ctx),
+			forgetGone: async (_args, ctx) => {
+				const things = await ctx.get(Things, {});
+				// SAFETY: below every id, never read as one.
+				let after = "" as SessionId;
+				for (;;) {
+					const next = query(Words).where((row) => gt(row.session, after)).orderBy((row) => row.session, "asc");
+					const sessions = await self.tx(async (tx) => (await tx.page(kept, next, PAGE)).items.map((row) => row.session), ctx);
+					if (sessions.length === 0) return null;
+					const here = await things.archivedOf({ workspaces: sessions.map(rowOf) }, ctx);
+					const gone = sessions.filter((session) => !here.some((row) => row.workspace === rowOf(session)));
+					await self.tx(async (tx) => {
+						for (const session of gone) tx.delete(kept, { session });
+					}, ctx);
+					after = sessions.at(-1)!;
+				}
+			},
 		};
 	});
 }
+
+const rowOf = (session: SessionId): WorkspaceId => {
+	const id: string = session;
+	// SAFETY: a session's row in its workspace has the session's id.
+	return id as WorkspaceId;
+};
+
+/** How many chats' words are read at once: each may be `MOST` long. */
+const PAGE = 20;
 
 const around = (text: string, at: number): string => {
 	const from = Math.max(0, at - 50);

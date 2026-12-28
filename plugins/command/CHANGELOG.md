@@ -83,6 +83,8 @@
 
 ### Fixed
 
+- A chat removed for good takes its kept words with it. They stayed in Pi Roam's database before; those of chats already
+  removed go at the next start. A chat that is only cleaned up is still found by what was said.
 - Back closes the open dialog and keeps the board. It used to leave the board, and what you had typed was gone.
 - Closing a dialog puts the focus back on the button that opened it.
 - Open session in a row's menu goes there without loading all of Pi again, and an open menu keeps the board's keys quiet.

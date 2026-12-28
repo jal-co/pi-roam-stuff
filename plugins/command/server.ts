@@ -26,6 +26,7 @@ import { AgentConversation, ROOT_MAIN, SessionControl, SessionWorkspace } from "
 import { Machine, type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { checkMachine, MachineConnections, machineAnswer, reachMachine } from "@earendil-works/pi-roam/v1/server/environments";
 import { PlaceFoldersOf } from "@earendil-works/pi-roam/v1/server/files";
+import { SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
@@ -174,6 +175,9 @@ export default defineFacet((host, facet) => {
 	serveRequestTypes(facet, [ApprovalAsk, Dispatch, Teardown]);
 	serveSelections(host, [AllSessions]);
 	serveChatWords(host);
+	facet.contribute(SessionRemoved, async (session, ctx) => {
+		await (await ctx.get(ChatWords, {})).forget({ session }, ctx);
+	});
 	serveLinearSetup(host);
 	// The pull requests' sweep and the follow-ups' delivery, while the server runs, as the server.
 	contribute(host, commandPlugin.id("sweeper"), (self) => {
@@ -199,8 +203,23 @@ export default defineFacet((host, facet) => {
 					}
 				}, BACKGROUND_CONTEXT)
 				.catch(() => {});
+		// Once each start, at its first sweep: a removal from before Command was here ran no step of it.
+		let tidied = false;
+		const tidy = () => {
+			if (tidied) return;
+			tidied = true;
+			void runtime.value.host
+				.root(async (root) => (await root.get(ChatWords, {})).forgetGone({}, root), BACKGROUND_CONTEXT)
+				.catch(() => {
+					tidied = false;
+				});
+		};
 		self.open(
-			async () => setInterval(() => run("sweep"), Number(process.env.COMMAND_SWEEP_MS) || SWEEP_EVERY),
+			async () =>
+				setInterval(() => {
+					run("sweep");
+					tidy();
+				}, Number(process.env.COMMAND_SWEEP_MS) || SWEEP_EVERY),
 			(timer) => clearInterval(timer),
 		);
 		self.open(
