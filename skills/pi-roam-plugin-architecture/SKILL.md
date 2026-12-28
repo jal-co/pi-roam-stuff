@@ -22,6 +22,7 @@ Name each thing the plugin keeps, then take the first match:
 | text several people or agents edit | the plugin's `text`, with `useCollabText` on the page |
 | rows you list, order, filter or grow | a `table` behind one `local` store |
 | a secret | Pi Roam's secrets, or server memory. Never a table, a log or the page |
+| a draft, a fold, a filter or a chosen tab | a `pageSlot`, for that person and browser |
 | something the page can work out again | nowhere |
 
 - Each datum has one owner, and only the owner writes it.
@@ -58,7 +59,39 @@ MUST NOT pass data between plugins through DOM attributes, `window` or a storage
 
 List in `requires` only a plugin whose running code yours can't work without. A type import or a contribution to a registry is not a requirement: listing it makes people turn on plugins they don't need.
 
-## 4. Share code
+## 4. Follow the patterns
+
+The UI skill says how these look. This is what the code under them needs.
+
+**Where the work lives sets the parts.** Decide it before writing a contract, because each brings its own access and lifetime:
+
+| Pattern | Parts |
+| --- | --- |
+| work beside a chat | a `sidePart` that reads something else. The pane owns no data, so closing it loses none |
+| an object people come back to | a kind with ticks, its page through `thingPage` |
+| a personal default | a `preference`. Never a kind only so that a setting has a home |
+
+**Opening is reading.** A mount or a reload MUST NOT start a command, a shell or a write. Reads and holds are fine. Pi mounts panes again after a reload, so an effect that writes writes again.
+
+**Work a person started belongs to the server.** One press is one method call with a request id, and the server does the steps after it. A chain of effects in the page stops halfway when the tab closes, and leaves a chat without its message.
+
+**A draft and the saved value are two values.**
+
+- Keep the draft in a page slot with the revision it started from. `useState` loses it when the pane unmounts. Words a person typed are `stored` with `evict: "last"`, so a full browser storage drops them last.
+- The save method takes that revision and refuses an older one. The page then shows the conflict and keeps the draft.
+- Clear a draft only after the save or send worked, and only if it hasn't changed since.
+- Text people type in together has no draft: use the plugin's `text` with `useCollabText`.
+
+**A read answers what it knows.** Loading, empty, refused and failed come from the hold's `kind` or the method's own answer. MUST NOT turn a refusal or an error into `[]` on the server: the page can't tell them apart afterwards. A reading that can be stale carries the time it was taken. A missing sample is `null`, never `0`.
+
+**Sending to an agent is a snapshot with two permissions.**
+
+1. Freeze what will be sent when the preview opens. Live values and the current selection may go on changing under it.
+2. The server checks Read on the source and `send` on the conversation, apart from each other, and that the source is one this chat may have.
+3. The payload names its recipient, the source and its revision, and carries a request id, so a retry sends nothing twice.
+4. Offer the two effects as two actions: a follow-up starts a turn, a chat message to people does not, though the agent hears it with the next input. In 1.12 that is `submit`'s `whenBusy: "followUp"` and `to: "people"`.
+
+## 5. Share code
 
 1. Pi Roam has it: use that directly. Don't wrap it to rename it.
 2. One plugin needs it: keep it there.
@@ -68,7 +101,7 @@ Labels, permissions, navigation and actions stay in the plugin. MUST NOT import 
 
 How a plugin reaches `shared/` depends on how it is installed. If the whole repository is one plugin source, use a relative import. If each folder is a source of its own, that path is outside the root and the build fails: copy the file with a script whose check fails when a copy differs. A token's declaration used by two plugins is shared code too.
 
-## 5. Give agents tools
+## 6. Give agents tools
 
 - Tools that act on a thing belong to its kind (`thingTools`). Any other set is an agent tools kind (`toolSwitches`, `serveToolSwitches`, `switchedTools`, `switchesPage`), so a place can switch each one off. MUST NOT hand them out from an always-installed `HarnessPlugins` extension: only turning off the whole plugin removes them. Hooks and fixed prompt text are what that is for.
 - A read says `replay: "safe"`. A write keeps the default, or a restart runs it twice.
@@ -77,11 +110,11 @@ How a plugin reaches `shared/` depends on how it is installed. If the whole repo
 - When an agent can open a pane, it can ask to close it: match the exact session, part and route, leave a tab with an unsaved draft open, and never delete what the tab showed.
 - Write `docs/agent-guide.md` when the plugin has tools: a `# Title`, one paragraph, the safe order of steps, and what only a person can do. Agents find it with the docs tools and read it when they need it, so it costs no prompt.
 
-## 6. Keep the prompt stable
+## 7. Keep the prompt stable
 
 Providers cache a prompt from its start, so one changed word near the top makes every later token cost full price. Tool descriptions and sections MUST change only when their meaning does: no clock, count, revision or status. Put changing facts in a tool's answer or a new conversation entry.
 
-## 7. Survive an apply
+## 8. Survive an apply
 
 After an apply the old code must be unreachable. A single forgotten listener keeps the whole old bundle alive, and running.
 
@@ -90,7 +123,7 @@ After an apply the old code must be unreachable. A single forgotten listener kee
 - Nothing starts at a module's top level.
 - Several panes reading the same report share one read, keyed by the admitted client plus scope and revision. Prefer a live hold where the server already keeps the value.
 
-## 8. Prove it
+## 9. Prove it
 
 | Test | Shows |
 | --- | --- |
@@ -99,7 +132,7 @@ After an apply the old code must be unreachable. A single forgotten listener kee
 | `componentPage`, in a `.test.tsx` | the page in a real browser |
 | `hotSwapProbe` | nothing old left after an apply |
 
-Try what crosses a boundary: access refused, the wrong session, the same press twice, an answer that comes late, the other plugin missing. After a Pi Roam update, check that the tests ran at all. A test file whose import is gone passes nothing and says little.
+Try what crosses a boundary: access refused, the wrong session, the same press twice, a save over someone else's, the tab closed halfway, an answer that comes late, the other plugin missing. After a Pi Roam update, check that the tests ran at all. A test file whose import is gone passes nothing and says little.
 
 </workflow>
 
@@ -108,7 +141,7 @@ For an existing plugin, go through the steps as questions and give each finding 
 </reviewing>
 
 <sources>
-Follows the architecture of [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo (MIT): its `AGENTS.md`, `shared/README.md`, `PANE-CAPABILITIES.md`, `DESIGN.md` and [design page](https://rcarmo.github.io/pi-roam-plugins/design/), checked against Pi Roam 1.12.0. Read `plugins.md`, `harness.md`, `data.md` and `testing.md` with the `pi__docs__tools` tools when this file and Pi Roam disagree: they win.
+Follows the architecture of [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo (MIT): its `AGENTS.md`, `shared/README.md`, `PANE-CAPABILITIES.md`, `DESIGN.md` and [design page, its patterns included](https://rcarmo.github.io/pi-roam-plugins/design/), checked against Pi Roam 1.12.0. Read `plugins.md`, `harness.md`, `data.md` and `testing.md` with the `pi__docs__tools` tools when this file and Pi Roam disagree: they win.
 
 Where this differs from his guide, and why:
 
@@ -119,6 +152,7 @@ Where this differs from his guide, and why:
 | relative imports of `shared/` | also copies with a check | his catalogue installs as one source. Folder plugins don't |
 | an agent guide for every plugin | only for one with tools | agents can already read the README |
 | one-word folder names | for new plugins with tools | a dash only turns into `_` in tool names, and renaming loses stored data |
+| Elanor and Pi's own controls | the repository's kit, if it has one | the UI skill decides that. The patterns don't depend on it |
 | `"default": "off"` | leave it out | it keeps a catalogue from turning on 20 plugins at once |
 
 Left out as his repository's own: icons, the website and its previews, catalogue and release scripts, Bun, issue triage and profiling captures.
