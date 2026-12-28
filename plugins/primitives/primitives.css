@@ -57,15 +57,41 @@
 		color: var(--semantic-color-text-on-primary-fill);
 	}
 
+	[data-primitive="button"][data-variant="link"] {
+		--fill: transparent;
+		--fill-hover: transparent;
+		--fill-active: transparent;
+		color: var(--semantic-color-text-link);
+		text-underline-offset: 0.25em;
+	}
+
 	[data-primitive="button"][data-size="small"] {
 		padding-block: var(--semantic-dimension-space-padding-xx-small);
+	}
+
+	[data-primitive="button"][data-size="tiny"] {
+		padding: 0 var(--semantic-dimension-space-padding-x-small);
+		font: var(--semantic-typography-ui-secondary);
 	}
 
 	[data-primitive="button"][data-icon-only] {
 		padding: var(--semantic-dimension-space-control-padding-block-small);
 	}
 
-	[data-primitive="button"] svg {
+	[data-primitive="button"][data-icon-only]:is([data-size="small"], [data-size="tiny"]) {
+		padding: var(--semantic-dimension-space-padding-xx-small);
+	}
+
+	a[data-primitive="button"] {
+		text-decoration: none;
+	}
+
+	[data-primitive="button"][data-size="tiny"] svg {
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+	}
+
+	[data-primitive="button"]:not([data-size="tiny"]) svg {
 		flex-shrink: 0;
 		inline-size: var(--semantic-dimension-size-icon);
 		block-size: var(--semantic-dimension-size-icon);
@@ -75,6 +101,10 @@
 	@media (hover: hover) {
 		:is([data-primitive="button"], [data-primitive="dialog-close"], [data-primitive="menu-trigger"]):hover {
 			background: var(--fill-hover);
+		}
+
+		[data-primitive="button"][data-variant="link"]:hover {
+			text-decoration: underline;
 		}
 	}
 
@@ -132,6 +162,16 @@
 		padding: var(--semantic-dimension-space-padding-xx-large);
 	}
 
+	[data-primitive="dialog-header"]:has(+ [data-primitive="dialog-body"]) {
+		flex-shrink: 0;
+	}
+
+	[data-primitive="dialog-body"] {
+		min-block-size: 0;
+		overflow: auto;
+		padding: 0 var(--semantic-dimension-space-padding-xx-large) var(--semantic-dimension-space-padding-xx-large);
+	}
+
 	[data-primitive="dialog-title"] {
 		margin: 0;
 		font: var(--semantic-typography-ui-label);
@@ -152,11 +192,14 @@
 		padding: 0 var(--semantic-dimension-space-padding-xx-large) var(--semantic-dimension-space-padding-xx-large);
 	}
 
-	[data-primitive="menu-content"] {
+	[data-primitive="menu-content"],
+	[data-primitive="menu-sub-content"],
+	[data-primitive="popover-content"],
+	[data-primitive="hover-card-content"],
+	[data-primitive="tooltip-content"] {
 		z-index: var(--semantic-number-layer-overlay);
-		min-inline-size: max(var(--menu-trigger-width), 12rem);
 		max-inline-size: calc(100vw - 1rem);
-		max-block-size: var(--menu-available-height);
+		max-block-size: var(--available-height);
 		overflow: hidden auto;
 		border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-edge);
 		border-radius: var(--semantic-dimension-radius-small);
@@ -166,20 +209,61 @@
 		color: var(--semantic-color-text-primary);
 		padding: var(--semantic-dimension-space-padding-xx-small);
 		font: var(--semantic-typography-ui-primary);
-		transform-origin: var(--menu-origin);
+		transform-origin: var(--origin);
 		animation: primitives-grow 125ms ease-out;
 	}
 
-	[data-primitive="menu-content"][data-state="closed"] {
+	:is(
+		[data-primitive="menu-content"],
+		[data-primitive="menu-sub-content"],
+		[data-primitive="popover-content"],
+		[data-primitive="hover-card-content"],
+		[data-primitive="tooltip-content"]
+	)[data-state="closed"] {
 		animation: primitives-shrink 100ms ease-in;
 	}
 
+	[data-primitive="menu-content"] {
+		min-inline-size: max(var(--trigger-width), 12rem);
+	}
+
+	[data-primitive="menu-sub-content"] {
+		min-inline-size: 8rem;
+	}
+
+	[data-primitive="popover-content"],
+	[data-primitive="hover-card-content"] {
+		display: flex;
+		flex-direction: column;
+		gap: var(--semantic-dimension-space-gap-small);
+		inline-size: 18rem;
+		padding: var(--semantic-dimension-space-padding-medium);
+	}
+
+	[data-primitive="popover-title"] {
+		font: var(--semantic-typography-ui-label);
+	}
+
+	[data-primitive="popover-description"] {
+		margin: 0;
+		color: var(--semantic-color-text-secondary);
+		overflow-wrap: anywhere;
+	}
+
+	[data-primitive="tooltip-content"] {
+		max-inline-size: 20rem;
+		padding: var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-x-small);
+		font: var(--semantic-typography-ui-secondary);
+		overflow-wrap: anywhere;
+	}
+
 	[data-primitive="menu-item"],
-	[data-primitive="menu-radio-item"] {
+	[data-primitive="menu-checkbox-item"],
+	[data-primitive="menu-radio-item"],
+	[data-primitive="menu-sub-trigger"] {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--semantic-dimension-space-control-gap-large);
+		gap: var(--semantic-dimension-space-control-gap-small);
 		border-radius: var(--semantic-dimension-radius-small);
 		outline: none;
 		padding-block: var(--semantic-dimension-space-control-padding-block-small);
@@ -190,16 +274,49 @@
 		overflow-wrap: anywhere;
 	}
 
-	[data-primitive="menu-item"][data-highlighted],
-	[data-primitive="menu-radio-item"][data-highlighted] {
+	:is(
+		[data-primitive="menu-item"],
+		[data-primitive="menu-checkbox-item"],
+		[data-primitive="menu-radio-item"],
+		[data-primitive="menu-sub-trigger"]
+	):is([data-highlighted], [data-state="open"]) {
 		background: var(--semantic-color-background-fill-secondary-hover);
 	}
 
-	[data-primitive="menu-item-indicator"] {
-		flex-shrink: 0;
+	[data-primitive="menu-item"][data-variant="danger"] {
+		color: var(--semantic-color-text-negative);
 	}
 
-	[data-primitive="menu-item-indicator"] > svg {
+	:is(
+			[data-primitive="menu-item"],
+			[data-primitive="menu-checkbox-item"],
+			[data-primitive="menu-radio-item"],
+			[data-primitive="menu-sub-trigger"]
+		)
+		> svg {
+		flex-shrink: 0;
+		inline-size: 1rem;
+		block-size: 1rem;
+	}
+
+	[data-primitive="menu-label"] {
+		color: var(--semantic-color-text-secondary);
+		padding: var(--semantic-dimension-space-control-padding-block-small)
+			var(--semantic-dimension-space-control-padding-inline-small);
+		font: var(--semantic-typography-ui-secondary);
+	}
+
+	[data-primitive="menu-shortcut"] {
+		color: var(--semantic-color-text-secondary);
+		font: var(--semantic-typography-ui-secondary);
+	}
+
+	:is([data-primitive="menu-shortcut"], [data-primitive="menu-item-indicator"], [data-primitive="menu-sub-arrow"]) {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+	}
+
+	:is([data-primitive="menu-item-indicator"], [data-primitive="menu-sub-arrow"]) > svg {
 		display: block;
 		inline-size: 1rem;
 		block-size: 1rem;
@@ -260,7 +377,9 @@
 			[data-primitive="dialog-close"],
 			[data-primitive="menu-trigger"],
 			[data-primitive="menu-item"],
+			[data-primitive="menu-checkbox-item"],
 			[data-primitive="menu-radio-item"],
+			[data-primitive="menu-sub-trigger"],
 			[data-primitive="tabs-trigger"]
 		) {
 			min-block-size: 44px;

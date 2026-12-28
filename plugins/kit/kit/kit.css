@@ -246,10 +246,6 @@
     container-type: inline-size;
     container-name: list;
   }
-  .\@container\/map {
-    container-type: inline-size;
-    container-name: map;
-  }
   .\@container\/pull {
     container-type: inline-size;
     container-name: pull;
@@ -783,12 +779,6 @@
   .max-h-\(--radix-popover-content-available-height\) {
     max-height: var(--radix-popover-content-available-height);
   }
-  .max-h-24 {
-    max-height: calc(var(--spacing) * 24);
-  }
-  .max-h-32 {
-    max-height: calc(var(--spacing) * 32);
-  }
   .max-h-44 {
     max-height: calc(var(--spacing) * 44);
   }
@@ -866,9 +856,6 @@
   }
   .min-h-24 {
     min-height: calc(var(--spacing) * 24);
-  }
-  .min-h-32 {
-    min-height: calc(var(--spacing) * 32);
   }
   .min-h-60 {
     min-height: calc(var(--spacing) * 60);
@@ -1103,9 +1090,6 @@
   }
   .flex-1 {
     flex: 1;
-  }
-  .flex-\[1\.6_1_0px\] {
-    flex: 1.6 1 0px;
   }
   .flex-\[2\] {
     flex: 2;
@@ -1850,9 +1834,6 @@
   .py-px {
     padding-block: 1px;
   }
-  .ps-1 {
-    padding-inline-start: var(--spacing);
-  }
   .ps-2 {
     padding-inline-start: calc(var(--spacing) * 2);
   }
@@ -2238,10 +2219,6 @@
   .shadow-none\! {
     --tw-shadow: 0 0 #0000 !important;
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
-  }
-  .ring {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-0 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
@@ -4571,38 +4548,6 @@
   .\@3xl\:pt-16 {
     @container (width >= 48rem) {
       padding-top: calc(var(--spacing) * 16);
-    }
-  }
-  .\@min-\[50rem\]\/map\:max-w-lg {
-    @container map (width >= 50rem) {
-      max-width: var(--container-lg);
-    }
-  }
-  .\@min-\[50rem\]\/map\:min-w-64 {
-    @container map (width >= 50rem) {
-      min-width: calc(var(--spacing) * 64);
-    }
-  }
-  .\@min-\[50rem\]\/map\:flex-\[0_0_38\%\] {
-    @container map (width >= 50rem) {
-      flex: 0 0 38%;
-    }
-  }
-  .\@min-\[50rem\]\/map\:flex-row {
-    @container map (width >= 50rem) {
-      flex-direction: row;
-    }
-  }
-  .\@min-\[50rem\]\/map\:border-s {
-    @container map (width >= 50rem) {
-      border-inline-start-style: var(--tw-border-style);
-      border-inline-start-width: 1px;
-    }
-  }
-  .\@min-\[50rem\]\/map\:border-t-0 {
-    @container map (width >= 50rem) {
-      border-top-style: var(--tw-border-style);
-      border-top-width: 0px;
     }
   }
   .\@4xl\:grid-cols-\[minmax\(0\,1fr\)_20rem\] {

@@ -12,7 +12,8 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { MinusIcon, PlusIcon } from "./kit/kit.js";
+import { MinusIcon, PlusIcon } from "./drawn/icons.js";
+import { Button, Tabs } from "./primitives.web.ts";
 import { placeNote } from "./map-callouts.ts";
 import styles from "./map-canvas.module.css";
 import {
@@ -27,7 +28,6 @@ import {
 import type { SystemMapChartSpec, SystemMapEdgeStyle, SystemMapFocus, SystemMapSpec } from "./map-schema.ts";
 import type { SystemMapThemeMode } from "./map-svg.ts";
 import { PresenceCursor } from "./presence-cursor.tsx";
-import { Button, Tabs } from "./primitives.web.ts";
 
 export type MapCalloutTone = "info" | "warning" | "critical" | "positive";
 

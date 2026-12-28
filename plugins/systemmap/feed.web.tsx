@@ -1,12 +1,10 @@
 import { type Access, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { type InputHTMLAttributes, type ReactNode, useEffect, useId, useState } from "react";
+import { type InputHTMLAttributes, type ReactNode, useEffect, useState } from "react";
 import { ConfirmDialog } from "./confirm-dialog.tsx";
 import type { MapKind } from "./contract.ts";
 import type { FeedAction, ReviewedFeed } from "./feed.ts";
-import { Checkbox, ErrorLine, Field, FieldDescription, FieldLabel, Input, Skeleton, Textarea } from "./kit/kit.js";
+import { Button, Checkbox, ErrorLine, Field, Input, Select, Skeleton, Textarea } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
-import { Picker } from "./picker.tsx";
-import { Button } from "./primitives.web.ts";
 import { SidePanel } from "./side-panel.tsx";
 
 const empty: ReviewedFeed = {
@@ -34,19 +32,17 @@ function TextField({
 	readonly hint?: ReactNode;
 	readonly onChange: (value: string) => void;
 }) {
-	const id = useId();
 	return (
-		<Field>
-			<FieldLabel htmlFor={id}>{label}</FieldLabel>
-			<Input {...input} id={id} onChange={(event) => onChange(event.target.value)} />
-			{hint ? <FieldDescription className="wrap-anywhere">{hint}</FieldDescription> : null}
-		</Field>
+		<Field.Root>
+			<Field.Label>{label}</Field.Label>
+			<Input {...input} onChange={(event) => onChange(event.target.value)} />
+			{hint ? <Field.Description className="wrap-anywhere">{hint}</Field.Description> : null}
+		</Field.Root>
 	);
 }
 
 export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contract, "edit">; onClose: () => void }) {
 	const { t } = useMessages(messages);
-	const id = useId();
 	const { pending, error, run } = useAction(edit);
 	const [items, setItems] = useState<ReviewedFeed[]>();
 	const [saved, setSaved] = useState(empty);
@@ -191,20 +187,20 @@ export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contr
 			<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-3 pt-1 pb-3" inert={pending}>
 				{items ? (
 					<>
-						<Field>
-							<FieldLabel>{t("script")}</FieldLabel>
-							<Picker
+						<Field.Root>
+							<Field.Label>{t("script")}</Field.Label>
+							<Select
 								disabled={dirty}
 								label={t("script")}
-								onPick={(next) => select(items.find((row) => row.name === next))}
+								onValueChange={(next) => select(items.find((row) => row.name === next))}
 								options={[
 									...items.map((row) => ({ value: row.name, label: row.name })),
 									{ value: "", label: t("newScript") },
 								]}
 								value={saved.name}
 							/>
-							{version ? <FieldDescription>{state.filter(Boolean).join(", ")}</FieldDescription> : null}
-						</Field>
+							{version ? <Field.Description>{state.filter(Boolean).join(", ")}</Field.Description> : null}
+						</Field.Root>
 						{version ? null : (
 							<TextField
 								data-feed-name=""
@@ -216,19 +212,18 @@ export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contr
 							/>
 						)}
 						{saved.proposed ? <p>{t("proposed")}</p> : null}
-						<Field>
-							<FieldLabel htmlFor={id}>{t("javascript")}</FieldLabel>
+						<Field.Root>
+							<Field.Label>{t("javascript")}</Field.Label>
 							<Textarea
-								className="max-h-72 min-h-32 font-mono text-xs"
+								className="max-h-72 min-h-32 font-mono"
 								data-feed-code=""
-								id={id}
 								maxLength={8192}
 								onChange={(event) => setDraft({ ...draft, code: event.target.value })}
 								spellCheck={false}
 								value={code}
 							/>
-							<FieldDescription>{t("inputs")}</FieldDescription>
-						</Field>
+							<Field.Description>{t("inputs")}</Field.Description>
+						</Field.Root>
 						<TextField
 							inputMode="numeric"
 							label={t("interval")}
@@ -264,17 +259,16 @@ export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contr
 							value={token}
 						/>
 						{saved.hasToken && saved.url === url ? (
-							<Field orientation="horizontal">
+							<Field.Root orientation="horizontal">
 								<Checkbox
 									checked={forget}
-									id={`${id}-forget`}
-									onCheckedChange={(next: boolean | "indeterminate") => {
-										setForget(next === true);
+									onCheckedChange={(next) => {
+										setForget(next);
 										setToken("");
 									}}
 								/>
-								<FieldLabel htmlFor={`${id}-forget`}>{saved.tokenFrom ? t("unlink") : t("forget")}</FieldLabel>
-							</Field>
+								<Field.Label>{saved.tokenFrom ? t("unlink") : t("forget")}</Field.Label>
+							</Field.Root>
 						) : null}
 						<TextField
 							hint={saved.folder && path === saved.path ? `${saved.folder}/${path}` : undefined}

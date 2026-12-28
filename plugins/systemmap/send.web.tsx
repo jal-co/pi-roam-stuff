@@ -18,7 +18,7 @@ export function MapSendBody({ entry, session }: EntryRendererProps<MapSendData>)
 	if (point) details.push(t("sentPoint", point));
 	if (highlights.length) details.push(t("sentHighlights", highlights.join(", ")));
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="systemmap" style={{ display: "contents" }}>
 			<div className="flex min-w-0 flex-col gap-1 wrap-anywhere">
 				<div>
 					<MessageMention label={name} subject={subject} type={mapMention} />{" "}

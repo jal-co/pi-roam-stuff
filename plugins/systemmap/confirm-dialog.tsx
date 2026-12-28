@@ -31,8 +31,6 @@ export function ConfirmDialog({
 	}, []);
 	return (
 		<Dialog.Root busy={busy} onClose={onClose}>
-			<Dialog.Portal>
-				<Dialog.Overlay />
 				<Dialog.Content data-systemmap-confirm="">
 					<Dialog.Header>
 						<Dialog.Title>{title}</Dialog.Title>
@@ -58,7 +56,6 @@ export function ConfirmDialog({
 						</Button>
 					</Dialog.Footer>
 				</Dialog.Content>
-			</Dialog.Portal>
 		</Dialog.Root>
 	);
 }

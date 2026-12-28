@@ -1,10 +1,9 @@
 import { uuidv7 } from "@earendil-works/pi-roam/v1";
 import { useAction, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { useRef, useState } from "react";
-import { ErrorLine, Popover, PopoverContent, PopoverTrigger, Textarea } from "./kit/kit.js";
+import { Button, ErrorLine, Popover, Textarea } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { MapRead } from "./presence.web.tsx";
-import { Button } from "./primitives.web.ts";
 import { NOTE_MAX, type SendArgs } from "./send.contract.ts";
 
 /** Only the visible, saved selection and an explicit note go to the session. */
@@ -37,16 +36,16 @@ export function SendToAgent({
 		if (opening.current === id) setOpen(false);
 	}
 	return (
-		<Popover onOpenChange={show} open={open}>
-			<PopoverTrigger asChild>
+		<Popover.Root onOpenChange={show} open={open}>
+			<Popover.Trigger asChild>
 				<Button data-systemmap-send="" size="small" variant="outline">
 					{t("sendToAgent")}
 				</Button>
-			</PopoverTrigger>
-			<PopoverContent
+			</Popover.Trigger>
+			<Popover.Content data-ui="systemmap"
 				align="end"
 				aria-label={t("sendToAgent")}
-				className="flex max-h-(--radix-popover-content-available-height) w-88 max-w-[calc(100vw-1rem)] flex-col gap-3 overflow-auto font-sans"
+				className="flex max-h-(--available-height) w-88 max-w-[calc(100vw-1rem)] flex-col gap-3 overflow-auto font-sans"
 				collisionPadding={8}
 				side="top"
 			>
@@ -71,7 +70,7 @@ export function SendToAgent({
 				<Button className="self-end" data-systemmap-send-go="" disabled={action.pending} onClick={send} size="small">
 					{t("send")}
 				</Button>
-			</PopoverContent>
-		</Popover>
+			</Popover.Content>
+		</Popover.Root>
 	);
 }

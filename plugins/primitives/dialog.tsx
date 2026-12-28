@@ -1,6 +1,6 @@
 import { useSheet } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useRef, useState } from "react";
-import type { DialogRootProps } from "./primitives.web.ts";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
+import type { Dialog as DialogParts, DialogRootProps } from "./primitives.web.ts";
 import { Dialog } from "./radix.js";
 
 /** What the focus goes back to: a menu's item is gone with its menu, so the button that opened the menu. */
@@ -36,5 +36,14 @@ export function DialogRoot({ onClose, busy = false, children }: DialogRootProps)
 		<Dialog.Root onOpenChange={(next) => next || busy || close()} open={isOpen("dialog")}>
 			{children}
 		</Dialog.Root>
+	);
+}
+
+export function DialogContent(props: ComponentProps<typeof DialogParts.Content>) {
+	return (
+		<Dialog.Portal>
+			<Dialog.Overlay data-primitive="dialog-overlay" />
+			<Dialog.Content {...props} data-primitive="dialog-content" />
+		</Dialog.Portal>
 	);
 }

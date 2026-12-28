@@ -1,0 +1,54 @@
+/* Tailwind's layout classes for one plugin that draws with `jalco.primitives`, in the page theme's colours. They reach the
+   plugin's own `data-ui="<scope>"` elements and what is in them, up to another plugin's. */
+@import "tailwindcss/theme.css";
+@import "shadcn/tailwind.css";
+@import "tw-animate-css";
+@custom-variant dark (&:is([data-color-scheme="dark"] *));
+
+@theme inline {
+	--font-sans: var(--semantic-font-family-ui);
+	--font-mono: var(--semantic-font-family-code);
+	--color-background: var(--semantic-color-background-surface);
+	--color-foreground: var(--semantic-color-text-primary);
+	--color-popover: color-mix(in srgb, var(--semantic-color-text-primary) 6%, var(--semantic-color-background-surface));
+	--color-popover-foreground: var(--semantic-color-text-primary);
+	--color-card: var(--color-popover);
+	--color-primary: var(--semantic-color-background-fill-primary);
+	--color-primary-foreground: var(--semantic-color-text-on-primary-fill);
+	--color-secondary: var(--semantic-color-background-fill-secondary-hover);
+	--color-secondary-foreground: var(--semantic-color-text-primary);
+	--color-muted: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
+	--color-muted-foreground: var(--semantic-color-text-secondary);
+	--color-accent: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
+	--color-accent-foreground: var(--semantic-color-text-primary);
+	--color-destructive: var(--semantic-color-text-negative);
+	--color-success: var(--semantic-color-text-positive);
+	--color-warning: var(--semantic-color-text-warning);
+	--color-info: var(--semantic-color-text-information);
+	--color-border: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+	--color-input: color-mix(in srgb, var(--semantic-color-text-primary) 15%, transparent);
+	--color-ring: var(--semantic-color-focus-ring);
+	--color-sidebar-foreground: color-mix(in srgb, var(--semantic-color-text-primary) 72%, var(--semantic-color-background-canvas));
+	--color-sidebar-accent: color-mix(in srgb, var(--semantic-color-text-primary) 9%, var(--semantic-color-background-canvas));
+	--color-sidebar-accent-foreground: var(--semantic-color-text-primary);
+	--color-sidebar-border: var(--color-border);
+	--shadow-float: var(--semantic-shadow-popup);
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 10px;
+	--radius-xl: 14px;
+	--radius-4xl: 26px;
+}
+
+:where([data-ui="scope"], [data-ui="scope"] *):where(:not([data-ui="scope"] [data-ui]:not([data-ui="scope"]), [data-ui="scope"] [data-ui]:not([data-ui="scope"]) *, [data-primitive])) {
+	&, &::before, &::after { box-sizing: border-box; border: 0 solid color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent); }
+	:where(&:not([data-ui])) { margin: 0; padding: 0; }
+	:where(&:is(a)) { color: inherit; text-decoration: inherit; }
+	:where(&:is(button, input, textarea)) { background: transparent; color: inherit; font: inherit; letter-spacing: inherit; border-radius: 0; }
+	:where(&:is(ul, ol)) { list-style: none; }
+	:where(&:is(button)) { cursor: pointer; }
+}
+
+@media all {
+	@tailwind utilities source(none);
+}

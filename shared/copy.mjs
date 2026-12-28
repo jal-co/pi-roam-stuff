@@ -14,6 +14,8 @@ const COPIES = {
 	"read-secret.ts": ["command", "onepassword"],
 	"pick-secret.ts": ["command", "onepassword"],
 	"primitives.web.ts": ["primitives", "systemmap"],
+	"cn.ts": [],
+	"use-now.ts": [],
 	"test/tabs.tsx": ["office", "powertoys"],
 	"test/stage.ts": ["powertoys", "systemmap"],
 	"test/close-request.tsx": ["powertoys"],

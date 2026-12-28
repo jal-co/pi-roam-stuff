@@ -1,15 +1,13 @@
 import type { InputOf } from "@earendil-works/pi-roam/v1";
 import { type Access, type MakeProps, useAction, useMakeState, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ConfirmDialog } from "./confirm-dialog.tsx";
 import type { MapKind, Snapshot } from "./contract.ts";
-import { ErrorLine, Field, FieldDescription, FieldLabel, Textarea } from "./kit/kit.js";
+import { Button, ErrorLine, Field, Select, Textarea } from "./primitives.web.ts";
 import { PHOTO_MAP_SPEC, SYSTEM_MAP_EXAMPLES } from "./map-examples.ts";
 import { parseMap } from "./map-interaction.ts";
 import type { SystemMapSpec } from "./map-schema.ts";
 import { messages } from "./messages.ts";
-import { Picker } from "./picker.tsx";
-import { Button } from "./primitives.web.ts";
 import { SidePanel } from "./side-panel.tsx";
 
 function format(spec: SystemMapSpec) {
@@ -27,7 +25,6 @@ function validate(text: string) {
 /** The host owns the name, Make button, and missing-input line. */
 export function MapMake({ blocked, prefill, onState }: MakeProps<InputOf<typeof MapKind>>) {
 	const { t } = useMessages(messages);
-	const id = useId();
 	const [choice, setChoice] = useState(prefill?.spec ? "custom" : "0");
 	const [source, setSource] = useState(() => format(prefill?.spec ?? PHOTO_MAP_SPEC));
 	const [edited, setEdited] = useState(Boolean(prefill?.spec));
@@ -44,13 +41,13 @@ export function MapMake({ blocked, prefill, onState }: MakeProps<InputOf<typeof 
 		setChoice(next);
 	}
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="systemmap" style={{ display: "contents" }}>
 			<div className="flex flex-col gap-4 text-sm" inert={blocked}>
-				<Field>
-					<FieldLabel>{t("start")}</FieldLabel>
-					<Picker
+				<Field.Root>
+					<Field.Label>{t("start")}</Field.Label>
+					<Select
 						label={t("start")}
-						onPick={pick}
+						onValueChange={pick}
 						options={[
 							...SYSTEM_MAP_EXAMPLES.map((spec, i) => ({
 								value: String(i),
@@ -60,14 +57,13 @@ export function MapMake({ blocked, prefill, onState }: MakeProps<InputOf<typeof 
 						]}
 						value={choice}
 					/>
-					{choice === "custom" ? null : <FieldDescription>{t("sample")}</FieldDescription>}
-				</Field>
+					{choice === "custom" ? null : <Field.Description>{t("sample")}</Field.Description>}
+				</Field.Root>
 				{choice === "custom" ? (
-					<Field>
-						<FieldLabel htmlFor={id}>{t("json")}</FieldLabel>
+					<Field.Root>
+						<Field.Label>{t("json")}</Field.Label>
 						<Textarea
-							className="max-h-80 font-mono text-xs"
-							id={id}
+							className="max-h-80 font-mono"
 							onChange={(event) => {
 								setEdited(true);
 								setSource(event.target.value);
@@ -76,7 +72,7 @@ export function MapMake({ blocked, prefill, onState }: MakeProps<InputOf<typeof 
 							spellCheck={false}
 							value={source}
 						/>
-					</Field>
+					</Field.Root>
 				) : null}
 			</div>
 		</div>
@@ -157,7 +153,7 @@ export function SpecPanel({
 					aria-invalid={parsed?.error !== undefined}
 					aria-label={t("json")}
 					autoFocus
-					className="field-sizing-fixed min-h-16 flex-1 resize-none font-mono text-xs"
+					className="field-sizing-fixed min-h-16 flex-1 resize-none font-mono"
 					onChange={(event) => change(event.target.value)}
 					onKeyDown={(event) => {
 						if (event.key === "Escape" && !event.nativeEvent.isComposing && !event.defaultPrevented) {

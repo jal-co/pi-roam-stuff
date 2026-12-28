@@ -1,8 +1,8 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { KeyboardEvent, ReactNode } from "react";
-import { XIcon } from "./kit/kit.js";
-import { messages } from "./messages.ts";
+import { XIcon } from "./drawn/icons.js";
 import { Button } from "./primitives.web.ts";
+import { messages } from "./messages.ts";
 
 /** Beside the map, or below it where the pane is narrow. */
 export function SidePanel({

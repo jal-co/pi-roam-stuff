@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit ../primitives
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/pi-roam/v1";
@@ -7,11 +7,9 @@ import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { EntryRenderers } from "@earendil-works/pi-roam/v1/web/transcript";
 import { MapKind } from "../contract.ts";
 import { MapSend, type MapSendData } from "../send.contract.ts";
-import kitWeb from "../../kit/web.tsx";
 
 it("renders queued selections from transcript data, even when the map cannot be opened", async () => {
 	const page = await componentPage({
-		facets: [{ name: "jalco.kit", facet: kitWeb }],
 		viewport: PHONE,
 		colorScheme: "dark",
 	});

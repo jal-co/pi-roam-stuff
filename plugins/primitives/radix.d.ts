@@ -30,16 +30,6 @@ type PrimitivePropsWithRef<E extends React$1.ElementType> = React$1.ComponentPro
 interface PrimitiveForwardRefComponent<E extends React$1.ElementType> extends React$1.ForwardRefExoticComponent<PrimitivePropsWithRef<E>> {
 }
 declare const Primitive: Primitives;
-type Scope<C = any> = {
-	[scopeName: string]: React$1.Context<C>[];
-} | undefined;
-type ScopeHook = (scope: Scope) => {
-	[__scopeProp: string]: Scope;
-};
-interface CreateScope {
-	scopeName: string;
-	(): ScopeHook;
-}
 type PrimitiveDivProps = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
 interface DismissableLayerProps extends PrimitiveDivProps {
 	/**
@@ -134,6 +124,10 @@ interface FocusScopeProps extends PrimitiveDivProps$1 {
 	}["bivarianceHack"] | undefined;
 }
 declare const FocusScope: React$1.ForwardRefExoticComponent<FocusScopeProps & React$1.RefAttributes<HTMLDivElement>>;
+interface FocusScopeBranchRegistry {
+	add: (node: HTMLElement) => void;
+	remove: (node: HTMLElement) => void;
+}
 type PrimitiveDivProps$2 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
 interface PortalProps extends PrimitiveDivProps$2 {
 	/**
@@ -142,6 +136,16 @@ interface PortalProps extends PrimitiveDivProps$2 {
 	container?: Element | DocumentFragment | null | undefined;
 }
 declare const Portal: React$1.ForwardRefExoticComponent<PortalProps & React$1.RefAttributes<HTMLDivElement>>;
+type Scope<C = any> = {
+	[scopeName: string]: React$1.Context<C>[];
+} | undefined;
+type ScopeHook = (scope: Scope) => {
+	[__scopeProp: string]: Scope;
+};
+interface CreateScope {
+	scopeName: string;
+	(): ScopeHook;
+}
 type ScopedProps<P> = P & {
 	__scopeDialog?: Scope | undefined;
 };
@@ -233,6 +237,260 @@ declare const WarningProvider: React$1.FC<ScopedProps<{
 	titleName: string;
 	docsSlug: "dialog";
 }>>;
+declare type Children = {
+	children?: React$1.ReactNode;
+};
+declare type CommandFilter = (value: string, search: string, keywords?: string[]) => number;
+declare const pkg: React$1.ForwardRefExoticComponent<Children & Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+	ref?: React$1.Ref<HTMLDivElement>;
+} & {
+	asChild?: boolean;
+}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild"> & {
+	/**
+	 * Accessible label for this command menu. Not shown visibly.
+	 */
+	label?: string;
+	/**
+	 * Optionally set to `false` to turn off the automatic filtering and sorting.
+	 * If `false`, you must conditionally render valid items based on the search query yourself.
+	 */
+	shouldFilter?: boolean;
+	/**
+	 * Custom filter function for whether each command menu item should matches the given search query.
+	 * It should return a number between 0 and 1, with 1 being the best match and 0 being hidden entirely.
+	 * By default, uses the `command-score` library.
+	 */
+	filter?: CommandFilter;
+	/**
+	 * Optional default item value when it is initially rendered.
+	 */
+	defaultValue?: string;
+	/**
+	 * Optional controlled state of the selected command menu item.
+	 */
+	value?: string;
+	/**
+	 * Event handler called when the selected item of the menu changes.
+	 */
+	onValueChange?: (value: string) => void;
+	/**
+	 * Optionally set to `true` to turn on looping around when using the arrow keys.
+	 */
+	loop?: boolean;
+	/**
+	 * Optionally set to `true` to disable selection via pointer events.
+	 */
+	disablePointerSelection?: boolean;
+	/**
+	 * Set to `false` to disable ctrl+n/j/p/k shortcuts. Defaults to `true`.
+	 */
+	vimBindings?: boolean;
+} & React$1.RefAttributes<HTMLDivElement>> & {
+	List: React$1.ForwardRefExoticComponent<Children & Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+		ref?: React$1.Ref<HTMLDivElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild"> & {
+		/**
+		 * Accessible label for this List of suggestions. Not shown visibly.
+		 */
+		label?: string;
+	} & React$1.RefAttributes<HTMLDivElement>>;
+	Item: React$1.ForwardRefExoticComponent<Children & Omit<Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+		ref?: React$1.Ref<HTMLDivElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild">, "onSelect" | "disabled" | "value"> & {
+		/** Whether this item is currently disabled. */
+		disabled?: boolean;
+		/** Event handler for when this item is selected, either via click or keyboard selection. */
+		onSelect?: (value: string) => void;
+		/**
+		 * A unique value for this item.
+		 * If no value is provided, it will be inferred from `children` or the rendered `textContent`. If your `textContent` changes between renders, you _must_ provide a stable, unique `value`.
+		 */
+		value?: string;
+		/** Optional keywords to match against when filtering. */
+		keywords?: string[];
+		/** Whether this item is forcibly rendered regardless of filtering. */
+		forceMount?: boolean;
+	} & React$1.RefAttributes<HTMLDivElement>>;
+	Input: React$1.ForwardRefExoticComponent<Omit<Pick<Pick<React$1.DetailedHTMLProps<React$1.InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, "key" | keyof React$1.InputHTMLAttributes<HTMLInputElement>> & {
+		ref?: React$1.Ref<HTMLInputElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | "asChild" | keyof React$1.InputHTMLAttributes<HTMLInputElement>>, "onChange" | "value" | "type"> & {
+		/**
+		 * Optional controlled state for the value of the search input.
+		 */
+		value?: string;
+		/**
+		 * Event handler called when the search value changes.
+		 */
+		onValueChange?: (search: string) => void;
+	} & React$1.RefAttributes<HTMLInputElement>>;
+	Group: React$1.ForwardRefExoticComponent<Children & Omit<Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+		ref?: React$1.Ref<HTMLDivElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild">, "heading" | "value"> & {
+		/** Optional heading to render for this group. */
+		heading?: React$1.ReactNode;
+		/** If no heading is provided, you must provide a value that is unique for this group. */
+		value?: string;
+		/** Whether this group is forcibly rendered regardless of filtering. */
+		forceMount?: boolean;
+	} & React$1.RefAttributes<HTMLDivElement>>;
+	Separator: React$1.ForwardRefExoticComponent<Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+		ref?: React$1.Ref<HTMLDivElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild"> & {
+		/** Whether this separator should always be rendered. Useful if you disable automatic filtering. */
+		alwaysRender?: boolean;
+	} & React$1.RefAttributes<HTMLDivElement>>;
+	Dialog: React$1.ForwardRefExoticComponent<Dialog$1.DialogProps & Children & Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+		ref?: React$1.Ref<HTMLDivElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild"> & {
+		/**
+		 * Accessible label for this command menu. Not shown visibly.
+		 */
+		label?: string;
+		/**
+		 * Optionally set to `false` to turn off the automatic filtering and sorting.
+		 * If `false`, you must conditionally render valid items based on the search query yourself.
+		 */
+		shouldFilter?: boolean;
+		/**
+		 * Custom filter function for whether each command menu item should matches the given search query.
+		 * It should return a number between 0 and 1, with 1 being the best match and 0 being hidden entirely.
+		 * By default, uses the `command-score` library.
+		 */
+		filter?: CommandFilter;
+		/**
+		 * Optional default item value when it is initially rendered.
+		 */
+		defaultValue?: string;
+		/**
+		 * Optional controlled state of the selected command menu item.
+		 */
+		value?: string;
+		/**
+		 * Event handler called when the selected item of the menu changes.
+		 */
+		onValueChange?: (value: string) => void;
+		/**
+		 * Optionally set to `true` to turn on looping around when using the arrow keys.
+		 */
+		loop?: boolean;
+		/**
+		 * Optionally set to `true` to disable selection via pointer events.
+		 */
+		disablePointerSelection?: boolean;
+		/**
+		 * Set to `false` to disable ctrl+n/j/p/k shortcuts. Defaults to `true`.
+		 */
+		vimBindings?: boolean;
+	} & {
+		/** Provide a className to the Dialog overlay. */
+		overlayClassName?: string;
+		/** Provide a className to the Dialog content. */
+		contentClassName?: string;
+		/** Provide a custom element the Dialog should portal into. */
+		container?: HTMLElement;
+	} & React$1.RefAttributes<HTMLDivElement>>;
+	Empty: React$1.ForwardRefExoticComponent<Children & Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+		ref?: React$1.Ref<HTMLDivElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild"> & React$1.RefAttributes<HTMLDivElement>>;
+	Loading: React$1.ForwardRefExoticComponent<Children & Pick<Pick<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "key" | keyof React$1.HTMLAttributes<HTMLDivElement>> & {
+		ref?: React$1.Ref<HTMLDivElement>;
+	} & {
+		asChild?: boolean;
+	}, "key" | keyof React$1.HTMLAttributes<HTMLDivElement> | "asChild"> & {
+		/** Estimated progress of loading asynchronous options. */
+		progress?: number;
+		/**
+		 * Accessible label for this loading progressbar. Not shown visibly.
+		 */
+		label?: string;
+	} & React$1.RefAttributes<HTMLDivElement>>;
+};
+declare const createCollapsibleScope: CreateScope;
+type PrimitiveDivProps$4 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+interface CollapsibleProps extends PrimitiveDivProps$4 {
+	defaultOpen?: boolean | undefined;
+	open?: boolean | undefined;
+	disabled?: boolean | undefined;
+	onOpenChange?: {
+		bivarianceHack(open: boolean): void;
+	}["bivarianceHack"] | undefined;
+}
+declare const Collapsible: React$1.ForwardRefExoticComponent<CollapsibleProps & React$1.RefAttributes<HTMLDivElement>>;
+type PrimitiveButtonProps$1 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface CollapsibleTriggerProps extends PrimitiveButtonProps$1 {
+}
+declare const CollapsibleTrigger: React$1.ForwardRefExoticComponent<CollapsibleTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+interface CollapsibleContentProps extends Omit<CollapsibleContentImplProps, "present"> {
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const CollapsibleContent: React$1.ForwardRefExoticComponent<CollapsibleContentProps & React$1.RefAttributes<HTMLDivElement>>;
+interface CollapsibleContentImplProps extends PrimitiveDivProps$4 {
+	present: boolean;
+}
+type ScopedProps$1<P> = P & {
+	__scopeCheckbox?: Scope | undefined;
+};
+declare const createCheckboxScope: CreateScope;
+type CheckedState = boolean | "indeterminate";
+interface CheckboxProviderProps<State extends CheckedState = CheckedState> {
+	checked?: State | boolean | undefined;
+	defaultChecked?: State | boolean | undefined;
+	required?: boolean | undefined;
+	onCheckedChange?: {
+		bivarianceHack(checked: State | boolean): void;
+	}["bivarianceHack"] | undefined;
+	name?: string | undefined;
+	form?: string | undefined;
+	disabled?: boolean | undefined;
+	value?: string | number | readonly string[] | undefined;
+	children?: React$1.ReactNode | undefined;
+}
+declare function CheckboxProvider<State extends CheckedState = CheckedState>(props: ScopedProps$1<CheckboxProviderProps<State>>): React$1.JSX.Element;
+interface CheckboxTriggerProps extends Omit<React$1.ComponentPropsWithoutRef<typeof Primitive.button>, keyof CheckboxProviderProps> {
+	children?: React$1.ReactNode | undefined;
+}
+declare const CheckboxTrigger: React$1.ForwardRefExoticComponent<CheckboxTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PrimitiveButtonProps$2 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface CheckboxProps extends Omit<PrimitiveButtonProps$2, "checked" | "defaultChecked"> {
+	checked?: CheckedState | undefined;
+	defaultChecked?: CheckedState | undefined;
+	required?: boolean | undefined;
+	onCheckedChange?: {
+		bivarianceHack(checked: CheckedState): void;
+	}["bivarianceHack"] | undefined;
+}
+declare const Checkbox: React$1.ForwardRefExoticComponent<CheckboxProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PrimitiveSpanProps = React$1.ComponentPropsWithoutRef<typeof Primitive.span>;
+interface CheckboxIndicatorProps extends PrimitiveSpanProps {
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const CheckboxIndicator: React$1.ForwardRefExoticComponent<CheckboxIndicatorProps & React$1.RefAttributes<HTMLSpanElement>>;
+type InputProps = React$1.ComponentPropsWithoutRef<typeof Primitive.input>;
+interface CheckboxBubbleInputProps extends Omit<InputProps, "checked"> {
+}
+declare const CheckboxBubbleInput: React$1.ForwardRefExoticComponent<CheckboxBubbleInputProps & React$1.RefAttributes<HTMLInputElement>>;
 type PrimitiveSvgProps = React$1.ComponentPropsWithoutRef<typeof Primitive.svg>;
 interface ArrowProps extends PrimitiveSvgProps {
 }
@@ -265,9 +523,13 @@ declare const UpdatePositionStrategy: {
 type Sticky = (typeof Sticky)[keyof typeof Sticky];
 type CollisionStrategy = (typeof CollisionStrategy)[keyof typeof CollisionStrategy];
 type UpdatePositionStrategy = (typeof UpdatePositionStrategy)[keyof typeof UpdatePositionStrategy];
-type PrimitiveDivProps$4 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+type PrimitiveDivProps$5 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+interface PopperAnchorProps extends PrimitiveDivProps$5 {
+	virtualRef?: React$1.RefObject<Measurable | null> | undefined;
+}
+declare const PopperAnchor: React$1.ForwardRefExoticComponent<PopperAnchorProps & React$1.RefAttributes<HTMLDivElement>>;
 type Boundary = Element | null;
-interface PopperContentProps extends PrimitiveDivProps$4 {
+interface PopperContentProps extends PrimitiveDivProps$5 {
 	side?: Side | undefined;
 	sideOffset?: number | undefined;
 	align?: Align | undefined;
@@ -287,6 +549,9 @@ type ArrowProps$1 = React$1.ComponentPropsWithoutRef<typeof Arrow>;
 interface PopperArrowProps extends ArrowProps$1 {
 }
 declare const PopperArrow: React$1.ForwardRefExoticComponent<PopperArrowProps & React$1.RefAttributes<SVGSVGElement>>;
+interface Measurable {
+	getBoundingClientRect(): DOMRect;
+}
 declare const Orientation: {
 	readonly Vertical: "vertical";
 	readonly Horizontal: "horizontal";
@@ -316,8 +581,8 @@ interface RovingFocusGroupOptions {
 interface RovingFocusGroupProps extends RovingFocusGroupImplProps {
 }
 declare const RovingFocusGroup: React$1.ForwardRefExoticComponent<RovingFocusGroupProps & React$1.RefAttributes<HTMLDivElement>>;
-type PrimitiveDivProps$5 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
-interface RovingFocusGroupImplProps extends Omit<PrimitiveDivProps$5, "dir">, RovingFocusGroupOptions {
+type PrimitiveDivProps$6 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+interface RovingFocusGroupImplProps extends Omit<PrimitiveDivProps$6, "dir">, RovingFocusGroupOptions {
 	currentTabStopId?: string | null | undefined;
 	defaultCurrentTabStopId?: string | undefined;
 	onCurrentTabStopIdChange?: {
@@ -388,11 +653,11 @@ interface MenuContentImplProps extends MenuContentImplPrivateProps, Omit<PopperC
 	onFocusOutside?: DismissableLayerProps$2["onFocusOutside"] | undefined;
 	onInteractOutside?: DismissableLayerProps$2["onInteractOutside"] | undefined;
 }
-type PrimitiveDivProps$6 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
-interface MenuGroupProps extends PrimitiveDivProps$6 {
+type PrimitiveDivProps$7 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+interface MenuGroupProps extends PrimitiveDivProps$7 {
 }
 declare const MenuGroup: React$1.ForwardRefExoticComponent<MenuGroupProps & React$1.RefAttributes<HTMLDivElement>>;
-interface MenuLabelProps extends PrimitiveDivProps$6 {
+interface MenuLabelProps extends PrimitiveDivProps$7 {
 }
 declare const MenuLabel: React$1.ForwardRefExoticComponent<MenuLabelProps & React$1.RefAttributes<HTMLDivElement>>;
 interface MenuItemProps extends Omit<MenuItemImplProps, "onSelect"> {
@@ -401,13 +666,13 @@ interface MenuItemProps extends Omit<MenuItemImplProps, "onSelect"> {
 	}["bivarianceHack"] | undefined;
 }
 declare const MenuItem: React$1.ForwardRefExoticComponent<MenuItemProps & React$1.RefAttributes<HTMLDivElement>>;
-interface MenuItemImplProps extends PrimitiveDivProps$6 {
+interface MenuItemImplProps extends PrimitiveDivProps$7 {
 	disabled?: boolean | undefined;
 	textValue?: string | undefined;
 }
-type CheckedState = boolean | "indeterminate";
+type CheckedState$1 = boolean | "indeterminate";
 interface MenuCheckboxItemProps extends MenuItemProps {
-	checked?: CheckedState | undefined;
+	checked?: CheckedState$1 | undefined;
 	onCheckedChange?: {
 		bivarianceHack(checked: boolean): void;
 	}["bivarianceHack"] | undefined;
@@ -424,8 +689,8 @@ interface MenuRadioItemProps extends MenuItemProps {
 	value: string;
 }
 declare const MenuRadioItem: React$1.ForwardRefExoticComponent<MenuRadioItemProps & React$1.RefAttributes<HTMLDivElement>>;
-type PrimitiveSpanProps = React$1.ComponentPropsWithoutRef<typeof Primitive.span>;
-interface MenuItemIndicatorProps extends PrimitiveSpanProps {
+type PrimitiveSpanProps$1 = React$1.ComponentPropsWithoutRef<typeof Primitive.span>;
+interface MenuItemIndicatorProps extends PrimitiveSpanProps$1 {
 	/**
 	 * Used to force mounting when more control is needed. Useful when
 	 * controlling animation with React animation libraries.
@@ -433,7 +698,7 @@ interface MenuItemIndicatorProps extends PrimitiveSpanProps {
 	forceMount?: true | undefined;
 }
 declare const MenuItemIndicator: React$1.ForwardRefExoticComponent<MenuItemIndicatorProps & React$1.RefAttributes<HTMLSpanElement>>;
-interface MenuSeparatorProps extends PrimitiveDivProps$6 {
+interface MenuSeparatorProps extends PrimitiveDivProps$7 {
 }
 declare const MenuSeparator: React$1.ForwardRefExoticComponent<MenuSeparatorProps & React$1.RefAttributes<HTMLDivElement>>;
 type PopperArrowProps$1 = React$1.ComponentPropsWithoutRef<typeof PopperArrow>;
@@ -474,8 +739,8 @@ interface DropdownMenuProps {
 	modal?: boolean | undefined;
 }
 declare const DropdownMenu: React$1.FC<DropdownMenuProps>;
-type PrimitiveButtonProps$1 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
-interface DropdownMenuTriggerProps extends PrimitiveButtonProps$1 {
+type PrimitiveButtonProps$3 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface DropdownMenuTriggerProps extends PrimitiveButtonProps$3 {
 }
 declare const DropdownMenuTrigger: React$1.ForwardRefExoticComponent<DropdownMenuTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
 type MenuPortalProps$1 = React$1.ComponentPropsWithoutRef<typeof MenuPortal>;
@@ -539,6 +804,260 @@ type MenuSubContentProps$1 = React$1.ComponentPropsWithoutRef<typeof MenuSubCont
 interface DropdownMenuSubContentProps extends MenuSubContentProps$1 {
 }
 declare const DropdownMenuSubContent: React$1.ForwardRefExoticComponent<DropdownMenuSubContentProps & React$1.RefAttributes<HTMLDivElement>>;
+declare const createHoverCardScope: CreateScope;
+interface HoverCardProps {
+	children?: React$1.ReactNode | undefined;
+	open?: boolean | undefined;
+	defaultOpen?: boolean | undefined;
+	onOpenChange?: {
+		bivarianceHack(open: boolean): void;
+	}["bivarianceHack"] | undefined;
+	openDelay?: number | undefined;
+	closeDelay?: number | undefined;
+}
+declare const HoverCard: React$1.FC<HoverCardProps>;
+type PrimitiveLinkProps = React$1.ComponentPropsWithoutRef<typeof Primitive.a>;
+interface HoverCardTriggerProps extends PrimitiveLinkProps {
+}
+declare const HoverCardTrigger: React$1.ForwardRefExoticComponent<HoverCardTriggerProps & React$1.RefAttributes<HTMLAnchorElement>>;
+type PortalProps$3 = React$1.ComponentPropsWithoutRef<typeof Portal>;
+interface HoverCardPortalProps {
+	children?: React$1.ReactNode | undefined;
+	/**
+	 * Specify a container element to portal the content into.
+	 */
+	container?: PortalProps$3["container"] | undefined;
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const HoverCardPortal: React$1.FC<HoverCardPortalProps>;
+interface HoverCardContentProps extends HoverCardContentImplProps {
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const HoverCardContent: React$1.ForwardRefExoticComponent<HoverCardContentProps & React$1.RefAttributes<HTMLDivElement>>;
+type DismissableLayerProps$3 = React$1.ComponentPropsWithoutRef<typeof DismissableLayer>;
+type PopperContentProps$2 = React$1.ComponentPropsWithoutRef<typeof PopperContent>;
+interface HoverCardContentImplProps extends Omit<PopperContentProps$2, "onPlaced"> {
+	/**
+	 * Event handler called when the escape key is down.
+	 * Can be prevented.
+	 */
+	onEscapeKeyDown?: DismissableLayerProps$3["onEscapeKeyDown"] | undefined;
+	/**
+	 * Event handler called when the a `pointerdown` event happens outside of the `HoverCard`.
+	 * Can be prevented.
+	 */
+	onPointerDownOutside?: DismissableLayerProps$3["onPointerDownOutside"] | undefined;
+	/**
+	 * Event handler called when the focus moves outside of the `HoverCard`.
+	 * Can be prevented.
+	 */
+	onFocusOutside?: DismissableLayerProps$3["onFocusOutside"] | undefined;
+	/**
+	 * Event handler called when an interaction happens outside the `HoverCard`.
+	 * Specifically, when a `pointerdown` event happens outside or focus moves outside of it.
+	 * Can be prevented.
+	 */
+	onInteractOutside?: DismissableLayerProps$3["onInteractOutside"] | undefined;
+}
+type PopperArrowProps$2 = React$1.ComponentPropsWithoutRef<typeof PopperArrow>;
+interface HoverCardArrowProps extends PopperArrowProps$2 {
+}
+declare const HoverCardArrow: React$1.ForwardRefExoticComponent<HoverCardArrowProps & React$1.RefAttributes<SVGSVGElement>>;
+declare const createPopoverScope: CreateScope;
+interface PopoverProps {
+	children?: React$1.ReactNode | undefined;
+	open?: boolean | undefined;
+	defaultOpen?: boolean | undefined;
+	onOpenChange?: {
+		bivarianceHack(open: boolean): void;
+	}["bivarianceHack"] | undefined;
+	modal?: boolean | undefined;
+}
+declare const Popover: React$1.FC<PopoverProps>;
+type PopperAnchorProps$1 = React$1.ComponentPropsWithoutRef<typeof PopperAnchor>;
+interface PopoverAnchorProps extends PopperAnchorProps$1 {
+}
+declare const PopoverAnchor: React$1.ForwardRefExoticComponent<PopoverAnchorProps & React$1.RefAttributes<HTMLDivElement>>;
+type PrimitiveButtonProps$4 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface PopoverTriggerProps extends PrimitiveButtonProps$4 {
+}
+declare const PopoverTrigger: React$1.ForwardRefExoticComponent<PopoverTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PortalProps$4 = React$1.ComponentPropsWithoutRef<typeof Portal>;
+interface PopoverPortalProps {
+	children?: React$1.ReactNode | undefined;
+	/**
+	 * Specify a container element to portal the content into.
+	 */
+	container?: PortalProps$4["container"] | undefined;
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const PopoverPortal: React$1.FC<PopoverPortalProps>;
+interface PopoverContentProps extends PopoverContentTypeProps {
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const PopoverContent: React$1.ForwardRefExoticComponent<PopoverContentProps & React$1.RefAttributes<HTMLDivElement>>;
+interface PopoverContentTypeProps extends Omit<PopoverContentImplProps, "trapFocus" | "disableOutsidePointerEvents" | "branchRegistry" | "branchNodes"> {
+}
+type FocusScopeProps$3 = React$1.ComponentPropsWithoutRef<typeof FocusScope>;
+type DismissableLayerProps$4 = React$1.ComponentPropsWithoutRef<typeof DismissableLayer>;
+type PopperContentProps$3 = React$1.ComponentPropsWithoutRef<typeof PopperContent>;
+interface PopoverContentImplProps extends Omit<PopperContentProps$3, "onPlaced">, Omit<DismissableLayerProps$4, "onDismiss"> {
+	/**
+	 * Whether focus should be trapped within the `Popover`
+	 * (default: false)
+	 */
+	trapFocus?: FocusScopeProps$3["trapped"] | undefined;
+	/**
+	 * Event handler called when auto-focusing on open.
+	 * Can be prevented.
+	 */
+	onOpenAutoFocus?: FocusScopeProps$3["onMountAutoFocus"] | undefined;
+	/**
+	 * Event handler called when auto-focusing on close.
+	 * Can be prevented.
+	 */
+	onCloseAutoFocus?: FocusScopeProps$3["onUnmountAutoFocus"] | undefined;
+	/**
+	 * Branch nodes registered by nested, portalled layers. Passed to the trapped
+	 * `FocusScope` so focus isn't reclaimed from them. Only provided by the modal
+	 * variant.
+	 * @internal
+	 */
+	branchNodes?: HTMLElement[] | undefined;
+	/**
+	 * Registry that nested, portalled layers use to register themselves as branches of this modal
+	 * `Popover`. Only provided by the modal variant.
+	 * @internal
+	 */
+	branchRegistry?: FocusScopeBranchRegistry | undefined;
+}
+type PrimitiveHeading2Props$1 = React$1.ComponentPropsWithoutRef<typeof Primitive.h2>;
+interface PopoverTitleProps extends PrimitiveHeading2Props$1 {
+}
+declare const PopoverTitle: React$1.ForwardRefExoticComponent<PopoverTitleProps & React$1.RefAttributes<HTMLHeadingElement>>;
+type PrimitiveParagraphProps$1 = React$1.ComponentPropsWithoutRef<typeof Primitive.p>;
+interface PopoverDescriptionProps extends PrimitiveParagraphProps$1 {
+}
+declare const PopoverDescription: React$1.ForwardRefExoticComponent<PopoverDescriptionProps & React$1.RefAttributes<HTMLParagraphElement>>;
+interface PopoverCloseProps extends PrimitiveButtonProps$4 {
+}
+declare const PopoverClose: React$1.ForwardRefExoticComponent<PopoverCloseProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PopperArrowProps$3 = React$1.ComponentPropsWithoutRef<typeof PopperArrow>;
+interface PopoverArrowProps extends PopperArrowProps$3 {
+}
+declare const PopoverArrow: React$1.ForwardRefExoticComponent<PopoverArrowProps & React$1.RefAttributes<SVGSVGElement>>;
+declare const createProgressScope: CreateScope;
+type PrimitiveDivProps$8 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+interface ProgressProps extends PrimitiveDivProps$8 {
+	value?: number | null | undefined;
+	max?: number | undefined;
+	getValueLabel?: {
+		bivarianceHack(value: number, max: number): string;
+	}["bivarianceHack"] | undefined;
+}
+declare const Progress: React$1.ForwardRefExoticComponent<ProgressProps & React$1.RefAttributes<HTMLDivElement>>;
+interface ProgressIndicatorProps extends PrimitiveDivProps$8 {
+}
+declare const ProgressIndicator: React$1.ForwardRefExoticComponent<ProgressIndicatorProps & React$1.RefAttributes<HTMLDivElement>>;
+interface RadioProviderProps {
+	checked?: boolean | undefined;
+	required?: boolean | undefined;
+	disabled?: boolean | undefined;
+	name?: string | undefined;
+	form?: string | undefined;
+	value?: string | number | readonly string[] | undefined;
+	onCheck?: (() => void) | undefined;
+	children?: React$1.ReactNode | undefined;
+}
+interface RadioTriggerProps extends Omit<React$1.ComponentPropsWithoutRef<typeof Primitive.button>, keyof RadioProviderProps> {
+	children?: React$1.ReactNode | undefined;
+}
+declare const RadioTrigger: React$1.ForwardRefExoticComponent<RadioTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PrimitiveButtonProps$5 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface RadioProps extends Omit<PrimitiveButtonProps$5, "checked"> {
+	checked?: boolean | undefined;
+	required?: boolean | undefined;
+	onCheck?: (() => void) | undefined;
+}
+declare const Radio: React$1.ForwardRefExoticComponent<RadioProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PrimitiveSpanProps$2 = React$1.ComponentPropsWithoutRef<typeof Primitive.span>;
+interface RadioIndicatorProps extends PrimitiveSpanProps$2 {
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const RadioIndicator: React$1.ForwardRefExoticComponent<RadioIndicatorProps & React$1.RefAttributes<HTMLSpanElement>>;
+type InputProps$1 = React$1.ComponentPropsWithoutRef<typeof Primitive.input>;
+interface RadioBubbleInputProps extends Omit<InputProps$1, "checked"> {
+}
+declare const RadioBubbleInput: React$1.ForwardRefExoticComponent<RadioBubbleInputProps & React$1.RefAttributes<HTMLInputElement>>;
+type ScopedProps$2<P> = P & {
+	__scopeRadioGroup?: Scope | undefined;
+};
+declare const createRadioGroupScope: CreateScope;
+type RadioGroupContextValue = {
+	name?: string | undefined;
+	form?: string | undefined;
+	required: boolean;
+	disabled: boolean;
+	value: string | null;
+	onValueChange(value: string): void;
+	orientation?: React$1.ComponentPropsWithoutRef<typeof RovingFocusGroup>["orientation"];
+};
+type RovingFocusGroupProps$2 = React$1.ComponentPropsWithoutRef<typeof RovingFocusGroup>;
+type PrimitiveDivProps$9 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+interface RadioGroupProps extends PrimitiveDivProps$9 {
+	name?: RadioGroupContextValue["name"] | undefined;
+	form?: React$1.ComponentPropsWithoutRef<typeof Radio>["form"] | undefined;
+	required?: React$1.ComponentPropsWithoutRef<typeof Radio>["required"] | undefined;
+	disabled?: React$1.ComponentPropsWithoutRef<typeof Radio>["disabled"] | undefined;
+	dir?: RovingFocusGroupProps$2["dir"] | undefined;
+	orientation?: RovingFocusGroupProps$2["orientation"] | undefined;
+	loop?: RovingFocusGroupProps$2["loop"] | undefined;
+	defaultValue?: string | undefined;
+	value?: string | null | undefined;
+	onValueChange?: RadioGroupContextValue["onValueChange"] | undefined;
+}
+declare const RadioGroup: React$1.ForwardRefExoticComponent<RadioGroupProps & React$1.RefAttributes<HTMLDivElement>>;
+interface RadioGroupItemProviderProps {
+	value: string;
+	disabled?: boolean | undefined;
+	children?: React$1.ReactNode | undefined;
+}
+declare function RadioGroupItemProvider(props: ScopedProps$2<RadioGroupItemProviderProps>): React$1.JSX.Element;
+interface RadioGroupItemTriggerProps extends React$1.ComponentPropsWithoutRef<typeof RadioTrigger> {
+}
+declare const RadioGroupItemTrigger: React$1.ForwardRefExoticComponent<RadioGroupItemTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+type RadioProps$1 = React$1.ComponentPropsWithoutRef<typeof Radio>;
+interface RadioGroupItemProps extends Omit<RadioProps$1, "onCheck" | "name"> {
+	value: string;
+}
+declare const RadioGroupItem: React$1.ForwardRefExoticComponent<RadioGroupItemProps & React$1.RefAttributes<HTMLButtonElement>>;
+interface RadioGroupItemBubbleInputProps extends React$1.ComponentPropsWithoutRef<typeof RadioBubbleInput> {
+}
+declare const RadioGroupItemBubbleInput: React$1.ForwardRefExoticComponent<RadioGroupItemBubbleInputProps & React$1.RefAttributes<HTMLInputElement>>;
+type RadioIndicatorProps$1 = React$1.ComponentPropsWithoutRef<typeof RadioIndicator>;
+interface RadioGroupIndicatorProps extends RadioIndicatorProps$1 {
+}
+declare const RadioGroupIndicator: React$1.ForwardRefExoticComponent<RadioGroupIndicatorProps & React$1.RefAttributes<HTMLSpanElement>>;
 type SlotProps<Elem extends Element = HTMLElement, Props = React$1.HTMLAttributes<Elem>> = Props & {
 	children?: React$1.ReactNode | undefined;
 };
@@ -559,15 +1078,55 @@ interface SlottableComponent extends React$1.FC<SlottableProps> {
 }
 declare function createSlottable(ownerName: string): SlottableComponent;
 declare const Slottable$1: SlottableComponent;
+type ScopedProps$3<P> = P & {
+	__scopeSwitch?: Scope | undefined;
+};
+declare const createSwitchScope: CreateScope;
+interface SwitchProviderProps {
+	checked?: boolean | undefined;
+	defaultChecked?: boolean | undefined;
+	required?: boolean | undefined;
+	onCheckedChange?: {
+		bivarianceHack(checked: boolean): void;
+	}["bivarianceHack"] | undefined;
+	name?: string | undefined;
+	form?: string | undefined;
+	disabled?: boolean | undefined;
+	value?: string | number | readonly string[] | undefined;
+	children?: React$1.ReactNode | undefined;
+}
+declare function SwitchProvider(props: ScopedProps$3<SwitchProviderProps>): React$1.JSX.Element;
+interface SwitchTriggerProps extends Omit<React$1.ComponentPropsWithoutRef<typeof Primitive.button>, keyof SwitchProviderProps> {
+	children?: React$1.ReactNode | undefined;
+}
+declare const SwitchTrigger: React$1.ForwardRefExoticComponent<SwitchTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PrimitiveButtonProps$6 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface SwitchProps extends Omit<PrimitiveButtonProps$6, "checked" | "defaultChecked"> {
+	checked?: boolean | undefined;
+	defaultChecked?: boolean | undefined;
+	required?: boolean | undefined;
+	onCheckedChange?: {
+		bivarianceHack(checked: boolean): void;
+	}["bivarianceHack"] | undefined;
+}
+declare const Switch: React$1.ForwardRefExoticComponent<SwitchProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PrimitiveSpanProps$3 = React$1.ComponentPropsWithoutRef<typeof Primitive.span>;
+interface SwitchThumbProps extends PrimitiveSpanProps$3 {
+}
+declare const SwitchThumb: React$1.ForwardRefExoticComponent<SwitchThumbProps & React$1.RefAttributes<HTMLSpanElement>>;
+type InputProps$2 = React$1.ComponentPropsWithoutRef<typeof Primitive.input>;
+interface SwitchBubbleInputProps extends Omit<InputProps$2, "checked"> {
+}
+declare const SwitchBubbleInput: React$1.ForwardRefExoticComponent<SwitchBubbleInputProps & React$1.RefAttributes<HTMLInputElement>>;
 declare const ActivationMode: {
 	readonly Automatic: "automatic";
 	readonly Manual: "manual";
 };
 type ActivationMode = (typeof ActivationMode)[keyof typeof ActivationMode];
 declare const createTabsScope: CreateScope;
-type RovingFocusGroupProps$2 = React$1.ComponentPropsWithoutRef<typeof RovingFocusGroup>;
-type PrimitiveDivProps$7 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
-interface TabsProps extends PrimitiveDivProps$7 {
+type RovingFocusGroupProps$3 = React$1.ComponentPropsWithoutRef<typeof RovingFocusGroup>;
+type PrimitiveDivProps$10 = React$1.ComponentPropsWithoutRef<typeof Primitive.div>;
+interface TabsProps extends PrimitiveDivProps$10 {
 	/** The value for the selected tab, if controlled */
 	value?: string | undefined;
 	/** The value of the tab to select by default, if uncontrolled */
@@ -581,11 +1140,11 @@ interface TabsProps extends PrimitiveDivProps$7 {
 	 * Mainly so arrow navigation is done accordingly (left & right vs. up & down)
 	 * @defaultValue horizontal
 	 */
-	orientation?: RovingFocusGroupProps$2["orientation"] | undefined;
+	orientation?: RovingFocusGroupProps$3["orientation"] | undefined;
 	/**
 	 * The direction of navigation between toolbar items.
 	 */
-	dir?: RovingFocusGroupProps$2["dir"] | undefined;
+	dir?: RovingFocusGroupProps$3["dir"] | undefined;
 	/**
 	 * Whether a tab is activated automatically or manually.
 	 * @defaultValue automatic
@@ -593,16 +1152,16 @@ interface TabsProps extends PrimitiveDivProps$7 {
 	activationMode?: ActivationMode | undefined;
 }
 declare const Tabs: React$1.ForwardRefExoticComponent<TabsProps & React$1.RefAttributes<HTMLDivElement>>;
-interface TabsListProps extends PrimitiveDivProps$7 {
-	loop?: RovingFocusGroupProps$2["loop"] | undefined;
+interface TabsListProps extends PrimitiveDivProps$10 {
+	loop?: RovingFocusGroupProps$3["loop"] | undefined;
 }
 declare const TabsList: React$1.ForwardRefExoticComponent<TabsListProps & React$1.RefAttributes<HTMLDivElement>>;
-type PrimitiveButtonProps$2 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
-interface TabsTriggerProps extends PrimitiveButtonProps$2 {
+type PrimitiveButtonProps$7 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface TabsTriggerProps extends PrimitiveButtonProps$7 {
 	value: string;
 }
 declare const TabsTrigger: React$1.ForwardRefExoticComponent<TabsTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
-interface TabsContentProps extends PrimitiveDivProps$7 {
+interface TabsContentProps extends PrimitiveDivProps$10 {
 	value: string;
 	/**
 	 * Used to force mounting when more control is needed. Useful when
@@ -611,9 +1170,103 @@ interface TabsContentProps extends PrimitiveDivProps$7 {
 	forceMount?: true | undefined;
 }
 declare const TabsContent: React$1.ForwardRefExoticComponent<TabsContentProps & React$1.RefAttributes<HTMLDivElement>>;
+declare const createTooltipScope: CreateScope;
+interface TooltipProviderProps {
+	children: React$1.ReactNode;
+	/**
+	 * The duration from when the pointer enters the trigger until the tooltip gets opened.
+	 * @defaultValue 700
+	 */
+	delayDuration?: number | undefined;
+	/**
+	 * How much time a user has to enter another trigger without incurring a delay again.
+	 * @defaultValue 300
+	 */
+	skipDelayDuration?: number | undefined;
+	/**
+	 * When `true`, trying to hover the content will result in the tooltip closing as the pointer leaves the trigger.
+	 * @defaultValue false
+	 */
+	disableHoverableContent?: boolean | undefined;
+}
+declare const TooltipProvider: React$1.FC<TooltipProviderProps>;
+interface TooltipProps {
+	children?: React$1.ReactNode | undefined;
+	open?: boolean | undefined;
+	defaultOpen?: boolean | undefined;
+	onOpenChange?: {
+		bivarianceHack(open: boolean): void;
+	}["bivarianceHack"] | undefined;
+	/**
+	 * The duration from when the pointer enters the trigger until the tooltip gets opened. This will
+	 * override the prop with the same name passed to Provider.
+	 * @defaultValue 700
+	 */
+	delayDuration?: number | undefined;
+	/**
+	 * When `true`, trying to hover the content will result in the tooltip closing as the pointer leaves the trigger.
+	 * @defaultValue false
+	 */
+	disableHoverableContent?: boolean | undefined;
+}
+declare const Tooltip: React$1.FC<TooltipProps>;
+type PrimitiveButtonProps$8 = React$1.ComponentPropsWithoutRef<typeof Primitive.button>;
+interface TooltipTriggerProps extends PrimitiveButtonProps$8 {
+}
+declare const TooltipTrigger: React$1.ForwardRefExoticComponent<TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
+type PortalProps$5 = React$1.ComponentPropsWithoutRef<typeof Portal>;
+interface TooltipPortalProps {
+	children?: React$1.ReactNode | undefined;
+	/**
+	 * Specify a container element to portal the content into.
+	 */
+	container?: PortalProps$5["container"] | undefined;
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const TooltipPortal: React$1.FC<TooltipPortalProps>;
+interface TooltipContentProps extends TooltipContentImplProps {
+	/**
+	 * Used to force mounting when more control is needed. Useful when
+	 * controlling animation with React animation libraries.
+	 */
+	forceMount?: true | undefined;
+}
+declare const TooltipContent: React$1.ForwardRefExoticComponent<TooltipContentProps & React$1.RefAttributes<HTMLDivElement>>;
+type DismissableLayerProps$5 = React$1.ComponentPropsWithoutRef<typeof DismissableLayer>;
+type PopperContentProps$4 = React$1.ComponentPropsWithoutRef<typeof PopperContent>;
+interface TooltipContentImplProps extends Omit<PopperContentProps$4, "onPlaced"> {
+	/**
+	 * A more descriptive label for accessibility purpose
+	 */
+	"aria-label"?: string | undefined;
+	/**
+	 * Event handler called when the escape key is down.
+	 * Can be prevented.
+	 */
+	onEscapeKeyDown?: DismissableLayerProps$5["onEscapeKeyDown"] | undefined;
+	/**
+	 * Event handler called when the a `pointerdown` event happens outside of the `Tooltip`.
+	 * Can be prevented.
+	 */
+	onPointerDownOutside?: DismissableLayerProps$5["onPointerDownOutside"] | undefined;
+}
+type PopperArrowProps$4 = React$1.ComponentPropsWithoutRef<typeof PopperArrow>;
+interface TooltipArrowProps extends PopperArrowProps$4 {
+}
+declare const TooltipArrow: React$1.ForwardRefExoticComponent<TooltipArrowProps & React$1.RefAttributes<SVGSVGElement>>;
 
-declare namespace Tabs$1 {
-	export { Tabs, Tabs as Root, TabsContent, TabsContent as Content, TabsContentProps, TabsList, TabsList as List, TabsListProps, TabsProps, TabsTrigger, TabsTrigger as Trigger, TabsTriggerProps, createTabsScope };
+declare namespace Tooltip$1 {
+	export { Tooltip, Tooltip as Root, TooltipArrow, TooltipArrow as Arrow, TooltipArrowProps, TooltipContent, TooltipContent as Content, TooltipContentProps, TooltipPortal, TooltipPortal as Portal, TooltipPortalProps, TooltipProps, TooltipProvider, TooltipProvider as Provider, TooltipProviderProps, TooltipTrigger, TooltipTrigger as Trigger, TooltipTriggerProps, createTooltipScope };
+}
+declare namespace Checkbox$1 {
+	export { Checkbox, Checkbox as Root, CheckboxBubbleInput as unstable_BubbleInput, CheckboxBubbleInput as unstable_CheckboxBubbleInput, CheckboxBubbleInputProps as unstable_CheckboxBubbleInputProps, CheckboxIndicator, CheckboxIndicator as Indicator, CheckboxIndicatorProps, CheckboxProps, CheckboxProvider as unstable_CheckboxProvider, CheckboxProvider as unstable_Provider, CheckboxProviderProps as unstable_CheckboxProviderProps, CheckboxTrigger as unstable_CheckboxTrigger, CheckboxTrigger as unstable_Trigger, CheckboxTriggerProps as unstable_CheckboxTriggerProps, CheckedState, createCheckboxScope };
+}
+declare namespace Collapsible$1 {
+	export { Collapsible, Collapsible as Root, CollapsibleContent, CollapsibleContent as Content, CollapsibleContentProps, CollapsibleProps, CollapsibleTrigger, CollapsibleTrigger as Trigger, CollapsibleTriggerProps, createCollapsibleScope };
 }
 declare namespace Dialog$1 {
 	export { Dialog, Dialog as Root, DialogClose, DialogClose as Close, DialogCloseProps, DialogContent, DialogContent as Content, DialogContentProps, DialogDescription, DialogDescription as Description, DialogDescriptionProps, DialogOverlay, DialogOverlay as Overlay, DialogOverlayProps, DialogPortal, DialogPortal as Portal, DialogPortalProps, DialogProps, DialogTitle, DialogTitle as Title, DialogTitleProps, DialogTrigger, DialogTrigger as Trigger, DialogTriggerProps, WarningProvider, createDialogScope };
@@ -621,15 +1274,42 @@ declare namespace Dialog$1 {
 declare namespace DropdownMenu$1 {
 	export { DropdownMenu, DropdownMenu as Root, DropdownMenuArrow, DropdownMenuArrow as Arrow, DropdownMenuArrowProps, DropdownMenuCheckboxItem, DropdownMenuCheckboxItem as CheckboxItem, DropdownMenuCheckboxItemProps, DropdownMenuContent, DropdownMenuContent as Content, DropdownMenuContentProps, DropdownMenuGroup, DropdownMenuGroup as Group, DropdownMenuGroupProps, DropdownMenuItem, DropdownMenuItem as Item, DropdownMenuItemIndicator, DropdownMenuItemIndicator as ItemIndicator, DropdownMenuItemIndicatorProps, DropdownMenuItemProps, DropdownMenuLabel, DropdownMenuLabel as Label, DropdownMenuLabelProps, DropdownMenuPortal, DropdownMenuPortal as Portal, DropdownMenuPortalProps, DropdownMenuProps, DropdownMenuRadioGroup, DropdownMenuRadioGroup as RadioGroup, DropdownMenuRadioGroupProps, DropdownMenuRadioItem, DropdownMenuRadioItem as RadioItem, DropdownMenuRadioItemProps, DropdownMenuSeparator, DropdownMenuSeparator as Separator, DropdownMenuSeparatorProps, DropdownMenuSub, DropdownMenuSub as Sub, DropdownMenuSubContent, DropdownMenuSubContent as SubContent, DropdownMenuSubContentProps, DropdownMenuSubProps, DropdownMenuSubTrigger, DropdownMenuSubTrigger as SubTrigger, DropdownMenuSubTriggerProps, DropdownMenuTrigger, DropdownMenuTrigger as Trigger, DropdownMenuTriggerProps, createDropdownMenuScope };
 }
+declare namespace HoverCard$1 {
+	export { HoverCard, HoverCard as Root, HoverCardArrow, HoverCardArrow as Arrow, HoverCardArrowProps, HoverCardContent, HoverCardContent as Content, HoverCardContentProps, HoverCardPortal, HoverCardPortal as Portal, HoverCardPortalProps, HoverCardProps, HoverCardTrigger, HoverCardTrigger as Trigger, HoverCardTriggerProps, createHoverCardScope };
+}
+declare namespace Popover$1 {
+	export { Popover, Popover as Root, PopoverAnchor, PopoverAnchor as Anchor, PopoverAnchorProps, PopoverArrow, PopoverArrow as Arrow, PopoverArrowProps, PopoverClose, PopoverClose as Close, PopoverCloseProps, PopoverContent, PopoverContent as Content, PopoverContentProps, PopoverDescription, PopoverDescription as Description, PopoverDescriptionProps, PopoverPortal, PopoverPortal as Portal, PopoverPortalProps, PopoverProps, PopoverTitle, PopoverTitle as Title, PopoverTitleProps, PopoverTrigger, PopoverTrigger as Trigger, PopoverTriggerProps, createPopoverScope };
+}
+declare namespace Progress$1 {
+	export { Progress, Progress as Root, ProgressIndicator, ProgressIndicator as Indicator, ProgressIndicatorProps, ProgressProps, createProgressScope };
+}
+declare namespace RadioGroup$1 {
+	export { RadioGroup, RadioGroup as Root, RadioGroupIndicator, RadioGroupIndicator as Indicator, RadioGroupIndicatorProps, RadioGroupItem, RadioGroupItem as Item, RadioGroupItemBubbleInput as unstable_ItemBubbleInput, RadioGroupItemBubbleInput as unstable_RadioGroupItemBubbleInput, RadioGroupItemBubbleInputProps as unstable_RadioGroupItemBubbleInputProps, RadioGroupItemProps, RadioGroupItemProvider as unstable_ItemProvider, RadioGroupItemProvider as unstable_RadioGroupItemProvider, RadioGroupItemProviderProps as unstable_RadioGroupItemProviderProps, RadioGroupItemTrigger as unstable_ItemTrigger, RadioGroupItemTrigger as unstable_RadioGroupItemTrigger, RadioGroupItemTriggerProps as unstable_RadioGroupItemTriggerProps, RadioGroupProps, createRadioGroupScope };
+}
 declare namespace Slot$1 {
 	export { Slot, Slot as Root, SlotProps, Slottable$1 as Slottable, createSlot, createSlottable };
 }
+declare namespace Switch$1 {
+	export { Switch, Switch as Root, SwitchBubbleInput as unstable_BubbleInput, SwitchBubbleInput as unstable_SwitchBubbleInput, SwitchBubbleInputProps as unstable_SwitchBubbleInputProps, SwitchProps, SwitchProvider as unstable_Provider, SwitchProvider as unstable_SwitchProvider, SwitchProviderProps as unstable_SwitchProviderProps, SwitchThumb, SwitchThumb as Thumb, SwitchThumbProps, SwitchTrigger as unstable_SwitchTrigger, SwitchTrigger as unstable_Trigger, SwitchTriggerProps as unstable_SwitchTriggerProps, createSwitchScope };
+}
+declare namespace Tabs$1 {
+	export { Tabs, Tabs as Root, TabsContent, TabsContent as Content, TabsContentProps, TabsList, TabsList as List, TabsListProps, TabsProps, TabsTrigger, TabsTrigger as Trigger, TabsTriggerProps, createTabsScope };
+}
 
 export {
+	Checkbox$1 as Checkbox,
+	Collapsible$1 as Collapsible,
 	Dialog$1 as Dialog,
 	DropdownMenu$1 as DropdownMenu,
+	HoverCard$1 as HoverCard,
+	Popover$1 as Popover,
+	Progress$1 as Progress,
+	RadioGroup$1 as RadioGroup,
 	Slot$1 as Slot,
+	Switch$1 as Switch,
 	Tabs$1 as Tabs,
+	Tooltip$1 as Tooltip,
+	pkg as Command,
 };
 
 export {};

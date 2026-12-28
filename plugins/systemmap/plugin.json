@@ -5,5 +5,5 @@
 	"title": "System Map",
 	"description": "Maps of how services connect, which people and agents trace, edit and point at together.",
 	"icon": "lan",
-	"requires": ["jalco.kit", "jalco.primitives", "pi.harness", "pi.secrets", "pi.environments", "pi.sessions", "pi.files"]
+	"requires": ["jalco.primitives", "pi.harness", "pi.secrets", "pi.environments", "pi.sessions", "pi.files"]
 }

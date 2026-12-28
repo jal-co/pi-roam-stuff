@@ -3,12 +3,12 @@
 Buttons, dialogs, menus and tabs that behave right inside Pi Roam. A plugin says what is in them, and the person's theme says
 how they look. Without a theme for them they look like Pi Roam.
 
-| Part | What it takes care of |
-| --- | --- |
-| `Button` | Five variants, two sizes, and 44 px by touch |
+| Part     | What it takes care of                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `Button` | Five variants, two sizes, and 44 px by touch                                                                       |
 | `Dialog` | Back closes it and keeps the page. Tab stays inside. The focus returns to what opened it, a menu's button included |
-| `Menu` | Back closes it. Arrows and typed letters move through it, and its keys don't reach the page |
-| `Tabs` | Arrows move through them, past the ones that are off |
+| `Menu`   | Back closes it. Arrows and typed letters move through it, and its keys don't reach the page                        |
+| `Tabs`   | Arrows move through them, past the ones that are off                                                               |
 
 It is a trial with one user, [System Map](../systemmap), and one theme, [Pierre Dark](../pierre-theme).
 

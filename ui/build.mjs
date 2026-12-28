@@ -10,10 +10,13 @@ import { build } from "esbuild";
 
 const here = new URL("./", import.meta.url);
 /** Each plugin by its scope's name: its folder under `plugins/`. */
-const PLUGINS = { ask: "ask", autocompact: "autocompact", checklist: "checklist", command: "command", guardrails: "guardrails", home: "home-page", kit: "kit", mcp: "mcp-servers", messages: "agent-messages", controls: "pi-controls", onepassword: "onepassword", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", "roam-git": "jalco-roam-git", secrets: "roam-secrets", subscriptions: "subscriptions", systemmap: "systemmap", threads: "jalco-sidebar", usage: "usage" };
+const PLUGINS = { ask: "ask", autocompact: "autocompact", checklist: "checklist", command: "command", guardrails: "guardrails", home: "home-page", kit: "kit", mcp: "mcp-servers", messages: "agent-messages", controls: "pi-controls", onepassword: "onepassword", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", "roam-git": "jalco-roam-git", secrets: "roam-secrets", subscriptions: "subscriptions", threads: "jalco-sidebar", usage: "usage" };
 /** The plugins that draw with the running `jalco.kit` instead of a copy: their `kit.js` only names its components, and its
  * sheet holds their classes. */
-const SHARING = ["ask", "autocompact", "checklist", "relay", "command", "controls", "guardrails", "home", "mcp", "messages", "office", "onepassword", "pierre", "powertoys", "roam-git", "secrets", "subscriptions", "systemmap", "threads", "usage"];
+const SHARING = ["ask", "autocompact", "checklist", "relay", "command", "controls", "guardrails", "home", "mcp", "messages", "office", "onepassword", "pierre", "powertoys", "roam-git", "secrets", "subscriptions", "threads", "usage"];
+/** The plugins that draw with `jalco.primitives`, by the `data-ui` their layout classes hold in: `drawn/layout.css` with those
+ * classes, and `drawn/icons.js` with the icons they import from it. */
+const DRAWN = { systemmap: "systemmap" };
 /** `npm run build -- <scope> <folder>`: only the plugin in that folder, which may be outside this repository. */
 const [only, elsewhere] = process.argv.slice(2);
 const targets = elsewhere === undefined ? Object.entries(PLUGINS).map(([name, at]) => [name, new URL(`../plugins/${at}/`, here)]) : [[only, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", elsewhere)}/`)]];
@@ -38,15 +41,23 @@ const host = {
 		onResolve({ filter: /^@earendil-works\// }, ({ path }) => ({ path, external: true, sideEffects: false }));
 	},
 };
-/** The names a plugin's own files import from its kit: only those are built in. */
-function usedBy(folder) {
+/** The names a plugin's own files import from `built`: only those are built in. */
+function usedBy(folder, built = "kit/kit.js") {
 	const names = new Set();
 	for (const file of readdirSync(folder)) {
 		if (!/\.tsx?$/.test(file)) continue;
-		for (const [, list] of readFileSync(new URL(file, folder), "utf8").matchAll(/import \{([^}]*)\} from "\.\/kit\/kit\.js"/g))
+		for (const [, list] of readFileSync(new URL(file, folder), "utf8").matchAll(new RegExp(`import \\{([^}]*)\\} from "\\./${built.replace(".", "\\.")}"`, "g")))
 			for (const each of list.split(",")) if (each.trim() !== "" && !each.trim().startsWith("type ")) names.add(each.trim().split(" as ")[0]);
 	}
 	return [...names].sort();
+}
+/** Tailwind's sheet for the classes in `sources`, from the sheet `from`. */
+function tailwind(from, sources, out) {
+	const input = new URL("src/.build.css", here);
+	writeFileSync(input, `@import "./${from}";\n${sources.join("\n")}\n`);
+	run("tailwindcss", "-i", "src/.build.css", "-o", out.pathname);
+	rmSync(input);
+	return readFileSync(out, "utf8");
 }
 const kebab = (name) => name.replace(/(?!^)([A-Z])/g, "-$1").toLowerCase();
 /** What `kit.js` is built from. */
@@ -68,7 +79,7 @@ if (elsewhere === undefined) {
 	// The parts of `jalco.primitives`: Radix's, without the kit's look.
 	const primitives = new URL("../plugins/primitives/", here);
 	const radix = readdirSync(new URL("node_modules/@radix-ui/", here)).map((each) => `@radix-ui/${each}`);
-	run("dts-bundle-generator", "--no-check", "--project", "tsconfig.json", "--external-inlines", "radix-ui", ...radix, "-o", new URL("radix.d.ts", primitives).pathname, "src/radix.ts");
+	run("dts-bundle-generator", "--no-check", "--project", "tsconfig.json", "--external-inlines", "radix-ui", "cmdk", ...radix, "-o", new URL("radix.d.ts", primitives).pathname, "src/radix.ts");
 	await build({
 		absWorkingDir: new URL(here).pathname,
 		entryPoints: ["src/radix.ts"],
@@ -115,10 +126,44 @@ for (const [name, folder] of targets) {
 		.map(([file]) => `@source "./${file.slice(4)}";`)
 		.join("\n");
 	const scanned = name === "kit" ? SHARING.map((each) => new URL(`../plugins/${PLUGINS[each]}/`, here)) : [folder];
-	const input = new URL("src/.build.css", here);
-	writeFileSync(input, `@import "./theme.css";\n${sources}\n${scanned.map((each) => `@source "${each.pathname}*.tsx";`).join("\n")}\n`);
-	run("tailwindcss", "-i", "src/.build.css", "-o", new URL("kit.css", out).pathname);
-	rmSync(input);
-	const css = readFileSync(new URL("kit.css", out), "utf8").replace(/:root,\s*:host/g, "[data-ui]").replaceAll("[data-ui]", `[data-ui="${name}"]`).replaceAll("kit-scope", name);
+	const css = tailwind("theme.css", [sources, ...scanned.map((each) => `@source "${each.pathname}*.tsx";`)], new URL("kit.css", out))
+		.replace(/:root,\s*:host/g, "[data-ui]")
+		.replaceAll("[data-ui]", `[data-ui="${name}"]`)
+		.replaceAll("kit-scope", name);
 	writeFileSync(new URL("kit.css", out), css);
 }
+if (elsewhere === undefined)
+	for (const [scope, at] of Object.entries(DRAWN)) {
+		const folder = new URL(`../plugins/${at}/`, here);
+		const out = new URL("drawn/", folder);
+		mkdirSync(out, { recursive: true });
+		const icons = usedBy(folder, "drawn/icons.js");
+		if (icons.length > 0) {
+			await build({
+				absWorkingDir: new URL(here).pathname,
+				stdin: { contents: `export { ${icons.join(", ")} } from "lucide-react";`, resolveDir: new URL(here).pathname },
+				outfile: new URL("icons.js", out).pathname,
+				bundle: true,
+				format: "esm",
+				target: "es2023",
+				minify: true,
+				legalComments: "eof",
+				external: ["react"],
+				logLevel: "warning",
+			});
+			writeFileSync(
+				new URL("icons.d.ts", out),
+				`import type { ComponentProps, ReactElement } from "react";\n\ntype Icon = (props: ComponentProps<"svg">) => ReactElement;\n${icons.map((each) => `export declare const ${each}: Icon;\n`).join("")}`,
+			);
+		}
+		const own = `[data-ui="${scope}"]`;
+		const css = tailwind("layout.css", [`@source "${folder.pathname}*.tsx";`], new URL("layout.css", out))
+			.replaceAll(":root, :host", own)
+			.replaceAll('data-ui="scope"', `data-ui="${scope}"`)
+			// The element that opens the scope may carry classes too, which a nested `.class` alone wouldn't reach.
+			.replace(/^@media all \{\n([\s\S]*?)\n\}/m, (_all, rules) => {
+				const other = `${own} [data-ui]:not(${own})`;
+				return `:is(${own}, ${own} *):not(${other}, ${other} *) {\n${rules.replace(/^ {2}\./gm, "  &.")}\n}`;
+			});
+		writeFileSync(new URL("layout.css", out), css);
+	}

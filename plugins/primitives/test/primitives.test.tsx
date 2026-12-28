@@ -29,15 +29,12 @@ function Rename({ busy = false, onClosed }: { readonly busy?: boolean; readonly 
 			<button type="button">Behind</button>
 			{open ? (
 				<Dialog.Root busy={busy} onClose={close}>
-					<Dialog.Portal>
-						<Dialog.Overlay data-overlay="" />
-						<Dialog.Content>
-							<Dialog.Title>Rename the map</Dialog.Title>
-							<Dialog.Description>Everyone sees the new name.</Dialog.Description>
-							<input aria-label="Name" />
-							<Dialog.Close>Cancel</Dialog.Close>
-						</Dialog.Content>
-					</Dialog.Portal>
+					<Dialog.Content>
+						<Dialog.Title>Rename the map</Dialog.Title>
+						<Dialog.Description>Everyone sees the new name.</Dialog.Description>
+						<input aria-label="Name" />
+						<Dialog.Close>Cancel</Dialog.Close>
+					</Dialog.Content>
 				</Dialog.Root>
 			) : null}
 		</>
@@ -76,7 +73,7 @@ it("closes a dialog on Escape, on its button and on a press outside", async () =
 	for (const leave of [
 		() => page.user.keyboard("{Escape}"),
 		() => page.user.click(screen.getByRole("button", { name: "Cancel" })),
-		() => page.user.click(document.querySelector("[data-overlay]")!),
+		() => page.user.click(document.querySelector('[data-primitive="dialog-overlay"]')!),
 	]) {
 		await page.user.click(opener());
 		await screen.findByRole("dialog");
@@ -112,21 +109,15 @@ function Sorts({ onPick, onAct }: { readonly onPick: (value: string) => void; re
 	return (
 		<Menu.Root>
 			<Menu.Trigger>Sort</Menu.Trigger>
-			<Menu.Portal>
-				<Menu.Content>
-					<Menu.RadioGroup onValueChange={onPick} value="new">
-						<Menu.RadioItem value="new">
-							Newest <Menu.ItemIndicator>chosen</Menu.ItemIndicator>
-						</Menu.RadioItem>
-						<Menu.RadioItem value="old">
-							Oldest <Menu.ItemIndicator>chosen</Menu.ItemIndicator>
-						</Menu.RadioItem>
-					</Menu.RadioGroup>
-					<Menu.Separator />
-					<Menu.Item disabled>Unavailable</Menu.Item>
-					<Menu.Item onSelect={onAct}>Rename it</Menu.Item>
-				</Menu.Content>
-			</Menu.Portal>
+			<Menu.Content>
+				<Menu.RadioGroup onValueChange={onPick} value="new">
+					<Menu.RadioItem value="new">Newest</Menu.RadioItem>
+					<Menu.RadioItem value="old">Oldest</Menu.RadioItem>
+				</Menu.RadioGroup>
+				<Menu.Separator />
+				<Menu.Item disabled>Unavailable</Menu.Item>
+				<Menu.Item onSelect={onAct}>Rename it</Menu.Item>
+			</Menu.Content>
 		</Menu.Root>
 	);
 }
@@ -137,7 +128,7 @@ it("runs a menu by keyboard and returns the focus", async () => {
 	const trigger = screen.getByRole("button", { name: "Sort" });
 	trigger.focus();
 	await page.user.keyboard("{Enter}");
-	await focused(await screen.findByRole("menuitemradio", { name: "Newest chosen", checked: true }));
+	await focused(await screen.findByRole("menuitemradio", { name: "Newest", checked: true }));
 	await page.user.keyboard("o");
 	await focused(screen.getByRole("menuitemradio", { name: "Oldest", checked: false }));
 	await page.user.keyboard("{ArrowDown}");
@@ -166,12 +157,10 @@ function MenuThenDialog() {
 			<Sorts onAct={() => setOpen(true)} onPick={() => {}} />
 			{open ? (
 				<Dialog.Root onClose={() => setOpen(false)}>
-					<Dialog.Portal>
-						<Dialog.Content>
-							<Dialog.Title>Rename the map</Dialog.Title>
-							<input aria-label="Name" />
-						</Dialog.Content>
-					</Dialog.Portal>
+					<Dialog.Content>
+						<Dialog.Title>Rename the map</Dialog.Title>
+						<input aria-label="Name" />
+					</Dialog.Content>
 				</Dialog.Root>
 			) : null}
 		</>
