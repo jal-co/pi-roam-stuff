@@ -1,7 +1,8 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { KeyboardEvent, ReactNode } from "react";
-import { Button, XIcon } from "./kit/kit.js";
+import { XIcon } from "./kit/kit.js";
 import { messages } from "./messages.ts";
+import { Button } from "./primitives.web.ts";
 
 /** Beside the map, or below it where the pane is narrow. */
 export function SidePanel({
@@ -35,7 +36,7 @@ export function SidePanel({
 					autoFocus={focusClose}
 					disabled={busy}
 					onClick={onClose}
-					size="icon-sm"
+					iconOnly size="small"
 					title={t("close")}
 					variant="ghost"
 				>

@@ -1,9 +1,10 @@
 import { uuidv7 } from "@earendil-works/pi-roam/v1";
 import { useAction, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { useRef, useState } from "react";
-import { Button, ErrorLine, Popover, PopoverContent, PopoverTrigger, Textarea } from "./kit/kit.js";
+import { ErrorLine, Popover, PopoverContent, PopoverTrigger, Textarea } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import type { MapRead } from "./presence.web.tsx";
+import { Button } from "./primitives.web.ts";
 import { NOTE_MAX, type SendArgs } from "./send.contract.ts";
 
 /** Only the visible, saved selection and an explicit note go to the session. */
@@ -38,7 +39,7 @@ export function SendToAgent({
 	return (
 		<Popover onOpenChange={show} open={open}>
 			<PopoverTrigger asChild>
-				<Button data-systemmap-send="" size="sm" variant="outline">
+				<Button data-systemmap-send="" size="small" variant="outline">
 					{t("sendToAgent")}
 				</Button>
 			</PopoverTrigger>
@@ -67,7 +68,7 @@ export function SendToAgent({
 					value={note}
 				/>
 				<ErrorLine text={action.error} />
-				<Button className="self-end" data-systemmap-send-go="" disabled={action.pending} onClick={send} size="sm">
+				<Button className="self-end" data-systemmap-send-go="" disabled={action.pending} onClick={send} size="small">
 					{t("send")}
 				</Button>
 			</PopoverContent>

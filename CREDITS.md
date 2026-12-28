@@ -19,7 +19,7 @@
 | System Map | `plugins/systemmap` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder) |
 | The reviewer's instructions and rules | `plugins/guardrails` | [pi-auto-permissions](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-auto-permissions) by Can Celik, changed | MIT (`LICENSE` in the folder) |
 | Components | `ui/src/components/ui`, built into each `kit/` | [shadcn/ui](https://ui.shadcn.com) | MIT |
-| Their behaviour | bundled in `kit/kit.js` | [Radix Primitives](https://www.radix-ui.com/primitives), © WorkOS | MIT |
+| Their behaviour | bundled in `kit/kit.js` and `plugins/primitives/radix.js` | [Radix Primitives](https://www.radix-ui.com/primitives), © WorkOS | MIT |
 | Icons | bundled in `kit/kit.js` | [Lucide](https://lucide.dev) | ISC |
 | Class names | bundled in `kit/kit.js` | [class-variance-authority](https://cva.style), [cn](https://www.npmjs.com/package/cn) | Apache-2.0, MIT |
 | Styles | `kit/kit.css` | [Tailwind CSS](https://tailwindcss.com), [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css) | MIT |

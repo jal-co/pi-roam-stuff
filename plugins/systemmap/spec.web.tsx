@@ -3,12 +3,13 @@ import { type Access, type MakeProps, useAction, useMakeState, useMessages } fro
 import { useId, useMemo, useState } from "react";
 import { ConfirmDialog } from "./confirm-dialog.tsx";
 import type { MapKind, Snapshot } from "./contract.ts";
-import { Button, ErrorLine, Field, FieldDescription, FieldLabel, Textarea } from "./kit/kit.js";
+import { ErrorLine, Field, FieldDescription, FieldLabel, Textarea } from "./kit/kit.js";
 import { PHOTO_MAP_SPEC, SYSTEM_MAP_EXAMPLES } from "./map-examples.ts";
 import { parseMap } from "./map-interaction.ts";
 import type { SystemMapSpec } from "./map-schema.ts";
 import { messages } from "./messages.ts";
 import { Picker } from "./picker.tsx";
+import { Button } from "./primitives.web.ts";
 import { SidePanel } from "./side-panel.tsx";
 
 function format(spec: SystemMapSpec) {
@@ -132,7 +133,7 @@ export function SpecPanel({
 						{!edit ? t("readOnly") : draft ? t("draft") : t("sentRevision", snapshot.revision)}
 					</span>
 					{draft ? (
-						<Button disabled={action.pending} onClick={() => setConfirm(true)} size="sm" variant="ghost">
+						<Button disabled={action.pending} onClick={() => setConfirm(true)} size="small" variant="ghost">
 							{t("reload")}
 						</Button>
 					) : null}
@@ -141,7 +142,7 @@ export function SpecPanel({
 							data-systemmap-save=""
 							disabled={!parsed?.spec || conflict || action.pending}
 							onClick={save}
-							size="sm"
+							size="small"
 						>
 							{t("save")}
 						</Button>

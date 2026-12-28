@@ -64,6 +64,26 @@ function contentsOf(name, folder) {
 		`export { ${rest.join(", ")} } from "./src/index.ts";`,
 	].join("\n");
 }
+if (elsewhere === undefined) {
+	// The parts of `jalco.primitives`: Radix's, without the kit's look.
+	const primitives = new URL("../plugins/primitives/", here);
+	const radix = readdirSync(new URL("node_modules/@radix-ui/", here)).map((each) => `@radix-ui/${each}`);
+	run("dts-bundle-generator", "--no-check", "--project", "tsconfig.json", "--external-inlines", "radix-ui", ...radix, "-o", new URL("radix.d.ts", primitives).pathname, "src/radix.ts");
+	await build({
+		absWorkingDir: new URL(here).pathname,
+		entryPoints: ["src/radix.ts"],
+		outfile: new URL("radix.js", primitives).pathname,
+		bundle: true,
+		format: "esm",
+		target: "es2023",
+		jsx: "automatic",
+		minify: true,
+		legalComments: "eof",
+		external: ["react", "react-dom", "react/jsx-runtime"],
+		define: { "process.env.NODE_ENV": '"production"' },
+		logLevel: "warning",
+	});
+}
 for (const [name, folder] of targets) {
 	const out = new URL("kit/", folder);
 	mkdirSync(out, { recursive: true });

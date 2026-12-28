@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -23,6 +22,7 @@ import { planEditTargets, walkMapEdit, walkMapGuide } from "../agent-cursor.ts";
 import { MapKind } from "../contract.ts";
 import { EDGE_BILLING_PIPELINE_SPEC, PHOTO_MAP_SPEC } from "../map-examples.ts";
 import { sampleCharts } from "../sample.ts";
+import { parts } from "./parts.ts";
 import { stagePlugin } from "./stage.ts";
 
 it(
@@ -34,7 +34,7 @@ it(
 		await stagePlugin(root, "systemmap");
 		const page = await openPage(
 			{
-				plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), join(root, "systemmap"), TEST_MODEL_PROVIDER],
+				plugins: [...parts, join(root, "systemmap"), TEST_MODEL_PROVIDER],
 				as: owner,
 				viewport: { ...DESKTOP, width: 1660, height: 845 },
 			},

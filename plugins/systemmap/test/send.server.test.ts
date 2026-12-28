@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -20,6 +19,7 @@ import {
 import type { EntryRecord } from "@earendil-works/pi-roam/v1/web";
 import { MapKind } from "../contract.ts";
 import { MapSend, NOTE_MAX, SendArgs } from "../send.contract.ts";
+import { parts } from "./parts.ts";
 import { stagePlugin } from "./stage.ts";
 
 it("accepts a view without a note, but not a supplied identity, destination or oversized note", () => {
@@ -35,7 +35,7 @@ it("places one attributed selection in the owning session, never on a map read g
 	const root = await mkdtemp(join(tmpdir(), "systemmap-send-"));
 	test.after(() => rm(root, { recursive: true, force: true }));
 	await stagePlugin(root, "systemmap");
-	const server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), join(root, "systemmap"), TEST_MODEL_PROVIDER] }, ctx);
+	const server = await testServer({ plugins: [...parts, join(root, "systemmap"), TEST_MODEL_PROVIDER] }, ctx);
 	test.after(() => server.close(ctx));
 	const admin = await owner(server, ctx);
 	const pi = await server.host.root(async (call) => (await call.get(Things, {})).pi({}, call), ctx);

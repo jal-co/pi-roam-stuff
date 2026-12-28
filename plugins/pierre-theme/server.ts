@@ -6,6 +6,7 @@ import { PageHeadScripts } from "@earendil-works/pi-roam/v1/server";
 import { COMPOSER_SCRIPT, composerSheet } from "./composer.ts";
 import { craftSheet } from "./craft.ts";
 import { pierreSheet } from "./palette.ts";
+import { primitivesSheet } from "./primitives.ts";
 import { SUGGESTIONS_SCRIPT, suggestionsSheet } from "./suggestions.ts";
 import { STEPS_FOLD_SCRIPT, stepsFoldSheet } from "./steps-fold.ts";
 import { surfacesSheet } from "./surfaces.ts";
@@ -14,7 +15,7 @@ import { surfacesSheet } from "./surfaces.ts";
 const SCRIPT = `(() => {
 	try {
 		const sheet = new CSSStyleSheet();
-		sheet.replaceSync(${JSON.stringify(pierreSheet() + craftSheet() + composerSheet() + suggestionsSheet() + surfacesSheet() + stepsFoldSheet())});
+		sheet.replaceSync(${JSON.stringify(pierreSheet() + craftSheet() + composerSheet() + suggestionsSheet() + surfacesSheet() + stepsFoldSheet() + primitivesSheet())});
 		document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 	} catch {}
 })();`;

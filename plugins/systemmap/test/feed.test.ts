@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { link, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -23,6 +22,7 @@ import { PHOTO_MAP_SPEC } from "../map-examples.ts";
 import { cards } from "../map-interaction.ts";
 import { applyFeedUpdates } from "../sample.ts";
 import { endpoint, pinFolder, readEndpoint, readWorkspaceFile } from "../sources.server.ts";
+import { parts } from "./parts.ts";
 import { stagePlugin } from "./stage.ts";
 
 it("bounds worker execution and accepts only card and chart updates", async () => {
@@ -135,7 +135,7 @@ it("saves disabled feeds, tests without writing, runs on the clock and rejects s
 	const root = await mkdtemp(join(tmpdir(), "map-job-"));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	const plugin = await stagePlugin(root, "systemmap");
-	const server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), join(root, "systemmap"), TEST_MODEL_PROVIDER] }, context);
+	const server = await testServer({ plugins: [...parts, join(root, "systemmap"), TEST_MODEL_PROVIDER] }, context);
 	try {
 		const machine = await server.host.root(
 			async (ctx) => (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value as MachineId,

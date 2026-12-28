@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit
+// roam-test: plugins ../kit ../primitives
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import "@earendil-works/pi-roam/v1/testing/component";

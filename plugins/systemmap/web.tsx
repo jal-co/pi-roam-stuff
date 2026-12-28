@@ -19,9 +19,10 @@ import { cards } from "./map-interaction.ts";
 import type { SystemMapFocus, SystemMapSpec } from "./map-schema.ts";
 import { renderSystemMapSvg } from "./map-svg.ts";
 import { cursorColor } from "./presence-cursor.tsx";
-import { ActivityIcon, Button, CodeIcon, DownloadIcon } from "./kit/kit.js";
+import { ActivityIcon, CodeIcon, DownloadIcon } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { Presence, useLiveCursors } from "./presence.web.tsx";
+import { Button } from "./primitives.web.ts";
 import { MapSend } from "./send.contract.ts";
 import { MapSendBody } from "./send.web.tsx";
 import { SendToAgent } from "./send-to-agent.web.tsx";
@@ -264,7 +265,7 @@ function MapPane({ held, session }: Pick<Props, "held"> & { session: boolean }) 
 													title={label}
 													aria-pressed={active}
 													className="shrink-0"
-													size="sm"
+													size="small"
 													variant={active ? "secondary" : "ghost"}
 													style={{ color: cursorColor(v.identity) }}
 													onClick={() => setFollowing(active ? undefined : v.identity)}
@@ -277,7 +278,7 @@ function MapPane({ held, session }: Pick<Props, "held"> & { session: boolean }) 
 								)}
 								{canManage && (
 									<Button
-										size="icon-sm"
+										iconOnly size="small"
 										ref={feedOpener}
 										aria-label={t("scripts")}
 										title={t("scripts")}
@@ -292,7 +293,7 @@ function MapPane({ held, session }: Pick<Props, "held"> & { session: boolean }) 
 									</Button>
 								)}
 								<Button
-									size="icon-sm"
+									iconOnly size="small"
 									disabled={scripts}
 									ref={opener}
 									aria-label={t("spec")}
@@ -304,7 +305,7 @@ function MapPane({ held, session }: Pick<Props, "held"> & { session: boolean }) 
 									<CodeIcon />
 								</Button>
 								<Button
-									size="icon-sm"
+									iconOnly size="small"
 									aria-label={t("export")}
 									title={t("export")}
 									variant="ghost"
@@ -343,7 +344,7 @@ function MapPane({ held, session }: Pick<Props, "held"> & { session: boolean }) 
 						{summary}
 					</output>
 					{(guide || focus) && (
-						<Button size="sm" variant="ghost" onClick={() => choose(null)}>
+						<Button size="small" variant="ghost" onClick={() => choose(null)}>
 							{t("clear")}
 						</Button>
 					)}

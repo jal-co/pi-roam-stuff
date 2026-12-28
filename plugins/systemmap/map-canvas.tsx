@@ -12,7 +12,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { Button, MinusIcon, PlusIcon, Tabs, TabsList, TabsTrigger } from "./kit/kit.js";
+import { MinusIcon, PlusIcon } from "./kit/kit.js";
 import { placeNote } from "./map-callouts.ts";
 import styles from "./map-canvas.module.css";
 import {
@@ -27,6 +27,7 @@ import {
 import type { SystemMapChartSpec, SystemMapEdgeStyle, SystemMapFocus, SystemMapSpec } from "./map-schema.ts";
 import type { SystemMapThemeMode } from "./map-svg.ts";
 import { PresenceCursor } from "./presence-cursor.tsx";
+import { Button, Tabs } from "./primitives.web.ts";
 
 export type MapCalloutTone = "info" | "warning" | "critical" | "positive";
 
@@ -702,7 +703,7 @@ export function SystemMap({
 								className={styles.alert}
 								disabled={!layout.alert.focusLoop && !layout.alert.focusNode}
 								onClick={handleAlertClick}
-								size="sm"
+								size="small"
 								title={layout.alert.text}
 								variant="ghost"
 							>
@@ -714,22 +715,28 @@ export function SystemMap({
 					</div>
 					{layout.loops.length > 0 && (
 						<div className={styles.loopList}>
-							<Tabs
+							<Tabs.Root
 								activationMode="manual"
 								onValueChange={(next: string) =>
 									setFocus(next.startsWith("loop:") ? { loop: next.slice(5) } : null)
 								}
 								value={lockedFocus?.loop ? `loop:${lockedFocus.loop}` : lockedFocus ? "" : "all"}
 							>
-								<TabsList aria-label={layout.loopPrompt}>
-									<TabsTrigger value="all">{labels.all ?? "All"}</TabsTrigger>
+								<Tabs.List aria-label={layout.loopPrompt}>
+									<Tabs.Trigger value="all">
+										{labels.all ?? "All"}
+									</Tabs.Trigger>
 									{layout.loops.map((loop) => (
-										<TabsTrigger key={loop.id} title={loop.summary} value={`loop:${loop.id}`}>
+										<Tabs.Trigger
+											key={loop.id}
+											title={loop.summary}
+											value={`loop:${loop.id}`}
+										>
 											{loop.label}
-										</TabsTrigger>
+										</Tabs.Trigger>
 									))}
-								</TabsList>
-							</Tabs>
+								</Tabs.List>
+							</Tabs.Root>
 						</div>
 					)}
 				</header>
@@ -969,7 +976,7 @@ export function SystemMap({
 							onNavigate?.();
 							zoomBy(1 / 1.25);
 						}}
-						size="icon-sm"
+						iconOnly size="small"
 						title={labels.zoomOut ?? "Zoom out"}
 						variant="ghost"
 					>
@@ -981,7 +988,7 @@ export function SystemMap({
 							onNavigate?.();
 							zoomBy(1.25);
 						}}
-						size="icon-sm"
+						iconOnly size="small"
 						title={labels.zoomIn ?? "Zoom in"}
 						variant="ghost"
 					>
@@ -992,7 +999,7 @@ export function SystemMap({
 							onNavigate?.();
 							fitToViewport();
 						}}
-						size="sm"
+						size="small"
 						title={`${labels.fit ?? "Fit"} (${Math.round(transform.scale * 100)}%)`}
 						variant="ghost"
 					>

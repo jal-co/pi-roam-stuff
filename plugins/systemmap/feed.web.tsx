@@ -3,19 +3,10 @@ import { type InputHTMLAttributes, type ReactNode, useEffect, useId, useState } 
 import { ConfirmDialog } from "./confirm-dialog.tsx";
 import type { MapKind } from "./contract.ts";
 import type { FeedAction, ReviewedFeed } from "./feed.ts";
-import {
-	Button,
-	Checkbox,
-	ErrorLine,
-	Field,
-	FieldDescription,
-	FieldLabel,
-	Input,
-	Skeleton,
-	Textarea,
-} from "./kit/kit.js";
+import { Checkbox, ErrorLine, Field, FieldDescription, FieldLabel, Input, Skeleton, Textarea } from "./kit/kit.js";
 import { messages } from "./messages.ts";
 import { Picker } from "./picker.tsx";
+import { Button } from "./primitives.web.ts";
 import { SidePanel } from "./side-panel.tsx";
 
 const empty: ReviewedFeed = {
@@ -131,10 +122,10 @@ export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contr
 			foot={
 				controls ? (
 					<>
-						<Button className="me-auto" onClick={() => setConfirm("remove")} size="sm" variant="ghost">
+						<Button className="me-auto" onClick={() => setConfirm("remove")} size="small" variant="ghost">
 							{t("remove")}
 						</Button>
-						<Button onClick={() => void act({ action: "list" })} size="sm" variant="ghost">
+						<Button onClick={() => void act({ action: "list" })} size="small" variant="ghost">
 							{t("reload")}
 						</Button>
 						<Button
@@ -144,17 +135,17 @@ export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contr
 									? setConfirm("test")
 									: void act({ action: "test", name, version })
 							}
-							size="sm"
+							size="small"
 							variant="outline"
 						>
 							{t("test")}
 						</Button>
 						{saved.enabled ? (
-							<Button onClick={() => void act({ action: "disable", name, version })} size="sm" variant="outline">
+							<Button onClick={() => void act({ action: "disable", name, version })} size="small" variant="outline">
 								{t("disable")}
 							</Button>
 						) : (
-							<Button onClick={() => setConfirm("enable")} size="sm">
+							<Button onClick={() => setConfirm("enable")} size="small">
 								{t("enable")}
 							</Button>
 						)}
@@ -162,7 +153,7 @@ export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contr
 				) : (
 					<>
 						{dirty ? (
-							<Button onClick={() => select(saved)} size="sm" variant="ghost">
+							<Button onClick={() => select(saved)} size="small" variant="ghost">
 								{t("reset")}
 							</Button>
 						) : null}
@@ -181,7 +172,7 @@ export function FeedPanel({ edit, onClose }: { edit: Access<typeof MapKind.contr
 									...(forget ? { token: "" } : token ? { token } : {}),
 								})
 							}
-							size="sm"
+							size="small"
 						>
 							{t("saveDisabled")}
 						</Button>

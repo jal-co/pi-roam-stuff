@@ -34,6 +34,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | --- | --- |
 | [Pierre Dark](plugins/pierre-theme) | A near-black theme with Geist, its own composer controls and model picker, and Share on the tab row |
 | [Components](plugins/kit) | The shadcn/ui components, running once for the plugins that draw with them. Install it first |
+| [Primitives](plugins/primitives) | Buttons, dialogs, menus and tabs that a theme can restyle in every plugin at once. System Map needs it |
 | [Pi controls](plugins/pi-controls) | Pi's own switches, choices, fields, search and confirmations drawn with those components, in Settings and in plugins you install |
 
 **Models and limits**
@@ -63,8 +64,8 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Roam Secrets](plugins/roam-secrets) | An agent asks for a password or token and uses it without seeing it | [haytham](https://github.com/haytham818/pi-roam-plugins) |
 
 [`ui/`](ui) is the shadcn/ui kit they are all drawn with, and [`shared/`](shared) the code several of them have a copy
-of. [`skills/`](skills) has what I have agents read before they build a
-plugin or draw anything in one.
+of. [`docs/plugin-spec.md`](docs/plugin-spec.md) is what a plugin here has to do to get along with the others, and
+[`skills/`](skills) has what I have agents read before they build a plugin or draw anything in one.
 
 ## Setup
 
@@ -74,6 +75,7 @@ You need Pi Roam 1.10 or later, running on macOS or Linux.
 git clone https://github.com/jal-co/pi-roam-stuff
 cd pi-roam-stuff
 pi-roam plugin install "$PWD/plugins/kit"           # the components the others draw with
+pi-roam plugin install "$PWD/plugins/primitives"    # System Map needs it
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"

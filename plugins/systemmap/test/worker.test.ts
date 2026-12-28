@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -11,6 +10,7 @@ import { MapKind } from "../contract.ts";
 import { PHOTO_MAP_SPEC } from "../map-examples.ts";
 import { sampleCharts } from "../sample.ts";
 import { mapMention } from "../worker.ts";
+import { parts } from "./parts.ts";
 import { stagePlugin } from "./stage.ts";
 
 it("keeps mentions inside the text budget without emitting partial JSON, markup or pictures", () => {
@@ -34,7 +34,7 @@ it("uses the session's current ticks for map edits, guidance, rendering and live
 	const root = await mkdtemp(join(tmpdir(), "systemmap-worker-"));
 	try {
 		const plugin = await stagePlugin(root, "systemmap");
-		const server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), join(root, "systemmap"), TEST_MODEL_PROVIDER] }, context);
+		const server = await testServer({ plugins: [...parts, join(root, "systemmap"), TEST_MODEL_PROVIDER] }, context);
 		try {
 			const harness = await testHarness(server, { plugins: [plugin] }, context);
 			try {

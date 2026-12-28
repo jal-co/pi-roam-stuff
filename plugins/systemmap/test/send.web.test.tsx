@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit
+// roam-test: plugins ../kit ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/pi-roam/v1";

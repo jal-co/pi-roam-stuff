@@ -1,15 +1,7 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef, useState } from "react";
-import {
-	Button,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	Modal,
-} from "./kit/kit.js";
 import { messages } from "./messages.ts";
+import { Button, Dialog } from "./primitives.web.ts";
 
 /** Asks once before something that can't be taken back, or that reads from outside. */
 export function ConfirmDialog({
@@ -38,32 +30,35 @@ export function ConfirmDialog({
 		};
 	}, []);
 	return (
-		<Modal busy={busy} onClose={onClose}>
-			<DialogContent data-systemmap-confirm="" showCloseButton={false}>
-				<DialogHeader>
-					<DialogTitle>{title}</DialogTitle>
-					<DialogDescription className="wrap-anywhere">{text}</DialogDescription>
-				</DialogHeader>
-				<DialogFooter>
-					<Button disabled={busy} onClick={onClose} variant="outline">
-						{t("cancel")}
-					</Button>
-					<Button
-						disabled={busy}
-						onClick={async () => {
-							setBusy(true);
-							try {
-								await onConfirm();
-							} finally {
-								if (shown.current) onClose();
-							}
-						}}
-						variant={danger ? "destructive" : "default"}
-					>
-						{act}
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Modal>
+		<Dialog.Root busy={busy} onClose={onClose}>
+			<Dialog.Portal>
+				<Dialog.Overlay />
+				<Dialog.Content data-systemmap-confirm="">
+					<Dialog.Header>
+						<Dialog.Title>{title}</Dialog.Title>
+						<Dialog.Description>{text}</Dialog.Description>
+					</Dialog.Header>
+					<Dialog.Footer>
+						<Button disabled={busy} onClick={onClose} variant="outline">
+							{t("cancel")}
+						</Button>
+						<Button
+							disabled={busy}
+							onClick={async () => {
+								setBusy(true);
+								try {
+									await onConfirm();
+								} finally {
+									if (shown.current) onClose();
+								}
+							}}
+							variant={danger ? "danger" : "primary"}
+						>
+							{act}
+						</Button>
+					</Dialog.Footer>
+				</Dialog.Content>
+			</Dialog.Portal>
+		</Dialog.Root>
 	);
 }

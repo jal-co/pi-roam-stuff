@@ -1,0 +1,40 @@
+import { useSheet } from "@earendil-works/pi-roam/v1/web";
+import { useEffect, useRef, useState } from "react";
+import type { DialogRootProps } from "./primitives.web.ts";
+import { Dialog } from "./radix.js";
+
+/** What the focus goes back to: a menu's item is gone with its menu, so the button that opened the menu. */
+function focusedNow(): Element | null {
+	const button = document.activeElement?.closest("[role=menu]")?.getAttribute("aria-labelledby");
+	return button ? document.getElementById(button) : document.activeElement;
+}
+
+export function DialogRoot({ onClose, busy = false, children }: DialogRootProps) {
+	const { open, close, isOpen } = useSheet();
+	const [opener] = useState(focusedNow);
+	const ended = useRef<(() => void) | undefined>(undefined);
+	useEffect(() => {
+		// Unset once it is gone: its sheet ends after that, when another dialog may stand in its place.
+		ended.current = onClose;
+		return () => {
+			ended.current = undefined;
+		};
+	}, [onClose]);
+	useEffect(() => open("dialog", { ended: () => ended.current?.() }), [open]);
+	// Radix gives the focus back to a dialog's own trigger, and this one has none.
+	useEffect(
+		() => () => {
+			setTimeout(() => {
+				// Only where nothing else took it: another dialog, a page it led to.
+				if (opener instanceof HTMLElement && opener !== document.body && document.activeElement?.contains(opener))
+					opener.focus();
+			});
+		},
+		[opener],
+	);
+	return (
+		<Dialog.Root onOpenChange={(next) => next || busy || close()} open={isOpen("dialog")}>
+			{children}
+		</Dialog.Root>
+	);
+}

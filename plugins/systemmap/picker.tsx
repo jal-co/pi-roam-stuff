@@ -1,12 +1,5 @@
-import {
-	Button,
-	ChevronDownIcon,
-	DropdownMenuContent,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuTrigger,
-	Menu,
-} from "./kit/kit.js";
+import { ChevronDownIcon } from "./kit/kit.js";
+import { Button, Menu } from "./primitives.web.ts";
 
 /** One choice out of a list, behind the choice made. */
 export function Picker({
@@ -24,8 +17,8 @@ export function Picker({
 }) {
 	const chosen = options.find((option) => option.value === value)?.label ?? "";
 	return (
-		<Menu>
-			<DropdownMenuTrigger asChild>
+		<Menu.Root>
+			<Menu.Trigger asChild>
 				<Button
 					aria-label={`${label}: ${chosen}`}
 					className="w-full justify-between font-normal"
@@ -35,16 +28,19 @@ export function Picker({
 					<span className="truncate">{chosen}</span>
 					<ChevronDownIcon className="text-muted-foreground" />
 				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
-				<DropdownMenuRadioGroup onValueChange={onPick} value={value}>
-					{options.map((option) => (
-						<DropdownMenuRadioItem key={option.value} value={option.value}>
-							{option.label}
-						</DropdownMenuRadioItem>
-					))}
-				</DropdownMenuRadioGroup>
-			</DropdownMenuContent>
-		</Menu>
+			</Menu.Trigger>
+			<Menu.Portal>
+				<Menu.Content align="start" collisionPadding={8} sideOffset={4}>
+					<Menu.RadioGroup onValueChange={onPick} value={value}>
+						{options.map((option) => (
+							<Menu.RadioItem key={option.value} value={option.value}>
+								{option.label}
+								<Menu.ItemIndicator />
+							</Menu.RadioItem>
+						))}
+					</Menu.RadioGroup>
+				</Menu.Content>
+			</Menu.Portal>
+		</Menu.Root>
 	);
 }
