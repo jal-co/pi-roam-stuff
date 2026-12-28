@@ -1,4 +1,5 @@
-// What this session's agent sent another one, as the line the other side reads. Pi Roam keeps the first 200 characters
+// What this session's agent told a task or Command, as the line the other side reads. A plain message to another session
+// has Pi Roam's own card: of two plugins' cards for one tool, the first by plugin name wins. Pi Roam keeps the first 200 characters
 // of a script's calls, so a longer message ends there and its step has the rest.
 import { agentMessagesPlugin } from "./plugin.ts";
 import type { FacetSelf, WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -8,13 +9,11 @@ import { type CardCall, type ItemCall, StepsPane, toolCard, useSessionSide } fro
 import { useRef, useState } from "react";
 import { Button } from "./primitives.web.ts";
 import { Acts, Body, Line } from "./line.tsx";
-import { type Kind, read, sentOf } from "./parse.ts";
-import { FOLLOW_UP, REPORT, SEND } from "./tools.ts";
+import { read, sentOf } from "./parse.ts";
+import { FOLLOW_UP, REPORT } from "./tools.ts";
 
 export const messages = agentMessagesPlugin.messages({
 	en: {
-		sent: "Messaged another session",
-		sending: "Messaging another session",
 		followed: "Followed up on a task",
 		following: "Following up on a task",
 		reported: "Reported to Command",
@@ -22,10 +21,8 @@ export const messages = agentMessagesPlugin.messages({
 	},
 });
 
-const WORDS: Partial<Record<Kind, string>> = { request: "Sent request", reply: "Sent reply", update: "Sent update", task: "Sent task" };
-
 export function sentCards(self: FacetSelf): void {
-	const card = (tool: string, done: "sent" | "followed" | "reported", running: "sending" | "following" | "reporting", standalone: true | ((args: CardCall["args"]) => boolean), item: typeof Sent) =>
+	const card = (tool: string, done: "followed" | "reported", running: "following" | "reporting", standalone: true | ((args: CardCall["args"]) => boolean), item: typeof Sent) =>
 		toolCard(self, tool, {
 			describe: () => ({ kind: "agent", verb: messages.message(done) }),
 			running: () => ({ kind: "agent", verb: messages.message(running) }),
@@ -33,7 +30,6 @@ export function sentCards(self: FacetSelf): void {
 			standalone,
 			item,
 		});
-	card(SEND, "sent", "sending", true, Sent);
 	card(FOLLOW_UP, "followed", "following", true, Sent);
 	// Progress notes reach nobody but the board: they stay steps.
 	card(REPORT, "reported", "reporting", (args) => {
@@ -47,7 +43,7 @@ function Sent({ call }: { readonly call: ItemCall }) {
 	const said = read(text);
 	const hold = useWorkspace(session as WorkspaceId, ["info"]);
 	const name = hold.kind === "ready" ? hold.held.data.info.name : "another session";
-	return <SentLine call={call} cut={cut} name={name} session={session} summary={said.summary} text={said.body} word={call.name === FOLLOW_UP ? "Sent follow-up" : (WORDS[said.kind] ?? "Sent message")} />;
+	return <SentLine call={call} cut={cut} name={name} session={session} summary={said.summary} text={said.body} word="Sent follow-up" />;
 }
 
 function Reported({ call }: { readonly call: ItemCall }) {

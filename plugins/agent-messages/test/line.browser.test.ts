@@ -10,10 +10,11 @@ import { AgentConversation, ROOT_MAIN, SessionControl, SessionWorkspace } from "
 import { BROWSER_SKIP, callAnswer, DESKTOP, ids, openPage, owner as machineOwner, PHONE, TEST_MODEL_PROVIDER, testModelProvider, within } from "@earendil-works/pi-roam/v1/testing";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const COMMAND = fileURLToPath(new URL("../../command/", import.meta.url));
 const OTHER = "01a00000-0000-7000-8000-000000000001";
 
 it("draws messages between agents", { skip: BROWSER_SKIP }, async () => {
-	const page = await openPage({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const page = await openPage({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, COMMAND, TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" }, context);
 	const { server: t, browser } = page;
 	try {
 		const owner = page.as;
@@ -26,8 +27,8 @@ it("draws messages between agents", { skip: BROWSER_SKIP }, async () => {
 			return t.host.root(async (ctx) => sessionOf((await makeWorkspace(await ctx.get(Things, {}), SessionWorkspace, { workspace: pi, name, input, by }, ctx)).workspace), context);
 		};
 		const task = await session("Fix the login", ["Fine.", "Fine."]);
-		const long = `Reply: It is fixed.\n\n${"More about it. ".repeat(30)}`;
-		const code = `await tools.pi__agent_to_agent__messages__send({ session: ${JSON.stringify(task)}, message: ${JSON.stringify(long)} }); return "sent"`;
+		const long = `It is fixed.\n\n${"More about it. ".repeat(16)}`;
+		const code = `await tools.jalco__command__board__report({ done: true, note: ${JSON.stringify(long)} }); await tools.pi__agent_to_agent__messages__send({ session: ${JSON.stringify(task)}, message: "Reply: Plainly." }); return "sent"`;
 		const here = await session("Hub", ["One.", "Two.", "Three.", "Four.", callAnswer("codemode", { code }), "Told.", callAnswer("codemode", { code: 'await tools.bash({ command: "sleep 3" }); return "waited"' }), "All in."]);
 		const saw = (text: string) =>
 			client.root(async (ctx) => {
@@ -89,9 +90,12 @@ it("draws messages between agents", { skip: BROWSER_SKIP }, async () => {
 		await browser.wait(`${drawn} === 5`);
 
 		// The sent one, cut as Pi Roam keeps it, with a way to the rest.
-		assert.match(await shows("Sent reply"), /^Sent replyFix the loginIt is fixed\./);
-		await browser.evaluate(`${line("Sent reply")}.querySelector("button").click()`);
-		await browser.wait(`${line("Sent reply")}.textContent.includes("Full message")`);
+		assert.match(await shows("Reported ready"), /^Reported readyCommandIt is fixed\./);
+		await browser.evaluate(`${line("Reported ready")}.querySelector("button").click()`);
+		await browser.wait(`${line("Reported ready")}.textContent.includes("Full message")`);
+
+		// A plain message keeps Pi's card.
+		assert.equal(await browser.evaluate(`document.querySelectorAll("[data-agent-line=sent]").length`), 1);
 
 		// A plugin's own news stays a message of Pi's.
 		assert.equal(await browser.evaluate(`document.querySelector("[data-transcript-user=plugin] [data-transcript-sender=plugin]")?.textContent`), "Disk");

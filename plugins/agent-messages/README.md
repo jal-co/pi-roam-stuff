@@ -9,7 +9,7 @@ Messages between agents, as one line each in the chat instead of a chat bubble o
 | **Task** | a brief Command launched a session with |
 | **Request**, **Reply**, **Update** | what the sender's first line says |
 | **Message** | anything else |
-| **Sent request**, **Sent reply**, ... | what this chat's agent sent, with an arrow |
+| **Sent follow-up**, **Reported ready**, **Reported stuck** | what this chat's agent told a task or Command, with an arrow |
 
 Press a line, or Enter on it, for the whole message. Tool calls, code and JSON fold into a row of their own. **Open
 chat** goes to the sender's session, **As sent** shows the exact text. What needs you (stuck, or ready to merge) is open
@@ -30,4 +30,4 @@ without the plugin reads it too. Nothing is guessed from a message without that 
   can bring the bubble back. No text is lost then.
 - A sent message shows its first 200 characters, all that Pi Roam keeps of a script's calls. **Full message** opens the
   step that has the rest.
-- Pi Roam's own card for a sent message steps aside for this one, which it notes in the page's log as a tool drawn twice.
+- What this chat's agent sends another session directly keeps Pi Roam's own card. A plugin can't replace it.
