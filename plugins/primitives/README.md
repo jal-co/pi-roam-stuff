@@ -17,6 +17,9 @@ theme says how they look. Without a theme for them they look like Pi Roam.
 
 Every plugin of this repository draws with it, and [Pierre Dark](../pierre-theme) is a theme for it.
 
+**The gallery** shows them all in the theme you have on, with the name of each and how well its colours read: Cmd+K, **Open the
+Primitives gallery**.
+
 ## In a plugin
 
 1. Copy [`primitives.web.ts`](primitives.web.ts) into your plugin and add `jalco.primitives` to `requires` in its
@@ -50,6 +53,8 @@ What floats is drawn at the end of the page, outside your own elements. Styles t
 their mark on it: `<Dialog.Content data-ui="yours">`.
 
 ## In a theme
+
+[Writing a theme](docs/themes.md) is the whole guide, with a theme to copy. In short:
 
 Every part has its name in `data-primitive`. `primitives.web.ts` lists the names, and the attributes and variables they carry.
 

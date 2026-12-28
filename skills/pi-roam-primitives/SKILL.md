@@ -80,6 +80,8 @@ And for a state:
 
 ## 4. Style it from a theme
 
+For a new theme, read `jalco.primitives:themes` with the `pi__docs__tools` tools first, or [the file](../../plugins/primitives/docs/themes.md). It has a whole theme to copy, light and dark, contrast and phones.
+
 ```css
 @layer primitives.base, primitives.theme;
 
@@ -104,13 +106,15 @@ Add one only when two plugins need the same behaviour. One plugin's need stays i
 2. Build it in `plugins/primitives`, with a plain look made of `--semantic-*` tokens in `@layer primitives.base`.
 3. Add a test in `plugins/primitives/test`: the keyboard, Back and focus if it floats, and 44 px by touch.
 4. Give it Pierre Dark's look in `plugins/pierre-theme/primitives.ts`.
+5. Show it in `plugins/primitives/gallery-parts.tsx`. A test fails while a name the plain look styles is missing there.
 
 A name and its attributes are a promise, because plugins keep their copy of the file and themes select by them. You may add a prop. A part whose meaning changes MUST get a new name, and the old one stays until nothing uses it.
 
 ## 6. Check it
 
-1. Look at it with the theme and without one, at 1280 and 390 wide. Without a theme it is plain but whole. A gap there means the plugin leaned on the theme.
-2. Search the plugin for `bg-`, `rounded`, `text-sm`, `font-`, `h-` and `p-` on a part, and remove each that isn't there for layout alone.
-3. In tests, find parts by role or by `[data-primitive="…"]`. On a phone Pi Roam's sidebar is a `role="dialog"` too, so use `[data-primitive="dialog-content"]`.
+1. For a theme or a new part, open the gallery (`/?app=jalco.primitives.gallery`). Its end lists each text that is too faint, in light and in dark.
+2. Look at it with the theme and without one, at 1280 and 390 wide. Without a theme it is plain but whole. A gap there means the plugin leaned on the theme.
+3. Search the plugin for `bg-`, `rounded`, `text-sm`, `font-`, `h-` and `p-` on a part, and remove each that isn't there for layout alone.
+4. In tests, find parts by role or by `[data-primitive="…"]`. On a phone Pi Roam's sidebar is a `role="dialog"` too, so use `[data-primitive="dialog-content"]`.
 
 </workflow>

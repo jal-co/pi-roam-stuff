@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Added
+
+- A gallery of every part in the theme you have on, with the name a theme finds it by and its contrast. Cmd+K, **Open the
+  Primitives gallery**.
+- A guide to writing a theme, for people and agents.
+
 ## [0.1.0]
 
 ### Added

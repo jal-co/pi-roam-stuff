@@ -3,6 +3,6 @@
 	"name": "jalco.primitives",
 	"version": "0.1.0",
 	"title": "Primitives",
-	"description": "Buttons, dialogs, menus and tabs for other plugins, which the theme can restyle in all of them at once.",
+	"description": "Buttons, dialogs, menus and tabs for other plugins, which the theme can restyle in all of them at once. With a gallery of them and a guide to writing a theme.",
 	"icon": "shapes"
 }

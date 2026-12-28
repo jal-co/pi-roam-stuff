@@ -53,6 +53,8 @@ spec may look nothing alike. A rule about taste doesn't belong here.
 
 ## For a theme
 
+[Writing a theme](../plugins/primitives/docs/themes.md) is the guide. What it must keep to:
+
 - Write in `@layer primitives.theme`, and start the sheet with `@layer primitives.base, primitives.theme;`.
 - Find a part by `data-primitive` and what it says of itself (`data-variant`, `data-state`), never by a plugin's classes.
 - Leave where a dialog or menu stands alone. Sizes may go down: by touch the parts stay 44 px, and people who asked for less

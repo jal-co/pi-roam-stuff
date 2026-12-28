@@ -1,0 +1,31 @@
+import { primitivesPlugin } from "./plugin.ts";
+
+export const messages = primitivesPlugin.messages({
+	en: {
+		title: "Primitives",
+		open: "Open the Primitives gallery",
+		intro: "Every part a plugin can draw with, in the theme you have on. Under each is the name a theme finds it by.",
+		guide: "How to write a theme",
+		scheme: "Appearance",
+		system: "System",
+		light: "Light",
+		dark: "Dark",
+		sections: "Sections",
+		buttons: "Buttons",
+		fields: "Fields",
+		overlays: "Dialogs, menus and popovers",
+		moving: "Tabs, folds and search",
+		lists: "Lists and the sidebar",
+		states: "States and messages",
+		contrast: "Contrast",
+		contrastNote: "Measured on this page, in the colours it has now. Text needs 4.5 to 1, and a focus ring 3 to 1.",
+		pair: "Colours",
+		ratio: "Contrast",
+		sample: "Aa",
+		passes: "Passes",
+		low: "Too low",
+		drawn: "Parts on this page",
+		drawnFine: (count: number) => `All ${count} texts drawn above pass.`,
+		drawnLow: (low: number, count: number) => `${low} of the ${count} texts drawn above are too low.`,
+	},
+});

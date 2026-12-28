@@ -1,10 +1,13 @@
-import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { Components, componentOf } from "@earendil-works/pi-roam/v1/web";
+import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { appView, Components, command, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
 import { DialogContent, DialogRoot } from "./dialog.tsx";
 import * as show from "./display.tsx";
 import * as float from "./floating.tsx";
 import * as form from "./form.tsx";
+import { Gallery, GalleryApp, GalleryCommand, OpenGallery } from "./gallery.tsx";
+import { Glass } from "./icons.tsx";
 import * as menu from "./menu.tsx";
+import { messages } from "./messages.ts";
 import { box, named } from "./named.tsx";
 import * as part from "./primitives.web.ts";
 import "./primitives.css";
@@ -117,4 +120,14 @@ export default defineFacet((_host, self) => {
 		componentOf(part.Separator, show.SeparatorPart),
 		componentOf(part.Kbd, box("kbd", "kbd")),
 	]);
+	self.contribute(Translations, messages.translations);
+	appView(self, {
+		id: GalleryApp,
+		title: messages.message("title"),
+		icon: Glass,
+		component: Gallery,
+		listed: false,
+	});
+	command(self, OpenGallery);
+	pageHold(self, GalleryCommand);
 });
