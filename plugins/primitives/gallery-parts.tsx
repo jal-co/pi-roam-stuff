@@ -1,5 +1,5 @@
 // What the gallery shows of each part: every variant and state a theme styles, with made-up words in them.
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import styles from "./gallery.module.css";
 import { Check, Glass, Onward } from "./icons.tsx";
 import {
@@ -275,6 +275,12 @@ export function Overlays() {
 
 export function Moving() {
 	const [tab, setTab] = useState("open");
+	// A list picks its first row as it is drawn and scrolls to it, which would open this page halfway down.
+	const used = useRef(false);
+	const [row, setRow] = useState("");
+	const use = () => {
+		used.current = true;
+	};
 	return (
 		<>
 			<Shown names="tabs tabs-list tabs-trigger tabs-content" says="data-state, data-disabled">
@@ -300,7 +306,16 @@ export function Moving() {
 				names="command command-search command-input command-list command-group command-item command-item-indicator command-empty"
 				says="data-selected, data-disabled"
 			>
-				<Command.Root className={styles.wide} label="Maps">
+				<Command.Root
+					className={styles.wide}
+					label="Maps"
+					onFocusCapture={use}
+					onPointerEnter={use}
+					onValueChange={(next) => {
+						if (used.current) setRow(next);
+					}}
+					value={row}
+				>
 					<Command.Input placeholder="Find a map" />
 					<Command.List>
 						<Command.Empty>No map by that name.</Command.Empty>

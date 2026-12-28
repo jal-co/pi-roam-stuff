@@ -29,6 +29,8 @@ it("shows every part, its names and its contrast", { skip: BROWSER_SKIP }, async
 		await page.open("/?app=jalco.primitives.gallery");
 		await browser.wait(measured);
 
+		assert.equal(await browser.evaluate("document.querySelector('[data-primitives-gallery]').scrollTop"), 0);
+
 		const said = await browser.evaluate(
 			"[...document.querySelectorAll('[data-primitives-gallery] section code')].map((each) => each.textContent)",
 		);
