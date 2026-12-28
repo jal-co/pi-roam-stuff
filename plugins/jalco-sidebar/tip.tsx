@@ -1,7 +1,7 @@
 // A label for a button that is an icon alone. All of a rail's are one group (its `TooltipProvider`): the first waits for
 // a pointer that means it, the ones after it come at once.
 import type { ReactNode } from "react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./kit/kit.js";
+import { Tooltip } from "./primitives.web.ts";
 
 export function Tip({
 	label,
@@ -13,9 +13,9 @@ export function Tip({
 	readonly children: ReactNode;
 }) {
 	return (
-		<Tooltip>
-			<TooltipTrigger asChild>{children}</TooltipTrigger>
-			<TooltipContent side={side}>{label}</TooltipContent>
-		</Tooltip>
+		<Tooltip.Root>
+			<Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+			<Tooltip.Content data-ui="threads" side={side}>{label}</Tooltip.Content>
+		</Tooltip.Root>
 	);
 }

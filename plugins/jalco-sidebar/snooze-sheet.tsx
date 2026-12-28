@@ -4,21 +4,8 @@ import { useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web"
 import { useId, useState } from "react";
 import { type Asking, ask, useAsking } from "./asking.ts";
 import { snooze } from "./filing.ts";
-import {
-	ArrowLeftIcon,
-	Button,
-	ChevronRightIcon,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	ErrorLine,
-	Field,
-	FieldLabel,
-	Input,
-	Modal,
-} from "./kit/kit.js";
+import { ArrowLeftIcon, ChevronRightIcon } from "./drawn/icons.js";
+import { Button, Dialog, ErrorLine, Field, Input } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { endOf, fieldValue, presetsAt, type Time } from "./presets.ts";
 import { type Branch, useSnoozeChoices } from "./snooze-choices.ts";
@@ -45,20 +32,19 @@ function Sheet({ asking }: { readonly asking: Asking }) {
 		if (done.kind === "done") close();
 	};
 	return (
-		<Modal onClose={close}>
-			<DialogContent className="font-sans sm:max-w-sm" data-threads-snooze={asking.session}>
-				<DialogHeader>
-					<DialogTitle className="truncate pr-8 leading-snug">{asking.name}</DialogTitle>
-					<DialogDescription>{t("snoozeUntil")}</DialogDescription>
-				</DialogHeader>
-				<Steps busy={marks === undefined || action.pending} choose={(time) => void choose(time)} custom={asking.custom === true} />
-				<ErrorLine text={action.error ?? (hold.kind === "failed" ? hold.error : undefined)} />
-			</DialogContent>
-		</Modal>
+		<Dialog.Root onClose={close}>
+			<Dialog.Content data-ui="threads" className="font-sans sm:max-w-sm" closeLabel="Close" data-threads-snooze={asking.session}>
+				<Dialog.Header>
+					<Dialog.Title className="truncate pr-8 leading-snug">{asking.name}</Dialog.Title>
+					<Dialog.Description>{t("snoozeUntil")}</Dialog.Description>
+				</Dialog.Header>
+				<Steps busy={marks === undefined || action.pending} choose={(time) => void choose(time)} custom={asking.custom === true} error={action.error ?? (hold.kind === "failed" ? hold.error : undefined)} />
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }
 
-type StepProps = { readonly busy: boolean; readonly choose: (time: Time) => void };
+type StepProps = { readonly busy: boolean; readonly error: string | undefined; readonly choose: (time: Time) => void };
 
 function Steps({ custom, ...props }: StepProps & { readonly custom: boolean }) {
 	const { t } = useMessages(messages);
@@ -69,39 +55,42 @@ function Steps({ custom, ...props }: StepProps & { readonly custom: boolean }) {
 	const shown = path.at(-1);
 	if (own) return <OwnTime {...props} back={() => setOwn(false)} />;
 	return (
-		// A list of its own per step, so each starts at its top.
-		<div className="-mx-2 flex max-h-[min(24rem,60dvh)] flex-col overflow-y-auto" key={path.map(({ label }) => label).join("/")}>
-			{shown === undefined ? null : (
-				<Button className={LINE} onClick={() => setPath(path.slice(0, -1))} variant="ghost">
-					<ArrowLeftIcon className="text-muted-foreground" />
-					{shown.label}
-				</Button>
-			)}
-			{(shown?.choices ?? [...quick, ...drill]).map((choice) => (
-				<Button
-					className={LINE}
-					disabled={props.busy}
-					key={choice.label}
-					onClick={() => ("choices" in choice ? setPath([...path, choice]) : props.choose(choice.time))}
-					variant="ghost"
-				>
-					<span className="flex-1 truncate text-left">{choice.label}</span>
-					<span className="text-muted-foreground tabular-nums">{"choices" in choice ? <ChevronRightIcon /> : choice.detail}</span>
-				</Button>
-			))}
-			{shown === undefined ? (
-				<Button className={LINE} onClick={() => setOwn(true)} variant="ghost">
-					{t("custom")}
-				</Button>
-			) : null}
-		</div>
+		<Dialog.Body>
+			{/* A list of its own per step, so each starts at its top. */}
+			<div className="-mx-2 flex max-h-[min(24rem,60dvh)] flex-col overflow-y-auto" key={path.map(({ label }) => label).join("/")}>
+				{shown === undefined ? null : (
+					<Button className={LINE} onClick={() => setPath(path.slice(0, -1))} variant="ghost">
+						<ArrowLeftIcon className="text-muted-foreground" />
+						{shown.label}
+					</Button>
+				)}
+				{(shown?.choices ?? [...quick, ...drill]).map((choice) => (
+					<Button
+						className={LINE}
+						disabled={props.busy}
+						key={choice.label}
+						onClick={() => ("choices" in choice ? setPath([...path, choice]) : props.choose(choice.time))}
+						variant="ghost"
+					>
+						<span className="flex-1 truncate text-left">{choice.label}</span>
+						<span className="text-muted-foreground tabular-nums">{"choices" in choice ? <ChevronRightIcon /> : choice.detail}</span>
+					</Button>
+				))}
+				{shown === undefined ? (
+					<Button className={LINE} onClick={() => setOwn(true)} variant="ghost">
+						{t("custom")}
+					</Button>
+				) : null}
+			</div>
+			<ErrorLine text={props.error} />
+		</Dialog.Body>
 	);
 }
 
-const LINE = "focus-visible:ring-1 focus-visible:ring-inset w-full shrink-0 justify-start gap-2 px-2 font-normal";
+const LINE = "focus-visible:-outline-offset-2 w-full shrink-0 justify-start gap-2 px-2 font-normal";
 
 /** Any time ahead, tomorrow morning at first. */
-function OwnTime({ busy, choose, back }: StepProps & { readonly back: () => void }) {
+function OwnTime({ busy, error, choose, back }: StepProps & { readonly back: () => void }) {
 	const { t } = useMessages(messages);
 	const field = useId();
 	const [now] = useState(Date.now);
@@ -113,32 +102,35 @@ function OwnTime({ busy, choose, back }: StepProps & { readonly back: () => void
 	const at = new Date(value).getTime();
 	return (
 		<form
-			className="flex flex-col gap-4"
+			className="contents"
 			onSubmit={(event) => {
 				event.preventDefault();
 				if (at > Date.now()) choose({ at });
 			}}
 		>
-			<Field>
-				<FieldLabel htmlFor={field}>{t("customTime")}</FieldLabel>
-				<Input
-					autoFocus
-					id={field}
-					min={fieldValue(now)}
-					onChange={(event) => setValue(event.currentTarget.value)}
-					required
-					type="datetime-local"
-					value={value}
-				/>
-			</Field>
-			<DialogFooter>
+			<Dialog.Body>
+				<Field.Root>
+					<Field.Label htmlFor={field}>{t("customTime")}</Field.Label>
+					<Input
+						autoFocus
+						id={field}
+						min={fieldValue(now)}
+						onChange={(event) => setValue(event.currentTarget.value)}
+						required
+						type="datetime-local"
+						value={value}
+					/>
+				</Field.Root>
+				<ErrorLine text={error} />
+			</Dialog.Body>
+			<Dialog.Footer>
 				<Button onClick={back} type="button" variant="ghost">
 					{t("back")}
 				</Button>
 				<Button disabled={busy || !(at > now)} type="submit">
 					{t("snoozeIt")}
 				</Button>
-			</DialogFooter>
+			</Dialog.Footer>
 		</form>
 	);
 }

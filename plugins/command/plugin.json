@@ -6,7 +6,7 @@
 	"description": "One board for what waits on you: questions to answer in place, pull requests to merge, your Linear issues, and every agent task. Launch, message, stash and clean up from the keyboard, or tell the coordinator.",
 	"icon": "inbox",
 	"requires": [
-		"jalco.kit",
+		"jalco.primitives",
 		"pi.harness",
 		"pi.things",
 		"pi.sessions",

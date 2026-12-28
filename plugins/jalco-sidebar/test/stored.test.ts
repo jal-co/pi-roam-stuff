@@ -11,7 +11,7 @@ import { PullStore } from "../pulls-server.ts";
 import { RepoStore } from "../repos-server.ts";
 
 it("keeps snoozes, brings back what was settled, and names its tables as Threads did", async () => {
-	const t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER] }, context);
+	const t = await testServer({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER] }, context);
 	try {
 		const owner = await machineOwner(t, context);
 		const by = { kind: "person", person: owner.person } as const;

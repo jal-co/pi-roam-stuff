@@ -5,7 +5,10 @@ import { useErrorText, useHeld, useMessages } from "@earendil-works/pi-roam/v1/w
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./app-mark.module.css";
 import { type AccountStatus, type ExecutorApp, ExecutorReader } from "./contract.ts";
-import { Button, cn, RefreshCwIcon, useNow } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { RefreshCwIcon } from "./drawn/icons.js";
+import { useNow } from "./use-now.ts";
+import { Button } from "./primitives.web.ts";
 import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { searched } from "./search.ts";
@@ -72,7 +75,7 @@ export function ExecutorRefresh({ readAt, asking, refresh }: { readonly readAt: 
 	return (
 		<div className="flex items-center gap-2">
 			{readAt === undefined ? null : <span className="text-muted-foreground">{t("checked", ago(readAt, now))}</span>}
-			<Button aria-label={t("refresh")} className="text-muted-foreground" data-mcp-refresh="" disabled={asking} onClick={refresh} size="icon-sm" title={t("refresh")} variant="ghost">
+			<Button aria-label={t("refresh")} className="text-muted-foreground" data-mcp-refresh="" disabled={asking} onClick={refresh} iconOnly size="small" title={t("refresh")} variant="ghost">
 				<RefreshCwIcon className={cn(asking && "animate-spin motion-reduce:animate-none")} />
 			</Button>
 		</div>

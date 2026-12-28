@@ -3,24 +3,9 @@
 import { usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useState } from "react";
 import { Html } from "./html.tsx";
-import {
-	ArrowDownUpIcon,
-	ArrowUpRightIcon,
-	Button,
-	ChevronRightIcon,
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-	cn,
-	DropdownMenuCheckboxItem,
-	DropdownMenuContent,
-	DropdownMenuTrigger,
-	GitMergeIcon,
-	ListFilterIcon,
-	Menu,
-	TagIcon,
-	UsersIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ArrowDownUpIcon, ArrowUpRightIcon, ChevronRightIcon, GitMergeIcon, ListFilterIcon, TagIcon, UsersIcon } from "./drawn/icons.js";
+import { Button, Collapsible, Menu } from "./primitives.web.ts";
 import { Avatar, Faces, LabelChip, RUN_WORDS, RunMark, SmallBadge, VERDICTS } from "./people.tsx";
 import { type PullShown, SaidCard } from "./pull-talk.tsx";
 import type { Pull, Run } from "./pulls.ts";
@@ -95,24 +80,24 @@ export function Section({
 }) {
 	const [open, setOpen] = useState(true);
 	return (
-		<Collapsible asChild onOpenChange={setOpen} open={open}>
+		<Collapsible.Root asChild onOpenChange={setOpen} open={open}>
 			<section aria-label={title}>
 				<div className="sticky top-0 z-10 flex min-h-10 items-center gap-2 bg-background pr-3">
-					<CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-1.5 px-4 py-2.5 text-left text-xs font-medium text-muted-foreground hover:text-foreground">
+					<Collapsible.Trigger className="flex min-w-0 flex-1 items-center gap-1.5 px-4 py-2.5 text-left text-xs font-medium text-muted-foreground hover:text-foreground">
 						<span className="shrink-0">{title}</span>
 						<ChevronRightIcon
 							aria-hidden
 							className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-90")}
 						/>
 						{extra}
-					</CollapsibleTrigger>
+					</Collapsible.Trigger>
 					{open && beside}
 				</div>
-				<CollapsibleContent>
+				<Collapsible.Content>
 					<div className="px-4 pb-4">{children}</div>
-				</CollapsibleContent>
+				</Collapsible.Content>
 			</section>
-		</Collapsible>
+		</Collapsible.Root>
 	);
 }
 
@@ -177,7 +162,7 @@ export function Runs({ pull }: { readonly pull: Pull }) {
 				))}
 			</ul>
 			{folds && (
-				<Button className="-ml-2 text-muted-foreground" onClick={() => setAll(!all)} size="xs" variant="ghost">
+				<Button className="-ml-2 text-muted-foreground" onClick={() => setAll(!all)} size="tiny" variant="ghost">
 					{all ? "Show less" : `Show ${runs.length - loud.length} done`}
 				</Button>
 			)}
@@ -239,7 +224,7 @@ export function Summary({ pull, doing }: PullShown) {
 							<Button
 								disabled={doing.pending !== undefined}
 								onClick={() => void doing.run({ kind: "updateBranch", sha: pull.sha })}
-								size="xs"
+								size="tiny"
 								variant="outline"
 							>
 								Update branch
@@ -272,31 +257,31 @@ export function Summary({ pull, doing }: PullShown) {
 				beside={
 					all.length > 1 && (
 						<>
-							<Menu>
-								<DropdownMenuTrigger asChild>
+							<Menu.Root>
+								<Menu.Trigger asChild>
 									<Button
 										aria-label="Which comments show"
 										className="text-muted-foreground"
-										size="xs"
+										size="tiny"
 										variant="ghost"
 									>
 										<ListFilterIcon />
 										{kept.length < all.length && `${all.length - kept.length} hidden`}
 									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="w-auto">
-									<DropdownMenuCheckboxItem checked={bots} onCheckedChange={setBots}>
+								</Menu.Trigger>
+								<Menu.Content data-ui="roam-git" align="end" className="w-auto">
+									<Menu.CheckboxItem checked={bots} onCheckedChange={setBots}>
 										From apps
-									</DropdownMenuCheckboxItem>
-									<DropdownMenuCheckboxItem checked={resolved} onCheckedChange={setResolved}>
+									</Menu.CheckboxItem>
+									<Menu.CheckboxItem checked={resolved} onCheckedChange={setResolved}>
 										Resolved
-									</DropdownMenuCheckboxItem>
-								</DropdownMenuContent>
-							</Menu>
+									</Menu.CheckboxItem>
+								</Menu.Content>
+							</Menu.Root>
 							<Button
 								className="text-muted-foreground"
 								onClick={() => setNewest(!newest)}
-								size="xs"
+								size="tiny"
 								variant="ghost"
 							>
 								<ArrowDownUpIcon />
@@ -333,7 +318,7 @@ export function Summary({ pull, doing }: PullShown) {
 							<SaidCard doing={doing} key={each.id} pull={pull} said={each} />
 						))}
 						{ordered.length > shown && (
-							<Button onClick={() => setShown(shown + PAGE)} size="sm" variant="outline">
+							<Button onClick={() => setShown(shown + PAGE)} size="small" variant="outline">
 								Show {Math.min(PAGE, ordered.length - shown)} more
 							</Button>
 						)}

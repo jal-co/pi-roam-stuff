@@ -26,24 +26,8 @@ import {
 	useState,
 } from "react";
 import { TimingPane } from "./contract.web.ts";
-import {
-	Button,
-	ChevronDownIcon,
-	ChevronRightIcon,
-	DropdownMenuContent,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuTrigger,
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	ErrorLine,
-	Loading,
-	Menu,
-	MinusIcon,
-	PlusIcon,
-	RefreshCwIcon,
-} from "./kit/kit.js";
+import { ChevronDownIcon, ChevronRightIcon, MinusIcon, PlusIcon, RefreshCwIcon } from "./drawn/icons.js";
+import { Button, Empty, ErrorLine, Loading, Menu } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import {
 	SessionTiming,
@@ -442,7 +426,7 @@ function TimingSessionHost({
 
 function Shell({ state, children }: { readonly state: string; readonly children: ReactNode }) {
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="powertoys" style={{ display: "contents" }}>
 			<div className="flex h-full flex-col gap-3 bg-background p-4 text-sm text-foreground" data-timing-pane={state}>
 				{children}
 			</div>
@@ -452,11 +436,10 @@ function Shell({ state, children }: { readonly state: string; readonly children:
 
 function Note({ children }: { readonly children: ReactNode }) {
 	return (
-		<Empty>
-			<EmptyHeader>
-				<EmptyDescription>{children}</EmptyDescription>
-			</EmptyHeader>
-		</Empty>
+		<Empty.Root>
+				<Empty.Description>{children}</Empty.Description>
+			
+		</Empty.Root>
 	);
 }
 
@@ -729,7 +712,7 @@ export function TimingWaterfallView({
 	const hasAnySubagents = totalSubagents > 0 || (latestPage?.conversations?.some((c) => !c.main) ?? false);
 
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="powertoys" style={{ display: "contents" }}>
 			<section aria-label={t("timingPaneTitle")} className={styles.pane} data-timing-pane="ready">
 				<header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b py-1.5 ps-3 pe-2">
 					<span
@@ -752,7 +735,7 @@ export function TimingWaterfallView({
 							value={conversation}
 						/>
 						{turns.length > 1 ? (
-							<Button data-timing-toggle-all="" onClick={toggleAllCollapsed} size="sm" variant="ghost">
+							<Button data-timing-toggle-all="" onClick={toggleAllCollapsed} size="small" variant="ghost">
 								{allCollapsed ? t("timingExpandAll") : t("timingCollapseAll")}
 							</Button>
 						) : null}
@@ -760,7 +743,7 @@ export function TimingWaterfallView({
 							aria-label={t("timingRefresh")}
 							data-timing-refresh=""
 							onClick={() => setManualRefresh((n) => n + 1)}
-							size="icon-sm"
+							iconOnly size="small"
 							title={t("timingRefresh")}
 							variant="ghost"
 						>
@@ -786,7 +769,7 @@ export function TimingWaterfallView({
 								data-timing-older=""
 								disabled={loadingOlder}
 								onClick={loadEarlier}
-								size="sm"
+								size="small"
 								variant="outline"
 							>
 								{t("timingLoadEarlier")}
@@ -878,7 +861,7 @@ export function TimingWaterfallView({
 								className="pointer-events-auto bg-background shadow-md"
 								data-timing-jump-latest=""
 								onClick={jumpToLatest}
-								size="sm"
+								size="small"
 								variant="outline"
 							>
 								<ChevronDownIcon />
@@ -957,34 +940,34 @@ function ConversationSelector({
 	if (items.length <= 1) return null;
 
 	return (
-		<Menu>
-			<DropdownMenuTrigger asChild>
+		<Menu.Root>
+			<Menu.Trigger asChild>
 				<Button
 					aria-label={`${t("timingConversationLabel")}: ${items.find((item) => item.value === value)?.label}`}
 					className="max-w-48 min-w-0"
 					data-timing-conversation=""
-					size="sm"
+					size="small"
 					variant="outline"
 				>
 					<span className="truncate">{items.find((item) => item.value === value)?.label}</span>
 					<ChevronDownIcon className="text-muted-foreground" />
 				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="max-w-80">
-				<DropdownMenuRadioGroup
+			</Menu.Trigger>
+			<Menu.Content data-ui="powertoys" align="end" className="max-w-80">
+				<Menu.RadioGroup
 					onValueChange={(next: string) => {
 						if (next !== value) onPick(next as ConversationKey);
 					}}
 					value={value}
 				>
 					{items.map((item) => (
-						<DropdownMenuRadioItem key={item.value} value={item.value}>
+						<Menu.RadioItem key={item.value} value={item.value}>
 							<span className="truncate">{item.label}</span>
-						</DropdownMenuRadioItem>
+						</Menu.RadioItem>
 					))}
-				</DropdownMenuRadioGroup>
-			</DropdownMenuContent>
-		</Menu>
+				</Menu.RadioGroup>
+			</Menu.Content>
+		</Menu.Root>
 	);
 }
 
@@ -1336,7 +1319,7 @@ const TurnWaterfallCard = memo(function TurnWaterfallCard({
 							data-timing-zoom-out=""
 							disabled={zoom <= TIMING_ZOOMS[0]}
 							onClick={() => onZoomTurn(turn.id, stepTimingZoom(zoom, -1))}
-							size="icon-sm"
+							iconOnly size="small"
 							title={t("timingZoomOut")}
 							variant="ghost"
 						>
@@ -1347,7 +1330,7 @@ const TurnWaterfallCard = memo(function TurnWaterfallCard({
 							data-timing-scale=""
 							disabled={zoom === 1}
 							onClick={() => onZoomTurn(turn.id, 1)}
-							size="sm"
+							size="small"
 							title={t("timingZoomFitTitle")}
 							variant="ghost"
 						>
@@ -1358,7 +1341,7 @@ const TurnWaterfallCard = memo(function TurnWaterfallCard({
 							data-timing-zoom-in=""
 							disabled={zoom >= TIMING_ZOOMS[TIMING_ZOOMS.length - 1]!}
 							onClick={() => onZoomTurn(turn.id, stepTimingZoom(zoom, 1))}
-							size="icon-sm"
+							iconOnly size="small"
 							title={t("timingZoomIn")}
 							variant="ghost"
 						>

@@ -1,6 +1,6 @@
 # For agents working here
 
-Plugins for Pi Roam: one folder each under `plugins/`, and the UI kit they share in `ui/`. This repository is public.
+Plugins for Pi Roam: one folder each under `plugins/`, and the build of their layout classes in `ui/`. This repository is public.
 `CLAUDE.md` is this file.
 
 ## Before you change anything
@@ -17,15 +17,19 @@ Plugins for Pi Roam: one folder each under `plugins/`, and the UI kit they share
 - **Stored data.** A change to a stored schema, even an optional field, needs its version bumped and `migrate` to take the
   old one, or the plugin won't load. Check this again right before an apply.
 - **`package.json`.** Leave out `peerDependencies` and `dependencies`: a changed one puts a folder plugin in "needs install".
-- **The kit.** `ui/src/components/ui` is shadcn's code: add with `npx shadcn@latest add <name>`, export it from
-  `ui/src/index.ts`, and run `npm run build` in `ui/`. Commit the built `kit/` folders. Give overlays
-  `container={portalRoot()}`. A dialog shown while it is mounted is the kit's `Modal` and a dropdown its `Menu`: they close on
-  Back and stay out of the page's keys. What two plugins need goes in `ui/src/components/`, beside shadcn's folder, and is listed in `ui/README.md`. The components run once, in `plugins/kit` (`jalco.kit`): a plugin that draws has it in `requires` and its scope in `SHARING` in `ui/build.mjs`. Every element drawn with it sits inside `[data-ui="kit"]`; its styles reach nothing else, and not that element itself. What another plugin draws in there (a request's form) goes in an element with `data-guest-of="kit"`. The build gives each plugin only the components it imports from `./kit/kit.js`, so rebuild after a new import too.
-- **Shared code** that isn't drawn with the kit is in `shared/`. Change it there and run `node shared/copy.mjs`, never a
+- **The parts.** Draw with `plugins/primitives` (`jalco.primitives`): have it in `requires`, and the plugin in the
+  `primitives.web.ts` line of `shared/copy.mjs`. A part two plugins need and it lacks goes in there, with a plain look, a test
+  and Pierre Dark's look in `plugins/pierre-theme/primitives.ts`. Its names and attributes are a promise to themes.
+- **Layout classes.** A plugin's Tailwind classes are for its layout and its own surfaces, never a part's look. List the plugin
+  with its scope in `DRAWN` in `ui/build.mjs` and import `./drawn/layout.css`; icons come from `./drawn/icons.js`. They reach
+  what is in `data-ui="<scope>"`: put it on the plugin's outermost element and on each `Content` that floats. What another
+  plugin draws in there (a request's form) goes in an element with `data-guest-of="<scope>"`. Nothing merges classes: of two
+  that clash, pass only one. Run `npm run build` in `ui/` after a new class or icon, and commit `drawn/`.
+- **Shared code** that isn't a part is in `shared/`. Change it there and run `node shared/copy.mjs`, never a
   plugin's copy; `--check` finds one that differs.
-- **Nothing of Pi's own look** (`@earendil-works/elanor-react`, `ErrorLine`, `RowSheet`…) in what we draw: use the kit. Exceptions: rows inside Pi's Settings lists, Pi's Share sheet, and the sidebar's collapse trigger.
+- **Nothing of Pi's own look** (`@earendil-works/elanor-react`, `ErrorLine`, `RowSheet`…) in what we draw: use Primitives. Exceptions: rows inside Pi's Settings lists, Pi's Share sheet, and the sidebar's collapse trigger.
 - **Changed copies** (roam-secrets, autocompact) keep their `name`, `LICENSE` and credit. jalco-sidebar, a copy of Threads, and jalco-roam-git, a copy of GitHub, have names of their own; they keep the `LICENSE`, the credit, and the original's name on what they store (`stored.ts`). Never push to their originals.
-- **Colours** are Pi Roam's `--semantic-*` tokens, or the kit's names for them. No fixed colours outside the palette.
+- **Colours** are Pi Roam's `--semantic-*` tokens, or the layout classes' names for them. No fixed colours outside the palette.
 - **Screens.** Check a change at 1280, 962×676 (a foldable) and 390 wide. What hover shows needs another way in by touch.
 - **Secrets.** Keep keys in memory on the server, never in a file, a log, an error or the page. Pass values to a shell as
   arguments, never inside its script.
@@ -48,7 +52,8 @@ Set `COMMAND_LINEAR_CONFIG=/nonexistent` so no test reads a real Linear account;
 
 Component tests (`test/*.test.tsx`) run in a browser with the same command and `CHROMIUM_BIN`, and need
 `@testing-library/dom` beside the packages: install Pi Roam's version and it in a scratch folder and link that. A plugin
-drawn with the kit starts the file with `// roam-test: plugins ../kit`. What a real server can't be made to answer is served
+drawn with Primitives starts the file with `// roam-test: plugins ../primitives` and gives `componentPage` its web facet in
+`facets`. What a real server can't be made to answer is served
 with `shared/test/stand-ins.ts`.
 
 The tests run without checking types, so check those too before every commit and push: `tsc -p .` in the plugin, with Pi

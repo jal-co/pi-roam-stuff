@@ -5,7 +5,7 @@ always, and the value goes straight into the command you read before you said ye
 
 ## Set up
 
-1. Install [Components](../kit), [1Password's `op`](https://developer.1password.com/docs/cli/get-started/) on the machine
+1. Install [Primitives](../primitives), [1Password's `op`](https://developer.1password.com/docs/cli/get-started/) on the machine
    Pi runs on, then this plugin: `pi-roam plugin install "$PWD/plugins/onepassword"`.
 2. Make a [service account](https://developer.1password.com/docs/service-accounts/get-started/) and choose which vaults
    it can read. It can't read your Personal vault.

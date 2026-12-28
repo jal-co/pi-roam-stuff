@@ -7,13 +7,7 @@
 		[data-primitive="popover-trigger"],
 		[data-primitive="tooltip-trigger"]
 	):is(button) {
-		border: 0;
 		border-radius: var(--semantic-dimension-radius-small);
-		background: transparent;
-		color: inherit;
-		padding: 0;
-		font: inherit;
-		text-align: start;
 		cursor: pointer;
 	}
 
@@ -85,18 +79,18 @@
 		background: var(--semantic-color-background-fill-secondary-hover);
 	}
 
-	/* The library under it says it with a word: `data-disabled="false"` is a row that works. */
-	[data-primitive="command-item"][data-disabled="false"] {
-		opacity: 1;
-		pointer-events: auto;
-	}
-
 	[data-primitive="command-item-indicator"] {
 		flex-shrink: 0;
 		margin-inline-start: auto;
 	}
 
-	:is([data-primitive="command-item"], [data-primitive="item-media"], [data-primitive="rail-row"]) svg {
+	:is(
+			[data-primitive="command-item"],
+			[data-primitive="item-media"],
+			[data-primitive="rail-row"],
+			[data-primitive="rail-label"]
+		)
+		svg {
 		display: block;
 		flex-shrink: 0;
 		inline-size: 1rem;
@@ -111,8 +105,10 @@
 
 	[data-primitive="item"] {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--semantic-dimension-space-control-gap-large);
+		inline-size: 100%;
 		min-inline-size: 0;
 		border: var(--semantic-dimension-border-width-default) solid transparent;
 		border-radius: var(--semantic-dimension-radius-small);
@@ -141,6 +137,11 @@
 		flex-shrink: 0;
 		align-items: center;
 		gap: var(--semantic-dimension-space-control-gap-small);
+	}
+
+	/* Beside the title, where a description stands under it. */
+	[data-primitive="item"]:has([data-primitive="item-description"]) > [data-primitive="item-media"] {
+		align-self: flex-start;
 	}
 
 	[data-primitive="item-content"] {
@@ -191,7 +192,9 @@
 	}
 
 	[data-primitive="rail-sub"] {
-		margin-inline-start: var(--semantic-dimension-space-padding-large);
+		margin-inline-start: 1rem;
+		border-inline-start: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+		padding-inline-start: 0.5rem;
 	}
 
 	[data-primitive="rail-item"] {
@@ -232,15 +235,14 @@
 		background: var(--semantic-color-background-fill-ghost-neutral-active);
 	}
 
-	[data-primitive="rail-item"]:has(> [data-primitive="rail-action"]) > [data-primitive="rail-row"] {
+	[data-primitive="rail-item"]:has([data-primitive="rail-action"]) > [data-primitive="rail-row"] {
 		padding-inline-end: 2rem;
 	}
 
 	[data-primitive="rail-action"] {
 		position: absolute;
-		inset-block-start: 50%;
+		inset-block-start: 0.25rem;
 		inset-inline-end: 0.25rem;
-		translate: 0 -50%;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -252,6 +254,12 @@
 		color: inherit;
 		padding: 0;
 		cursor: pointer;
+	}
+
+	/* Beside the group's label. */
+	[data-primitive="rail-group"] > [data-primitive="rail-action"] {
+		inset-block-start: 0.375rem;
+		inset-inline-end: 0.5rem;
 	}
 
 	[data-primitive="rail-action"] > svg {
@@ -491,17 +499,27 @@
 	}
 
 	@media (pointer: coarse) {
-		:is([data-primitive="command-item"], [data-primitive="command-search"], [data-primitive="rail-row"]) {
+		:is(
+			[data-primitive="command-item"],
+			[data-primitive="command-search"],
+			[data-primitive="rail-row"],
+			[data-primitive="rail-label"]
+		) {
 			min-block-size: 44px;
 		}
 
-		[data-primitive="rail-action"] {
+		[data-primitive="rail-action"],
+		[data-primitive="rail-group"] > [data-primitive="rail-action"] {
 			inline-size: 44px;
 			block-size: 44px;
-			inset-inline-end: 0;
+			inset: 0 0 auto auto;
 		}
 
-		[data-primitive="rail-item"]:has(> [data-primitive="rail-action"]) > [data-primitive="rail-row"] {
+		[data-primitive="rail-group"] > [data-primitive="rail-action"] {
+			inset-block-start: var(--semantic-dimension-space-padding-x-small);
+		}
+
+		[data-primitive="rail-item"]:has([data-primitive="rail-action"]) > [data-primitive="rail-row"] {
 			padding-inline-end: 44px;
 		}
 	}

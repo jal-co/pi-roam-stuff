@@ -1,8 +1,14 @@
-# The kit
+# The build
 
-shadcn/ui in Pi Roam's colours, for every plugin here. The components run once, in the [`jalco.kit`](../plugins/kit) plugin, and
-`npm run build` gives each plugin a `kit/` that names the ones it imports. A plugin not in `SHARING` in `build.mjs` gets a copy.
-`npm run build -- <scope> <folder>` builds it into one plugin that lives elsewhere; `<scope>` is its `data-ui`.
+`npm run build` makes three things from here:
+
+- `plugins/primitives/radix.js`, what the shared parts stand on (`src/radix.ts`);
+- each plugin's `drawn/`: `layout.css`, the Tailwind classes its files use (`src/layout.css`), and `icons.js`, the Lucide icons
+  it imports from there. `DRAWN` in `build.mjs` lists the plugins;
+- [`plugins/kit`](../plugins/kit), shadcn/ui as the plugins here were drawn with before [Primitives](../plugins/primitives). None
+  needs it any more. `npm run build -- <scope> <folder>` still builds a copy of it into a plugin that lives elsewhere.
+
+## The older kit
 
 `src/components/ui` is shadcn's own code. These are made here, in `src/components` and `src/lib`:
 

@@ -9,10 +9,8 @@ import { type ReactNode, useId, useState } from "react";
 import { Docked } from "./docked.tsx";
 import type { QuestionAnswerValue, QuestionSpecValue, Questions } from "./contract.ts";
 import { messages } from "./messages.ts";
-import {
-	Button, Checkbox, cn, Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle, RadioGroup, RadioGroupItem, Spinner, Tabs,
-	TabsContent, TabsList, TabsTrigger, Textarea,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { Button, Checkbox, Field, Radio, Spinner, Tabs, Textarea } from "./primitives.web.ts";
 import styles from "./questions-form.module.css";
 
 type Input = Static<typeof Questions.input>;
@@ -56,7 +54,7 @@ export function QuestionsForm(props: Props) {
 	const { t } = useMessages(messages);
 	return (
 		<Docked form={props} label={t("questionsTitle")} withNote={(answer, note) => ({ ...answer, note })} sheet={(form, hint) => <QuestionsBody {...form} compact={false} docked={hint} />}>
-			<div data-ui="kit">
+			<div data-ui="ask">
 				<QuestionsBody {...props} />
 			</div>
 		</Docked>
@@ -108,20 +106,20 @@ function QuestionsBody(props: Props & { readonly docked?: ReactNode }) {
 				</div>
 			)}
 			{many ? (
-				<Tabs value={tab} onValueChange={(value: string) => setTab(value)} className="gap-4">
+				<Tabs.Root value={tab} onValueChange={(value: string) => setTab(value)} className="gap-4">
 					<div className="overflow-x-auto [scrollbar-width:none]">
-						<TabsList>
+						<Tabs.List>
 							{questions.map((q, i) => (
-								<TabsTrigger key={q.question} value={String(i)} className="px-3">
+								<Tabs.Trigger key={q.question} value={String(i)} className="px-3">
 									<span aria-hidden className={cn("size-1.5 rounded-full transition-colors", isAnswered(q, answers[i]!) ? "bg-info" : "bg-muted-foreground/40")} />
 									{q.header ?? `Q${i + 1}`}
-								</TabsTrigger>
+								</Tabs.Trigger>
 							))}
-							<TabsTrigger value={REVIEW} className="px-3">{t("review")}</TabsTrigger>
-						</TabsList>
+							<Tabs.Trigger value={REVIEW} className="px-3">{t("review")}</Tabs.Trigger>
+						</Tabs.List>
 					</div>
 					{questions.map((q, i) => (
-						<TabsContent key={q.question} value={String(i)}>
+						<Tabs.Content key={q.question} value={String(i)}>
 							<QuestionPanel
 								question={q}
 								answer={answers[i]!}
@@ -129,12 +127,12 @@ function QuestionsBody(props: Props & { readonly docked?: ReactNode }) {
 								disabled={disabled}
 								compact={compact}
 							/>
-						</TabsContent>
+						</Tabs.Content>
 					))}
-					<TabsContent value={REVIEW}>
+					<Tabs.Content value={REVIEW}>
 						<Review input={input} answers={answers} onPick={(i) => setTab(String(i))} />
-					</TabsContent>
-				</Tabs>
+					</Tabs.Content>
+				</Tabs.Root>
 			) : (
 				<QuestionPanel
 					question={questions[0]!}
@@ -146,7 +144,7 @@ function QuestionsBody(props: Props & { readonly docked?: ReactNode }) {
 					asked={!props.docked && input.title === undefined}
 				/>
 			)}
-			{failed && <FieldError>{t("failed")}</FieldError>}
+			{failed && <Field.Error>{t("failed")}</Field.Error>}
 			<div className="flex items-center justify-between gap-2">
 				<Button variant="ghost" className="text-muted-foreground" disabled={disabled} onClick={() => void decline()} title={t("skipHint")}>
 					{t("skip")}
@@ -158,7 +156,7 @@ function QuestionsBody(props: Props & { readonly docked?: ReactNode }) {
 					</Button>
 				) : (
 					<Button disabled={!done || disabled} onClick={submit}>
-						{pending && <Spinner data-icon="inline-start" />}
+						{pending && <Spinner />}
 						{pending ? t("submitting") : t("submit")}
 					</Button>
 				)}
@@ -202,21 +200,21 @@ function QuestionPanel({
 	const id = useId();
 
 	const optionRow = (value: string, at: number, description: string | undefined, control: ReactNode) => (
-		<FieldLabel
+		<Field.Label
 			key={value}
 			htmlFor={`${id}-${at}`}
 			onMouseEnter={() => setFocus(value)}
 			onFocus={() => setFocus(value)}
 			className="cursor-pointer has-disabled:cursor-default"
 		>
-			<Field orientation="horizontal">
+			<Field.Root orientation="horizontal">
 				{control}
-				<FieldContent className="min-w-0">
-					<FieldTitle className="wrap-anywhere">{value === OTHER ? t("other") : value}</FieldTitle>
-					{description && <FieldDescription className="wrap-anywhere">{description}</FieldDescription>}
-				</FieldContent>
-			</Field>
-		</FieldLabel>
+				<div className="flex flex-1 flex-col gap-0.5 leading-snug min-w-0">
+					<div className="flex w-fit items-center gap-2 text-sm font-medium wrap-anywhere">{value === OTHER ? t("other") : value}</div>
+					{description && <Field.Description className="wrap-anywhere">{description}</Field.Description>}
+				</div>
+			</Field.Root>
+		</Field.Label>
 	);
 	const all = [...(options ?? []), ...(offersOther ? [{ label: OTHER, description: undefined }] : [])];
 
@@ -246,7 +244,7 @@ function QuestionPanel({
 		);
 	} else if (options !== undefined) {
 		choices = (
-			<RadioGroup
+			<Radio.Group
 				aria-labelledby={`${id}-question`}
 				value={otherOn ? OTHER : (a.selected[0] ?? "")}
 				disabled={disabled}
@@ -261,8 +259,8 @@ function QuestionPanel({
 					}
 				}}
 			>
-				{all.map((o, at) => optionRow(o.label, at, o.description, <RadioGroupItem id={`${id}-${at}`} value={o.label} />))}
-			</RadioGroup>
+				{all.map((o, at) => optionRow(o.label, at, o.description, <Radio.Item id={`${id}-${at}`} value={o.label} />))}
+			</Radio.Group>
 		);
 	}
 
@@ -301,7 +299,7 @@ function QuestionPanel({
 					onChange={(event) => set({ note: event.target.value })}
 				/>
 			) : noted ? null : (
-				<Button variant="ghost" size="sm" className="self-start text-muted-foreground" disabled={disabled} onClick={() => setNoteOn(true)}>
+				<Button variant="ghost" size="small" className="self-start text-muted-foreground" disabled={disabled} onClick={() => setNoteOn(true)}>
 					{t("addNote")}
 				</Button>
 			)}

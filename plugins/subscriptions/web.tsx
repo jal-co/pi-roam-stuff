@@ -22,6 +22,7 @@ import { subscriptionsPlugin } from "./plugin.ts";
 import { openPreferences, useOldSection } from "./preferences-link.ts";
 import { RailPanelRow } from "./preferences.tsx";
 import { Sidebar } from "./sidebar.tsx";
+import "./drawn/layout.css";
 
 export const ToggleSidebarSubscriptionsCommand: Command = {
 	id: subscriptionsPlugin.id("toggle-sidebar"),

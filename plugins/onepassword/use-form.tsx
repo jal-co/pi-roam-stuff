@@ -2,7 +2,8 @@
 import type { Static } from "@earendil-works/pi-roam/v1";
 import { type RequestFormProps, useAction, useHeld, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { Allow, type HowLong, type UseItem } from "./contract.ts";
-import { Button, ErrorLine, KeyRoundIcon } from "./kit/kit.js";
+import { KeyRoundIcon } from "./drawn/icons.js";
+import { Button, ErrorLine } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type Props = RequestFormProps<Static<typeof UseItem.input>, Static<typeof UseItem.answer>>;
@@ -22,7 +23,7 @@ export function UseForm({ request, input, canAnswer, refreshing, pending, failed
 		if (held !== undefined) void action.run((ctx) => held.allow({ request, how }, ctx));
 	};
 	return (
-		<div data-ask-dock="" data-secret-use="" data-ui="kit" style={{ display: "contents" }}>
+		<div data-ask-dock="" data-secret-use="" data-ui="onepassword" style={{ display: "contents" }}>
 			<div className="flex w-full min-w-0 flex-col gap-3 font-sans text-sm text-foreground">
 				<ErrorLine text={action.error ?? (failed ? t("failed") : undefined)} />
 				{/* One item is named above, by the request's title. */}

@@ -52,7 +52,7 @@ let home: WorkspaceId;
 
 beforeEach(async () => {
 	folder = await realpath(await mkdtemp(join(tmpdir(), "command-e2e-")));
-	t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, SIDEBAR, TEST_MODEL_PROVIDER] }, context);
+	t = await testServer({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, SIDEBAR, TEST_MODEL_PROVIDER] }, context);
 	owner = await machineOwner(t, context);
 	await t.host.root(async (ctx) => {
 		const things = await ctx.get(Things, {});

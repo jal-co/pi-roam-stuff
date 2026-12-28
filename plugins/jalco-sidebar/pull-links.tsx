@@ -5,7 +5,7 @@ import { useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web"
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { type Pull, type PullState, SessionPulls } from "./contract.ts";
 import { PullIcon } from "./icons.tsx";
-import { Button, Popover, PopoverContent, PopoverTrigger } from "./kit/kit.js";
+import { Button, Popover } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { dueAt } from "./pulls.ts";
 import styles from "./session-row.module.css";
@@ -59,13 +59,14 @@ export function PullLinks({ session }: { readonly session: SessionId }) {
 	if (pulls.length === 1) return <PullLink className={styles.pull} pull={first} short />;
 	const state = RANK.find((each) => pulls.some((pull) => pull.state === each));
 	return (
-		<Popover onOpenChange={setOpen} open={open}>
-			<PopoverTrigger asChild {...over(true)} {...over(false)}>
+		<Popover.Root onOpenChange={setOpen} open={open}>
+			<Popover.Trigger asChild {...over(true)} {...over(false)}>
 				<button aria-label={t("pulls", pulls.length)} className={styles.pull} data-state-of={state} data-threads-pulls="" type="button">
 					<PullIcon />+{pulls.length}
 				</button>
-			</PopoverTrigger>
-			<PopoverContent
+			</Popover.Trigger>
+			<Popover.Content
+				data-ui="threads"
 				align="start"
 				aria-label={t("pulls", pulls.length)}
 				className="w-max max-w-[min(24rem,90vw)] gap-0 p-1 font-sans"
@@ -75,12 +76,12 @@ export function PullLinks({ session }: { readonly session: SessionId }) {
 				{...over(false)}
 			>
 				{pulls.map((pull) => (
-					<Button asChild className="w-full min-w-0 justify-start font-normal" key={pull.url} size="sm" variant="ghost">
+					<Button asChild className="w-full min-w-0 justify-start font-normal" key={pull.url} size="small" variant="ghost">
 						<PullLink className={styles.pullLine} pull={pull} />
 					</Button>
 				))}
-			</PopoverContent>
-		</Popover>
+			</Popover.Content>
+		</Popover.Root>
 	);
 }
 

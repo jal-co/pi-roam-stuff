@@ -209,7 +209,7 @@
 /* Without one there is no right click either: ⋯ stays, at the end of both lines. */
 @media (hover: none) or (width < 48rem) {
 	.row {
-		/* Over the kit's own padding: the ⋯ stands in it. */
+		/* Over the row's own padding: the ⋯ stands in it. */
 		padding-inline-end: 40px !important;
 	}
 

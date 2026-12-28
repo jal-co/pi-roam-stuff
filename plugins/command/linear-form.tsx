@@ -2,7 +2,7 @@
 import { useAction, useComponent, useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useId, useState } from "react";
 import type { BoardId } from "./contract.ts";
-import { Button, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ErrorLine, Field, FieldDescription, FieldLabel, Input, Loading, Modal } from "./kit/kit.js";
+import { Button, Dialog, ErrorLine, Field, Input, Loading } from "./primitives.web.ts";
 import { Busy } from "./launch.tsx";
 import { type LinearState, LinearSetup } from "./linear-setup.ts";
 import { PickSecret } from "./pick-secret.ts";
@@ -20,17 +20,17 @@ export function LinearForm({ board, teams, onSaved, onClose }: { readonly board:
 	}, [setup, run]);
 	const refused = hold.kind === "failed" ? hold.error : hold.kind === "unavailable" ? hold.why : undefined;
 	return (
-		<Modal onClose={onClose}>
-			<DialogContent className="font-sans sm:max-w-md">
-				<DialogHeader>
-					<DialogTitle>Linear</DialogTitle>
-					<DialogDescription>
+		<Dialog.Root onClose={onClose}>
+			<Dialog.Content data-ui="command" className="font-sans sm:max-w-md" closeLabel="Close">
+				<Dialog.Header>
+					<Dialog.Title>Linear</Dialog.Title>
+					<Dialog.Description>
 						Reads your issues with a personal API key.{" "}
 						<a className="underline underline-offset-3 hover:text-foreground" href={KEYS} rel="noreferrer" target="_blank">Make one in Linear</a>
-					</DialogDescription>
-				</DialogHeader>
+					</Dialog.Description>
+				</Dialog.Header>
 				{state === undefined || setup === undefined ? (
-					(refused ?? error) ? <ErrorLine text={refused ?? error} /> : <Loading>Loading…</Loading>
+					<Dialog.Body>{(refused ?? error) ? <ErrorLine text={refused ?? error} /> : <Loading>Loading…</Loading>}</Dialog.Body>
 				) : (
 					<Fields
 						state={state}
@@ -46,8 +46,8 @@ export function LinearForm({ board, teams, onSaved, onClose }: { readonly board:
 						}}
 					/>
 				)}
-			</DialogContent>
-		</Modal>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }
 
@@ -76,12 +76,12 @@ function Fields({ state, teams, busy, error, save, onClose }: { readonly state: 
 				});
 			}}
 		>
-			<div className="flex max-h-[60dvh] flex-col gap-4 overflow-y-auto">
-				<Field>
+			<Dialog.Body>
+				<Field.Root>
 					<div className="flex items-center justify-between gap-2">
-						<FieldLabel htmlFor={`${id}-key`}>API key</FieldLabel>
+						<Field.Label htmlFor={`${id}-key`}>API key</Field.Label>
 						{Pick !== undefined && (
-							<Button disabled={busy} onClick={() => setPasting(!pasting)} size="xs" type="button" variant="ghost">{pasting ? "Use 1Password" : "Paste a key"}</Button>
+							<Button disabled={busy} onClick={() => setPasting(!pasting)} size="tiny" type="button" variant="ghost">{pasting ? "Use 1Password" : "Paste a key"}</Button>
 						)}
 					</div>
 					{paste ? (
@@ -90,7 +90,7 @@ function Fields({ state, teams, busy, error, save, onClose }: { readonly state: 
 							disabled={busy}
 							id={`${id}-key`}
 							onChange={(event) => setPasted(event.currentTarget.value)}
-							placeholder={state.key === "none" ? "lin_api_…" : "Keep the key there is"}
+							placeholder={state.key === "none" ?"lin_api_…" :"Keep the key there is"}
 							spellCheck={false}
 							type="password"
 							value={pasted}
@@ -98,12 +98,12 @@ function Fields({ state, teams, busy, error, save, onClose }: { readonly state: 
 					) : (
 						<Pick disabled={busy} id={`${id}-key`} onPick={setReference} value={reference} />
 					)}
-				</Field>
+				</Field.Root>
 				{all.length > 0 && (
 					<div aria-labelledby={`${id}-folders`} className="flex flex-col gap-3" role="group">
 						<div className="flex flex-col gap-1">
 							<span className="font-medium" id={`${id}-folders`}>Repository folders</span>
-							<FieldDescription>Where a task from each team's issues starts.</FieldDescription>
+							<Field.Description>Where a task from each team's issues starts.</Field.Description>
 						</div>
 						{all.map((team) => (
 							<div className="flex items-center gap-3" key={team}>
@@ -124,12 +124,12 @@ function Fields({ state, teams, busy, error, save, onClose }: { readonly state: 
 						))}
 					</div>
 				)}
-			</div>
 			<ErrorLine text={error} />
-			<DialogFooter>
+			</Dialog.Body>
+			<Dialog.Footer>
 				<Button onClick={onClose} type="button" variant="ghost">Cancel</Button>
 				<Button disabled={busy || !keyed} type="submit">{busy && <Busy />}Save</Button>
-			</DialogFooter>
+			</Dialog.Footer>
 		</form>
 	);
 }

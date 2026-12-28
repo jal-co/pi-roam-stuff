@@ -1,7 +1,9 @@
 // A checklist's steps, one row each, and the mark that says where a step stands.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { Step, StepStatus } from "./contract.ts";
-import { CheckIcon, CircleDashedIcon, CircleDotIcon, cn, Spinner } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CheckIcon, CircleDashedIcon, CircleDotIcon } from "./drawn/icons.js";
+import { Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { stepLabel } from "./step-label.ts";
 

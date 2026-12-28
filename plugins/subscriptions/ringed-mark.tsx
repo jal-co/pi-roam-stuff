@@ -1,6 +1,6 @@
 import { AccountMark } from "./account-mark.tsx";
 import type { SubscriptionAccount } from "./contract.ts";
-import { cn } from "./kit/kit.js";
+import { cn } from "./cn.ts";
 import { TONES } from "./limit-meter.tsx";
 import type { LimitView } from "./limits.ts";
 import { tintOf } from "./tint.ts";

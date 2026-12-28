@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- It draws with the Components plugin, which has to be installed first.
+- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+  pick styles it.
 
 ## [0.2.0]
 

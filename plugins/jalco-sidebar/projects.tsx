@@ -6,10 +6,10 @@ import { useOpenCommandMenu } from "@earendil-works/pi-roam/v1/web/commands";
 import { LocationPage } from "@earendil-works/pi-roam/v1/web/sessions";
 import { ActionError } from "./action-error.tsx";
 import { type Project, Projects } from "./contract.ts";
-import { Button, cn, PlusIcon, SidebarGroupAction, Spinner } from "./kit/kit.js";
+import { PlusIcon } from "./drawn/icons.js";
+import { Button, Rail, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { RepoName } from "./repos.tsx";
-import styles from "./threads.module.css";
 import { Tip } from "./tip.tsx";
 
 const READ = ["projects"] as const;
@@ -56,16 +56,16 @@ export function AddProject({
 	return (
 		<>
 			<Tip label={t("addProject")}>
-				<SidebarGroupAction
+				<Rail.Action
 					aria-busy={action.pending}
 					aria-label={t("addProject")}
-					className={cn("text-muted-foreground", styles.add)}
+					className="text-muted-foreground"
 					data-threads-add=""
 					onClick={pick}
 					type="button"
 				>
 					{action.pending ? <Spinner /> : <PlusIcon />}
-				</SidebarGroupAction>
+				</Rail.Action>
 			</Tip>
 			<ActionError action={action} />
 		</>
@@ -86,7 +86,7 @@ export function RemoveProject({ root, repo }: { readonly root: WorkspaceId; read
 				data-threads-remove=""
 				disabled={action.pending}
 				onClick={() => void action.run((ctx) => projects.plain.remove({ key: repo.key }, ctx))}
-				size="xs"
+				size="tiny"
 				variant="ghost"
 			>
 				{t("remove")}

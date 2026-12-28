@@ -1,0 +1,20 @@
+import type { ComponentProps, ReactElement } from "react";
+
+type Icon = (props: ComponentProps<"svg">) => ReactElement;
+export declare const ArrowLeftIcon: Icon;
+export declare const ChevronRightIcon: Icon;
+export declare const ClockIcon: Icon;
+export declare const FolderGit2Icon: Icon;
+export declare const FolderIcon: Icon;
+export declare const GitBranchIcon: Icon;
+export declare const InboxIcon: Icon;
+export declare const InfoIcon: Icon;
+export declare const LaptopIcon: Icon;
+export declare const MessagesSquareIcon: Icon;
+export declare const PanelLeftIcon: Icon;
+export declare const PlusIcon: Icon;
+export declare const RadioTowerIcon: Icon;
+export declare const ServerIcon: Icon;
+export declare const SettingsIcon: Icon;
+export declare const Undo2Icon: Icon;
+export declare const XIcon: Icon;

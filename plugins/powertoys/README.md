@@ -30,5 +30,5 @@ while an owner has them in view. Images come through Files, with your own access
 ## Where it comes from
 
 A changed copy of PowerToys by [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins), version 0.7.5. What measures, records
-and lays out the timing is his. What it looks like is new, made with the kit in `ui/`. Left out: previews of web links, the
+and lays out the timing is his. What it looks like is new, made with [Primitives](../primitives). Left out: previews of web links, the
 filter of the model picker and the message box you can resize.

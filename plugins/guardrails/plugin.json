@@ -5,5 +5,5 @@
 	"title": "Guardrails",
 	"description": "A small model checks risky commands (commits, pushes, merges, recursive deletes, sudo) against what you asked for. What you didn't ask for waits for your yes.",
 	"icon": "lock",
-	"requires": ["jalco.kit", "pi.harness"]
+	"requires": ["jalco.primitives", "pi.harness"]
 }

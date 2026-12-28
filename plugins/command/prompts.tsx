@@ -1,7 +1,7 @@
 // The board's small dialogs: a line or two of the person's own words, a yes before something is stopped or removed, and
 // every key.
 import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
-import { Button, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ErrorLine, Kbd, KbdGroup, Modal, Textarea } from "./kit/kit.js";
+import { Button, Dialog, ErrorLine, Kbd, Textarea } from "./primitives.web.ts";
 import { Busy } from "./launch.tsx";
 
 export function Prompt({
@@ -24,29 +24,31 @@ export function Prompt({
 		onSubmit(text.trim());
 	};
 	return (
-		<Modal onClose={onClose}>
-			<DialogContent aria-describedby={undefined} className="font-sans sm:max-w-md">
-				<DialogHeader>
-					<DialogTitle>{title}</DialogTitle>
-				</DialogHeader>
-				<Textarea
-					autoFocus
-					aria-label={title}
-					placeholder={placeholder}
-					value={text}
-					onChange={(event) => setText(event.target.value)}
-					onKeyDown={(event) => {
-						if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-						event.preventDefault();
-						submit();
-					}}
-				/>
-				<DialogFooter>
+		<Dialog.Root onClose={onClose}>
+			<Dialog.Content data-ui="command" aria-describedby={undefined} className="font-sans sm:max-w-md" closeLabel="Close">
+				<Dialog.Header>
+					<Dialog.Title>{title}</Dialog.Title>
+				</Dialog.Header>
+				<Dialog.Body>
+					<Textarea
+						autoFocus
+						aria-label={title}
+						placeholder={placeholder}
+						value={text}
+						onChange={(event) => setText(event.target.value)}
+						onKeyDown={(event) => {
+							if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+							event.preventDefault();
+							submit();
+						}}
+					/>
+				</Dialog.Body>
+				<Dialog.Footer>
 					<Button variant="ghost" onClick={onClose}>Cancel</Button>
 					<Button disabled={text.trim() === ""} onClick={submit}>{verb}</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Modal>
+				</Dialog.Footer>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }
 
@@ -68,25 +70,27 @@ export function Confirm({ question, onClose }: { readonly question: Question; re
 		what();
 	};
 	return (
-		<Modal onClose={onClose}>
-			<DialogContent
+		<Dialog.Root onClose={onClose}>
+			<Dialog.Content
+				data-ui="command"
 				className="font-sans sm:max-w-md"
+				closeLabel="Close"
 				onKeyDown={(event: KeyboardEvent) => {
 					if (event.repeat) event.preventDefault();
 					else if (also && event.key === also.key && !event.metaKey && !event.ctrlKey) yes(also.run)();
 				}}
 			>
-				<DialogHeader>
-					<DialogTitle>{title}</DialogTitle>
-					<DialogDescription asChild><div className="flex flex-col gap-2">{body}</div></DialogDescription>
-				</DialogHeader>
-				<DialogFooter>
+				<Dialog.Header>
+					<Dialog.Title>{title}</Dialog.Title>
+					<Dialog.Description asChild><div className="flex flex-col gap-2">{body}</div></Dialog.Description>
+				</Dialog.Header>
+				<Dialog.Footer>
 					<Button variant="ghost" onClick={onClose}>Cancel</Button>
 					{also && <Button variant="outline" onClick={yes(also.run)}>{also.label}<Kbd className="pointer-coarse:hidden">{also.key}</Kbd></Button>}
-					<Button autoFocus variant={danger ? "destructive" : "default"} onClick={yes(run)}>{verb}</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Modal>
+					<Button autoFocus variant={danger ? "danger" : "primary"} onClick={yes(run)}>{verb}</Button>
+				</Dialog.Footer>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }
 
@@ -100,21 +104,23 @@ const KEYS: readonly (readonly [string, string])[] = [
 
 export function Keys({ onClose }: { readonly onClose: () => void }) {
 	return (
-		<Modal onClose={onClose}>
-			<DialogContent aria-describedby={undefined} className="max-h-[calc(100dvh-2rem)] overflow-y-auto font-sans sm:max-w-lg">
-				<DialogHeader>
-					<DialogTitle>Keys</DialogTitle>
-				</DialogHeader>
-				<dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
-					{KEYS.map(([key, label]) => (
-						<div key={key} className="contents">
-							<dt><KbdGroup>{key.split(" ").map((each) => <Kbd key={each}>{each}</Kbd>)}</KbdGroup></dt>
-							<dd className="text-muted-foreground">{label}</dd>
-						</div>
-					))}
-				</dl>
-			</DialogContent>
-		</Modal>
+		<Dialog.Root onClose={onClose}>
+			<Dialog.Content data-ui="command" aria-describedby={undefined} className="font-sans sm:max-w-lg" closeLabel="Close">
+				<Dialog.Header>
+					<Dialog.Title>Keys</Dialog.Title>
+				</Dialog.Header>
+				<Dialog.Body>
+					<dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+						{KEYS.map(([key, label]) => (
+							<div key={key} className="contents">
+								<dt><span className="inline-flex items-center gap-1">{key.split(" ").map((each) => <Kbd key={each}>{each}</Kbd>)}</span></dt>
+								<dd className="text-muted-foreground">{label}</dd>
+							</div>
+						))}
+					</dl>
+				</Dialog.Body>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }
 
@@ -137,7 +143,7 @@ export function Doing({ label, work, onDone }: { readonly label: string; readonl
 	) : (
 		<div className="flex items-center gap-2">
 			<div className="flex-1"><ErrorLine text={error} /></div>
-			<Button size="sm" variant="ghost" onClick={() => onDone(undefined)}>Dismiss</Button>
+			<Button size="small" variant="ghost" onClick={() => onDone(undefined)}>Dismiss</Button>
 		</div>
 	);
 }

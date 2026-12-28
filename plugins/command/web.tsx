@@ -12,6 +12,7 @@ import { Says } from "./board-says.tsx";
 import { TeardownForm } from "./teardown.tsx";
 import { messages } from "./messages.ts";
 import { BOARD_ROW, COMMAND_SECTION, ENDINGS_SECTION } from "./rail.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

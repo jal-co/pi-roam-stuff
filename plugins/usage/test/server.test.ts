@@ -37,7 +37,7 @@ import { LocalUsageStore, MAX_RETENTION_MS } from "../store.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 /** Usage requires it: a server refuses the one without the other. */
-const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
+const PRIMITIVES = fileURLToPath(new URL("../../primitives/", import.meta.url));
 const cleanups: (() => Promise<void>)[] = [];
 
 afterEach(async () => {
@@ -142,7 +142,7 @@ it("records live worker turns and exposes jalco__usage__ledger__read in Code Mod
 	const pluginDir = join(isolated, "usage");
 	await cp(ROOT, pluginDir, { recursive: true });
 
-	const server = await testServer({ plugins: [KIT, pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
+	const server = await testServer({ plugins: [PRIMITIVES, pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
 	cleanups.push(() => server.close(context));
 	const harness = await testHarness(server, { plugins: [pluginDir, TEST_PLACES] }, context);
 	cleanups.push(() => harness.close(context));
@@ -186,7 +186,7 @@ it("shows cache misses to owners and to the session they belong to, and to no on
 	cleanups.push(() => rm(isolated, { recursive: true, force: true }));
 	const pluginDir = join(isolated, "usage");
 	await cp(ROOT, pluginDir, { recursive: true });
-	const server = await testServer({ plugins: [KIT, pluginDir] }, context);
+	const server = await testServer({ plugins: [PRIMITIVES, pluginDir] }, context);
 	cleanups.push(() => server.close(context));
 	const ownerPrincipal = await owner(server, context);
 	const ownerClient = await server.client(ownerPrincipal, context);

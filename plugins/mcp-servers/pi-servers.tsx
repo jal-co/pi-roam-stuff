@@ -4,7 +4,8 @@ import { type McpServerId, McpServerKind, type McpStatus } from "@earendil-works
 import { type Held, type Hold, useAction, useLinks, useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
 import { isExecutor } from "./executor.ts";
 import { ExecutorMark } from "./executor-mark.tsx";
-import { Button, ErrorLine, RefreshCwIcon, SettingsIcon } from "./kit/kit.js";
+import { RefreshCwIcon, SettingsIcon } from "./drawn/icons.js";
+import { Button, ErrorLine } from "./primitives.web.ts";
 import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { searched } from "./search.ts";
@@ -54,14 +55,14 @@ function Actions({ held, pi, thing }: { readonly held: Held<Server, typeof SERVE
 		<>
 			{problem ? <p className="break-words text-muted-foreground select-text">{[text(problem.message), problem.details].filter(Boolean).join(" ")}</p> : null}
 			<div className="flex flex-wrap gap-2">
-				<Button asChild size="sm" variant="outline">
+				<Button asChild size="small" variant="outline">
 					<a data-mcp-settings="" href={links.href({ kind: "thing", workspace: pi, thing }, { kind: "settings" })}>
 						<SettingsIcon />
 						{t("settings")}
 					</a>
 				</Button>
 				{configure ? (
-					<Button data-mcp-reconnect="" disabled={action.pending} onClick={() => void action.run((ctx) => configure.reconnect(ctx))} size="sm" variant="outline">
+					<Button data-mcp-reconnect="" disabled={action.pending} onClick={() => void action.run((ctx) => configure.reconnect(ctx))} size="small" variant="outline">
 						<RefreshCwIcon />
 						{t("reconnect")}
 					</Button>

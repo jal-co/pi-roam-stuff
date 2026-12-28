@@ -7,7 +7,8 @@ import type { ConversationKey, Location } from "@earendil-works/pi-roam/v1/harne
 import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import type { Watch, WatchAnswer } from "./contract.ts";
-import { Button, ErrorLine, EyeIcon, EyeOffIcon, Spinner } from "./kit/kit.js";
+import { EyeIcon, EyeOffIcon } from "./drawn/icons.js";
+import { Button, ErrorLine, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 const NOTE = "text-xs text-pretty wrap-anywhere text-muted-foreground";
@@ -57,15 +58,15 @@ export function WatchControl({
 				data-github-watch-button=""
 				disabled={action.pending}
 				onClick={() => void (watched === undefined ? start() : stop())}
-				size="sm"
+				size="small"
 				variant="outline"
 			>
 				{action.pending ? (
-					<Spinner data-icon="inline-start" />
+					<Spinner />
 				) : watched === undefined ? (
-					<EyeIcon data-icon="inline-start" />
+					<EyeIcon />
 				) : (
-					<EyeOffIcon data-icon="inline-start" />
+					<EyeOffIcon />
 				)}
 				{t(watched === undefined ? "watch" : "stopWatching")}
 			</Button>

@@ -1,13 +1,13 @@
 // The threshold form on a real server's settings: defaults, one-field writes on blur, live outside updates, and read-only
 // display.
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { BACKGROUND_CONTEXT as context, type WorkspaceId, withTicks } from "@earendil-works/pi-roam/v1";
 import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { useThing } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { CompactionSettingsForm, SETTINGS_READ } from "../compaction-settings.tsx";
 import { CompactionSettingsKind } from "../contract.ts";
 
@@ -17,7 +17,7 @@ const make = (page: ComponentPage) => page.make(CompactionSettingsKind, { name: 
 
 /** The form of settings made in the reader's place. */
 async function opened(as: "editor" | "viewer" = "editor") {
-	const page = await componentPage({ as, facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	const page = await componentPage({ as, facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 	const settings = await make(page);
 	page.render(<Settings settings={settings} workspace={page.team} />);
 	return { page, settings };

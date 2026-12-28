@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import * as XLSX from "@e965/xlsx";
@@ -22,14 +22,14 @@ import { computeFittedSlideSize } from "../slides.ts";
 import { OfficeSpreadsheetViewer } from "../spreadsheet-viewer.tsx";
 import { standInFor, standInForSession } from "./stand-ins.ts";
 import { sidePaneId, TabNameReporters, tabArea } from "./tabs.tsx";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 
 const testSession = ids.session("office-demo");
 const testMachine = ids.thing("dev-host", Machine);
 const NOOP = () => {};
 
 function opened(): Promise<ComponentPage> {
-	return componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	return componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 }
 
 function toDataUrl(bytes: Uint8Array, mime: string): string {

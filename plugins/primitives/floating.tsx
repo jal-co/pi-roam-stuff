@@ -1,10 +1,11 @@
-import { type ComponentProps, createContext, type ReactNode, use } from "react";
+import { type ComponentProps, createContext, use } from "react";
 import { measures, usePagePopup } from "./popup.ts";
 import type {
 	HoverCard as HoverCardParts,
 	PlacedProps,
 	Popover as PopoverParts,
 	PopupRootProps,
+	Tooltip as TooltipParts,
 } from "./primitives.web.ts";
 import { HoverCard, Popover, Tooltip } from "./radix.js";
 
@@ -33,9 +34,9 @@ export function PopoverContent({
 
 const Grouped = createContext(false);
 
-export function TooltipGroup({ children }: { readonly children: ReactNode }) {
+export function TooltipGroup({ delay = 500, hoverable = true, children }: ComponentProps<typeof TooltipParts.Group>) {
 	return (
-		<Tooltip.Provider delayDuration={500} skipDelayDuration={300}>
+		<Tooltip.Provider delayDuration={delay} disableHoverableContent={!hoverable} skipDelayDuration={300}>
 			<Grouped value={true}>{children}</Grouped>
 		</Tooltip.Provider>
 	);

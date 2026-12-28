@@ -25,7 +25,7 @@ import { FILES, LISTS, PULL, SHA } from "./pulls-fixtures.ts";
 import { ghCheck, ghNowDetails, ghView } from "./watch-fixtures.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
+const PRIMITIVES = fileURLToPath(new URL("../../primitives/", import.meta.url));
 const THEME = fileURLToPath(new URL("../../pierre-theme/", import.meta.url));
 const SHOTS = process.env.ROAM_GIT_SHOTS;
 
@@ -72,7 +72,7 @@ it("lists, shows and acts on pull requests", { skip: BROWSER_SKIP }, async () =>
 	process.env.PATH = `${dir}:${path ?? ""}`;
 	const page = await openPage(
 		{
-			plugins: [KIT, plugin, THEME, TEST_MODEL_PROVIDER],
+			plugins: [PRIMITIVES, plugin, THEME, TEST_MODEL_PROVIDER],
 			as: owner,
 			viewport: DESKTOP,
 			colorScheme: process.env.ROAM_GIT_LIGHT === undefined ? "dark" : "light",
@@ -121,7 +121,7 @@ it("lists, shows and acts on pull requests", { skip: BROWSER_SKIP }, async () =>
 		await browser.wait(`document.querySelectorAll("[data-pull-row]").length === 3`);
 		assert.deepEqual(
 			await browser.evaluate(
-				`[...document.querySelectorAll("[data-ui=kit] section h2")].map((each) => each.textContent)`,
+				`[...document.querySelectorAll("[data-ui=roam-git] section h2")].map((each) => each.textContent)`,
 			),
 			["Your review", "Yours"],
 		);

@@ -7,7 +7,9 @@ import { type EntryRecord, useAction, useHeld } from "@earendil-works/pi-roam/v1
 import type { MessageSender, SenderLineProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, ChevronRightIcon, cn } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronRightIcon } from "./drawn/icons.js";
+import { Button } from "./primitives.web.ts";
 import { Acts, Body, Line, type Tone } from "./line.tsx";
 import { openAll, useNeighbours } from "./neighbours.ts";
 import { type Kind, needsYou, read } from "./parse.ts";
@@ -92,7 +94,7 @@ function Received({ sender }: { readonly sender: Extract<MessageSender, { kind: 
 	return (
 		<div
 			ref={line}
-			data-ui="kit"
+			data-ui="messages"
 			data-agent-line={quiet ? "quiet" : "needs"}
 			data-tone={tone}
 			data-from={name}
@@ -174,7 +176,7 @@ function Whole({ found, title }: { readonly found: Beside; readonly title: strin
 		<>
 			<Body raw={raw} text={raw ? text : said.body || said.summary || "No note."} />
 			<Acts session={said.session ?? sent?.session} pull={said.pull}>
-				<Button size="xs" variant="ghost" aria-pressed={raw} onClick={() => setRaw(!raw)}>{raw ? "Formatted" : "As sent"}</Button>
+				<Button size="tiny" variant="ghost" aria-pressed={raw} onClick={() => setRaw(!raw)}>{raw ? "Formatted" : "As sent"}</Button>
 			</Acts>
 		</>
 	);

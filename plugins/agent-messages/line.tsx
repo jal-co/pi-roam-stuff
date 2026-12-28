@@ -4,7 +4,9 @@ import { CodeText, useLinks } from "@earendil-works/pi-roam/v1/web";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { type ReactNode, type Ref, useState } from "react";
-import { ArrowUpIcon, Button, ChevronRightIcon, cn, Collapsible, CollapsibleContent, CollapsibleTrigger } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ArrowUpIcon, ChevronRightIcon } from "./drawn/icons.js";
+import { Button, Collapsible } from "./primitives.web.ts";
 import { linkText, pieces, type Piece, runs } from "./parse.ts";
 
 const IN_CODING = { kind: "app", app: CodingApp } as const;
@@ -30,8 +32,8 @@ export function Line(props: {
 	const { tone, sent = false, word, name, nameRef, summary, end, open, onOpen, children } = props;
 	const needs = tone === "needs";
 	return (
-		<Collapsible open={open} onOpenChange={onOpen} className={cn("@container text-sm", needs && "rounded-xl border bg-card px-3 py-1")}>
-			<CollapsibleTrigger className={cn("group/line flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md text-start pointer-coarse:min-h-11", PRESS)}>
+		<Collapsible.Root open={open} onOpenChange={onOpen} className={cn("@container text-sm", needs && "rounded-xl border bg-card px-3 py-1")}>
+			<Collapsible.Trigger className={cn("group/line flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md text-start pointer-coarse:min-h-11", PRESS)}>
 				<span aria-hidden className="flex size-3.5 flex-none items-center justify-center">
 					{sent ? <ArrowUpIcon className="size-3.5 text-muted-foreground" /> : <span className={cn("size-[7px] rounded-full", DOT[tone])} />}
 				</span>
@@ -42,9 +44,9 @@ export function Line(props: {
 				</span>
 				{end && <span className="flex-none self-start pt-1.5 text-xs leading-5 text-muted-foreground tabular-nums pointer-coarse:pt-3">{end}</span>}
 				<ChevronRightIcon aria-hidden className={cn("size-3.5 flex-none text-muted-foreground transition-[rotate,opacity] duration-150 ease-out", open ? "rotate-90" : "opacity-50 group-hover/line:opacity-100 group-focus-visible/line:opacity-100")} />
-			</CollapsibleTrigger>
-			<CollapsibleContent className="flex flex-col gap-2 pt-0.5 pb-2 ps-5.5 select-text data-[state=closed]:hidden">{children}</CollapsibleContent>
-		</Collapsible>
+			</Collapsible.Trigger>
+			<Collapsible.Content className="flex flex-col gap-2 pt-0.5 pb-2 ps-5.5 select-text data-[state=closed]:hidden">{children}</Collapsible.Content>
+		</Collapsible.Root>
 	);
 }
 
@@ -55,12 +57,12 @@ export function Acts({ session, pull, children }: { readonly session?: string | 
 	return (
 		<div className="-ms-2 flex flex-wrap gap-1 text-muted-foreground">
 			{session && (
-				<Button asChild size="xs" variant="ghost">
+				<Button asChild size="tiny" variant="ghost">
 					<a href={links.href({ kind: "workspace", workspace: session as WorkspaceId }, IN_CODING)}>Open chat</a>
 				</Button>
 			)}
 			{pull && (
-				<Button asChild size="xs" variant="ghost">
+				<Button asChild size="tiny" variant="ghost">
 					<a href={pull} target="_blank" rel="noreferrer">{linkText(pull)}</a>
 				</Button>
 			)}
@@ -93,17 +95,17 @@ export function Body({ text, raw = false }: { readonly text: string; readonly ra
 function Code({ piece }: { readonly piece: Extract<Piece, { kind: "code" }> }) {
 	const [open, setOpen] = useState(false);
 	return (
-		<Collapsible open={open} onOpenChange={setOpen} className="max-w-[80ch] overflow-hidden rounded-lg bg-muted/60">
-			<CollapsibleTrigger className={cn("flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2.5 text-start font-mono text-xs pointer-coarse:min-h-11 focus-visible:ring-inset", PRESS)}>
+		<Collapsible.Root open={open} onOpenChange={setOpen} className="max-w-[80ch] overflow-hidden rounded-lg bg-muted/60">
+			<Collapsible.Trigger className={cn("flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2.5 text-start font-mono text-xs pointer-coarse:min-h-11 focus-visible:-outline-offset-3", PRESS)}>
 				<span className="flex-none">{piece.mark && <span className="text-muted-foreground">{piece.mark} </span>}{piece.name}</span>
 				<span className="min-w-0 flex-1 truncate text-muted-foreground">{open ? "" : piece.about}</span>
 				<ChevronRightIcon aria-hidden className={cn("size-3.5 flex-none text-muted-foreground transition-[rotate] duration-150 ease-out", open && "rotate-90")} />
-			</CollapsibleTrigger>
-			<CollapsibleContent>
+			</Collapsible.Trigger>
+			<Collapsible.Content>
 				<pre className="max-h-96 overflow-auto px-2.5 pb-2.5 font-mono text-xs leading-[18px] wrap-anywhere whitespace-pre-wrap">
 					<CodeText code={piece.code} language={piece.language} />
 				</pre>
-			</CollapsibleContent>
-		</Collapsible>
+			</Collapsible.Content>
+		</Collapsible.Root>
 	);
 }

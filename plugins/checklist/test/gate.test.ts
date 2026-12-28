@@ -16,13 +16,13 @@ import {
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
 import { SessionSettings } from "@earendil-works/pi-roam/v1/worker/harness";
 
-const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
+const PRIMITIVES = fileURLToPath(new URL("../../primitives/", import.meta.url));
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 let t: TestServer;
 let h: TestHarness;
 beforeEach(async () => {
-	t = await testServer({ plugins: [KIT, ROOT, TEST_MODEL_PROVIDER] }, context);
+	t = await testServer({ plugins: [PRIMITIVES, ROOT, TEST_MODEL_PROVIDER] }, context);
 	h = await testHarness(t, { plugins: [ROOT, builtInPlugin("subagents")], settings: "agent thing" }, context);
 });
 afterEach(async () => {

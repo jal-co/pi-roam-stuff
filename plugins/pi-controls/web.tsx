@@ -1,4 +1,4 @@
-// Pi Roam's shared controls, drawn with the kit wherever a plugin places them.
+// Pi Roam's shared controls, drawn with Primitives wherever a plugin places them.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import {
 	CheckRow,
@@ -14,6 +14,7 @@ import {
 import { KitConfirm } from "./confirm.tsx";
 import { messages } from "./plugin.ts";
 import { KitCheckRow, KitErrorLine, KitInputRow, KitPickRow, KitSearchField, KitSwitchRow } from "./rows.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

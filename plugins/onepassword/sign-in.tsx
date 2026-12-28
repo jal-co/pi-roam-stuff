@@ -2,7 +2,8 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useId, useState } from "react";
 import type { PageState, Trouble } from "./contract.ts";
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, ErrorLine, Field, FieldLabel, Input, KeyRoundIcon, Spinner } from "./kit/kit.js";
+import { KeyRoundIcon } from "./drawn/icons.js";
+import { Button, Empty, ErrorLine, Field, Input, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 const INSTALL = "https://developer.1password.com/docs/cli/get-started/";
@@ -32,28 +33,27 @@ export function CantRead({
 		else setRefused(t(answer.trouble === "signedOut" ? "badToken" : answer.trouble));
 	};
 	return (
-		<Empty data-secrets-trouble={trouble}>
-			<EmptyHeader>
-				<EmptyMedia variant="icon">
+		<Empty.Root data-secrets-trouble={trouble}>
+				<Empty.Media>
 					<KeyRoundIcon />
-				</EmptyMedia>
-				<EmptyTitle>{t(trouble)}</EmptyTitle>
+				</Empty.Media>
+				<Empty.Title>{t(trouble)}</Empty.Title>
 				{trouble === "noOp" ? (
-					<EmptyDescription>
+					<Empty.Description>
 						{t("noOpHint")}{" "}
 						<a className={link} href={INSTALL} rel="noreferrer" target="_blank">
 							{t("install")}
 						</a>
-					</EmptyDescription>
+					</Empty.Description>
 				) : trouble === "signedOut" ? (
-					<EmptyDescription>
+					<Empty.Description>
 						<a className={link} href={SERVICE_ACCOUNT} rel="noreferrer" target="_blank">
 							{t("makeAccount")}
 						</a>{" "}
 						{t("signedOutHint")}
-					</EmptyDescription>
+					</Empty.Description>
 				) : null}
-			</EmptyHeader>
+			
 			{trouble === "signedOut" ? (
 				<form
 					className="flex w-full max-w-sm flex-col gap-3 text-left"
@@ -62,8 +62,8 @@ export function CantRead({
 						if (token.trim() !== "" && !pending) void submit();
 					}}
 				>
-					<Field data-invalid={refused !== undefined || undefined}>
-						<FieldLabel htmlFor={id}>{t("token")}</FieldLabel>
+					<Field.Root invalid={refused !== undefined}>
+						<Field.Label htmlFor={id}>{t("token")}</Field.Label>
 						<Input
 							aria-invalid={refused !== undefined || undefined}
 							autoComplete="off"
@@ -75,17 +75,17 @@ export function CantRead({
 							value={token}
 						/>
 						<ErrorLine text={refused} />
-					</Field>
+					</Field.Root>
 					<Button className="self-end" disabled={pending || token.trim() === ""} type="submit">
-						{pending ? <Spinner data-icon="inline-start" /> : null}
+						{pending ? <Spinner /> : null}
 						{t("signIn")}
 					</Button>
 				</form>
 			) : (
-				<Button disabled={pending} onClick={retry} size="sm" variant="outline">
+				<Button disabled={pending} onClick={retry} size="small" variant="outline">
 					{t("retry")}
 				</Button>
 			)}
-		</Empty>
+		</Empty.Root>
 	);
 }

@@ -106,7 +106,5 @@ a scripted model) and `test/launch.browser.test.ts` (both Launch buttons in a br
 
 ## Its look
 
-Command is made of [shadcn/ui](https://ui.shadcn.com) components (Radix, "nova"), from the project in `ui/` at the top of
-this repository. `kit/` is its build: the components, their types, and the Tailwind classes this plugin uses. After
-changing a component, or a class here, run `npm run build` in `ui/`. Add one with `npx shadcn@latest add <name>` there and
-export it from `ui/src/index.ts`. Colours come from Pi Roam's theme; the styles reach only what is inside `[data-ui]`.
+Command draws with [Primitives](../primitives), and the theme you pick styles it. `drawn/` holds the Tailwind classes of its
+layout and its icons: after adding one, run `npm run build` in `ui/` at the top of this repository.

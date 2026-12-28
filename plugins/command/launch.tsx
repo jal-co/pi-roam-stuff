@@ -29,10 +29,7 @@ import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/p
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useId, useRef, useState } from "react";
 import { branchOf, issueBrief, taskBrief } from "./brief.ts";
-import {
-	Button, DialogContent, DialogDescription, DialogHeader, DialogTitle, ErrorLine, Field, FieldGroup, FieldLabel, FieldTitle,
-	Input, Modal, RadioGroup, RadioGroupItem, Spinner, Textarea,
-} from "./kit/kit.js";
+import { Button, Dialog, ErrorLine, Field, Input, Radio, Spinner, Textarea } from "./primitives.web.ts";
 import { type Board, type BoardId, BoardKind, type Checkout, type CheckoutStep, type Dispatch, type Issue, type Task } from "./contract.ts";
 
 const NONE = [] as const;
@@ -43,7 +40,7 @@ export const IN_CODING = { kind: "app", app: CodingApp } as const;
 /** A refusal's words; nothing while there are none. */
 /** A button's spinner while its press runs. */
 export function Busy() {
-	return <Spinner data-icon="inline-start" />;
+	return <Spinner />;
 }
 
 /** The model a session made at `place` starts with, as the start screen picks it; `undefined` until known or with none. */
@@ -236,10 +233,10 @@ function LaunchForm({
 			</div>
 		);
 	return (
-		<FieldGroup className="gap-4">
-			<Field>
-				<FieldTitle id={`${id}-machine`}>Machine</FieldTitle>
-				<RadioGroup
+		<Field.Group className="gap-4">
+			<Field.Root>
+				<div className="flex w-fit items-center gap-2 text-sm font-medium" id={`${id}-machine`}>Machine</div>
+				<Radio.Group
 					aria-labelledby={`${id}-machine`}
 					className="grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]"
 					value={machine ?? ""}
@@ -247,27 +244,27 @@ function LaunchForm({
 					onValueChange={(next: string) => edit({ machine: next, folder: undefined })}
 				>
 					{known.map((row) => (
-						<FieldLabel key={row.thing} htmlFor={`${id}-${row.thing}`}>
-							<Field orientation="horizontal">
+						<Field.Label key={row.thing} htmlFor={`${id}-${row.thing}`}>
+							<Field.Root orientation="horizontal">
 								<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-									<FieldTitle>{row.name}</FieldTitle>
+									<div className="flex w-fit items-center gap-2 text-sm font-medium">{row.name}</div>
 									<span className="truncate text-xs text-muted-foreground">{lookText(probeOf(row.thing))}</span>
 								</div>
-								<RadioGroupItem id={`${id}-${row.thing}`} value={row.thing} />
-							</Field>
-						</FieldLabel>
+								<Radio.Item id={`${id}-${row.thing}`} value={row.thing} />
+							</Field.Root>
+						</Field.Label>
 					))}
-				</RadioGroup>
-			</Field>
-			<Field>
-				<FieldLabel htmlFor={`${id}-folder`}>Repository folder on {machine === undefined ? "that machine" : machineName}</FieldLabel>
+				</Radio.Group>
+			</Field.Root>
+			<Field.Root>
+				<Field.Label htmlFor={`${id}-folder`}>Repository folder on {machine === undefined ? "that machine" : machineName}</Field.Label>
 				<Input id={`${id}-folder`} value={folder} onChange={(event) => edit({ folder: event.target.value, ...(machine === undefined ? {} : { machine }) })} placeholder="~/dev/repository" disabled={started} />
 				{!started && <FolderNote probe={probe} branch={draft.branch} machineName={machineName} />}
-			</Field>
-			<Field>
-				<FieldLabel htmlFor={`${id}-brief`}>Brief <span className="font-normal text-muted-foreground">branch {draft.branch}</span></FieldLabel>
+			</Field.Root>
+			<Field.Root>
+				<Field.Label htmlFor={`${id}-brief`}>Brief <span className="font-normal text-muted-foreground">branch {draft.branch}</span></Field.Label>
 				<Textarea id={`${id}-brief`} className="field-sizing-fixed resize-y" rows={rows} value={brief} onChange={(event) => edit({ brief: event.target.value })} disabled={started} />
-			</Field>
+			</Field.Root>
 			<ErrorLine text={action.error ?? (hold.kind === "failed" ? hold.error : undefined)} />
 			{making && made === undefined && machine && write && (
 				<MakeCheckout
@@ -312,7 +309,7 @@ function LaunchForm({
 					</Button>
 				)}
 			</div>
-		</FieldGroup>
+		</Field.Group>
 	);
 }
 
@@ -351,27 +348,29 @@ export function LaunchModal({
 }) {
 	const links = useLinks();
 	return (
-		<Modal onClose={onClose}>
-			<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain font-sans sm:max-w-xl">
-				<DialogHeader>
-					<DialogTitle>Launch {draft.issue ?? "a task"}</DialogTitle>
-					<DialogDescription>{draft.title.replace(`${draft.issue} `, "")}</DialogDescription>
-				</DialogHeader>
-				<LaunchForm
-					rootId={rootId}
-					thing={thing}
-					draft={draft}
-					rows={10}
-					cancel="Cancel"
-					onCancel={onClose}
-					onLaunched={(session) => {
-						onDone?.(session);
-						onClose();
-						links.open({ kind: "workspace", workspace: session }, IN_CODING);
-					}}
-				/>
-			</DialogContent>
-		</Modal>
+		<Dialog.Root onClose={onClose}>
+			<Dialog.Content data-ui="command" className="font-sans sm:max-w-xl" closeLabel="Close">
+				<Dialog.Header>
+					<Dialog.Title>Launch {draft.issue ?? "a task"}</Dialog.Title>
+					<Dialog.Description>{draft.title.replace(`${draft.issue} `, "")}</Dialog.Description>
+				</Dialog.Header>
+				<Dialog.Body className="overscroll-contain">
+					<LaunchForm
+						rootId={rootId}
+						thing={thing}
+						draft={draft}
+						rows={10}
+						cancel="Cancel"
+						onCancel={onClose}
+						onLaunched={(session) => {
+							onDone?.(session);
+							onClose();
+							links.open({ kind: "workspace", workspace: session }, IN_CODING);
+						}}
+					/>
+				</Dialog.Body>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }
 
@@ -385,8 +384,8 @@ export function DispatchForm(props: DispatchProps) {
 	const root = pi.kind === "ready" ? pi.held.data.info.workspace : undefined;
 	if (!refreshing && status === "resolved" && mine)
 		return (
-			<div data-ui="kit">
-				<Button asChild size="sm" variant="outline">
+			<div data-ui="command">
+				<Button asChild size="small" variant="outline">
 					<a href={links.href({ kind: "workspace", workspace: mine.session }, IN_CODING)}>Open the session</a>
 				</Button>
 			</div>
@@ -395,7 +394,7 @@ export function DispatchForm(props: DispatchProps) {
 	if (!(canAnswer || refreshing) || root === undefined) return null;
 	return (
 		// `data-ask-dock`: Ask stands it stacked on the composer while it waits, where it can't scroll away.
-		<div data-ask-dock="" data-ui="kit" style={{ display: "contents" }}>
+		<div data-ask-dock="" data-ui="command" style={{ display: "contents" }}>
 			<div className="flex w-full flex-col gap-3 font-sans text-sm text-foreground">
 			<ErrorLine text={failed ? "Launched, but the coordinator wasn't told. Press Finish launching." : undefined} />
 			<OnBoard
@@ -557,7 +556,7 @@ function MakeCheckout({
 		setAttempt((n) => n + 1);
 	};
 	const back = (
-		<Button size="sm" variant="outline" onClick={() => onChange(stop?.kind === "missing" ? undefined : repo)}>
+		<Button size="small" variant="outline" onClick={() => onChange(stop?.kind === "missing" ? undefined : repo)}>
 			Change it
 		</Button>
 	);
@@ -583,9 +582,9 @@ function MakeCheckout({
 				<ErrorLine text={why} />
 				<div className="flex gap-2">
 					{stop?.kind === "missing" && stop.canClone ? (
-						<Button size="sm" onClick={() => again("clone")}>Clone it there</Button>
+						<Button size="small" onClick={() => again("clone")}>Clone it there</Button>
 					) : stop?.kind !== "missing" ? (
-						<Button size="sm" onClick={() => again()}>Try again</Button>
+						<Button size="small" onClick={() => again()}>Try again</Button>
 					) : null}
 					{back}
 				</div>
@@ -638,7 +637,7 @@ function MakeSession({
 	return error ? (
 		<div className="flex flex-col items-start gap-2">
 			<ErrorLine text={error} />
-			<Button size="sm" variant="outline" onClick={onRetry}>Change it</Button>
+			<Button size="small" variant="outline" onClick={onRetry}>Change it</Button>
 		</div>
 	) : null;
 }

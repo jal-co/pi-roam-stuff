@@ -7,7 +7,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useId, useState } from "react";
 import type { CompactionSettingsKind } from "./contract.ts";
-import { ErrorLine, Field, FieldDescription, FieldGroup, FieldLabel, Input } from "./kit/kit.js";
+import { ErrorLine, Field, Input } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 /** What the part reads: its registration's `read` (`web.tsx`). */
@@ -27,9 +27,9 @@ export function CompactionSettingsForm({
 	const blocking = useAction(held);
 	const { t } = useMessages(messages);
 	return (
-		<div data-compaction-settings="" data-ui="kit">
-			<FieldGroup className="max-w-md font-sans">
-			<FieldDescription>{t("settingsNote")}</FieldDescription>
+		<div data-compaction-settings="" data-ui="autocompact">
+			<Field.Group className="max-w-md font-sans">
+			<Field.Description>{t("settingsNote")}</Field.Description>
 			<ThresholdField
 				field="backgroundKiB"
 				label={t("backgroundLabel")}
@@ -46,7 +46,7 @@ export function CompactionSettingsForm({
 				edit={edit}
 				action={blocking}
 			/>
-			</FieldGroup>
+			</Field.Group>
 		</div>
 	);
 }
@@ -79,8 +79,8 @@ function ThresholdField({
 		if (result.kind === "done") setDraft((now) => (now === sent ? undefined : now));
 	};
 	return (
-		<Field data-invalid={action.error !== undefined}>
-			<FieldLabel htmlFor={id}>{label}</FieldLabel>
+		<Field.Root invalid={action.error !== undefined}>
+			<Field.Label htmlFor={id}>{label}</Field.Label>
 			{edit === undefined ? (
 				<p className="text-sm tabular-nums" id={id}>{t("thresholdValue", value)}</p>
 			) : (
@@ -95,8 +95,8 @@ function ThresholdField({
 					value={draft ?? String(value)}
 				/>
 			)}
-			<FieldDescription>{help}</FieldDescription>
+			<Field.Description>{help}</Field.Description>
 			<ErrorLine text={action.error} />
-		</Field>
+		</Field.Root>
 	);
 }

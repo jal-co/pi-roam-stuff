@@ -5,7 +5,9 @@ import { Machine } from "@earendil-works/pi-roam/v1/environments";
 import { useAction, useThings } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef, useState } from "react";
 import type { ResourceGroup, ResourceProcess, Resources, StoppedProcess } from "./contract.ts";
-import { Button, CircleStopIcon, cn, ErrorLine, Progress, RefreshCwIcon } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CircleStopIcon, RefreshCwIcon } from "./drawn/icons.js";
+import { Button, ErrorLine, Progress } from "./primitives.web.ts";
 import { Busy } from "./launch.tsx";
 import { type Act, List, type Row, type Section } from "./list.tsx";
 import type { Question } from "./prompts.tsx";
@@ -181,7 +183,7 @@ function MachineCard({ name, seen, onLook }: { readonly name: string; readonly s
 				<span className="min-w-0 truncate font-medium">{name}</span>
 				<span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{now?.kind === "live" ? `${now.host}, ${now.system}` : now?.kind === "offline" ? "Offline" : undefined}</span>
 				{now !== undefined && now.kind !== "live" && (
-					<Button size="xs" variant="outline" disabled={seen?.asking} onClick={onLook}>{seen?.asking ? <Busy /> : <RefreshCwIcon data-icon="inline-start" />}Check again</Button>
+					<Button size="tiny" variant="outline" disabled={seen?.asking} onClick={onLook}>{seen?.asking ? <Busy /> : <RefreshCwIcon />}Check again</Button>
 				)}
 			</div>
 			{now?.kind === "live" ? (

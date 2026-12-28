@@ -16,18 +16,9 @@ import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useState } from "react";
 import { OpenSessions, RecentSessions } from "./contract.ts";
 import { type CommandSays, FromCommand } from "./from-command.ts";
-import {
-	Button,
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-	ErrorLine,
-	PlusIcon,
-	Skeleton,
-	useNow,
-} from "./kit/kit.js";
+import { PlusIcon } from "./drawn/icons.js";
+import { useNow } from "./use-now.ts";
+import { Button, Empty, ErrorLine, Skeleton } from "./primitives.web.ts";
 import { Heading, Project, ROW } from "./rows.tsx";
 import { type Session, standingOf, type Wait } from "./standing.ts";
 import { useRequests } from "./use-requests.ts";
@@ -62,7 +53,7 @@ function Page({ says }: { readonly says: CommandSays | undefined }) {
 			: undefined;
 	const projectOf = (session: Session) => says?.tasks.find((task) => task.session === session.row)?.project;
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="home" style={{ display: "contents" }}>
 			<main className="@container h-full overflow-y-auto font-sans text-foreground" data-home-page="">
 				<div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 @3xl:px-10 @3xl:pt-16">
 					<header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
@@ -75,9 +66,9 @@ function Page({ says }: { readonly says: CommandSays | undefined }) {
 							</p>
 						</div>
 						{root && (
-							<Button asChild size="lg">
+							<Button asChild>
 								<a data-home-new="" href={href(homePath(["~new", root], CodingApp))}>
-									<PlusIcon data-icon="inline-start" />
+									<PlusIcon />
 									New session
 								</a>
 							</Button>
@@ -123,15 +114,14 @@ function Waiting({ waiting, projectOf }: { readonly waiting: readonly Wait[]; re
 	if (waiting.length === 0)
 		return (
 			<section aria-label="Waiting for you" className="flex min-h-60 rounded-xl border bg-card/40">
-				<Empty>
-					<EmptyHeader>
-						<EmptyMedia>
+				<Empty.Root>
+						<Empty.Media className="size-auto bg-transparent [&>svg]:size-14">
 							<PiMark size={56} />
-						</EmptyMedia>
-						<EmptyTitle className="text-base">All caught up</EmptyTitle>
-						<EmptyDescription>What needs you next shows up here.</EmptyDescription>
-					</EmptyHeader>
-				</Empty>
+						</Empty.Media>
+						<Empty.Title className="text-base">All caught up</Empty.Title>
+						<Empty.Description>What needs you next shows up here.</Empty.Description>
+					
+				</Empty.Root>
 			</section>
 		);
 	const shown = all ? waiting : waiting.slice(0, MOST_WAITING);
@@ -152,7 +142,7 @@ function Waiting({ waiting, projectOf }: { readonly waiting: readonly Wait[]; re
 				))}
 			</ul>
 			{waiting.length > MOST_WAITING && (
-				<Button className="mt-1 ml-1 text-muted-foreground" onClick={() => setAll(!all)} size="sm" variant="ghost">
+				<Button className="mt-1 ml-1 text-muted-foreground" onClick={() => setAll(!all)} size="small" variant="ghost">
 					{all ? "Show fewer" : `Show all ${waiting.length}`}
 				</Button>
 			)}

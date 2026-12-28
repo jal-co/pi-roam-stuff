@@ -7,6 +7,7 @@ import { McpIcon } from "./mcp-icon.tsx";
 import { McpPage } from "./mcp-page.tsx";
 import { messages } from "./messages.ts";
 import { MCP_ROW, MCP_SECTION, McpCommand, OpenMcpPage } from "./rail.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

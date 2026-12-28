@@ -32,22 +32,9 @@ import {
 } from "./contract.ts";
 import { giveBack } from "./filing.ts";
 import { filingOf, type Group, grouped, groupOf, nextWake, returnedAt, type Waiting } from "./grouping.ts";
-import {
-	Badge,
-	Button,
-	ChevronRightIcon,
-	cn,
-	FolderGit2Icon,
-	MessagesSquareIcon,
-	SidebarGroup,
-	SidebarGroupContent,
-	SidebarGroupLabel,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
-	SidebarMenuSub,
-	ErrorLine,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronRightIcon, FolderGit2Icon, MessagesSquareIcon } from "./drawn/icons.js";
+import { Badge, Button, ErrorLine, Rail } from "./primitives.web.ts";
 import { type Far, FarRow, useFarSessions } from "./machines.tsx";
 import { messages } from "./messages.ts";
 import { NewChat, NewRepoChat, useMayStart } from "./new-chat.tsx";
@@ -150,11 +137,11 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 			</div>
 			<div className="flex flex-1 flex-col" data-coding-places={root}>
 				<section aria-label={t("threads")}>
-					<SidebarGroup>
-						<SidebarGroupLabel>{t("repositories")}</SidebarGroupLabel>
+					<Rail.Group>
+						<Rail.Label>{t("repositories")}</Rail.Label>
 						<AddProject onAdded={setJustAdded} root={root} />
-						<SidebarGroupContent>
-							<SidebarMenu className="gap-1">
+						<div className="w-full text-sm">
+							<Rail.List className="gap-1">
 								{repos.map(({ repo, added, sessions }) => (
 									<RepoGroup
 										{...groupShared}
@@ -166,9 +153,9 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 									/>
 								))}
 								<RepoGroup {...groupShared} repo={undefined} sessions={loose} />
-							</SidebarMenu>
-						</SidebarGroupContent>
-					</SidebarGroup>
+							</Rail.List>
+						</div>
+					</Rail.Group>
 					{moreThreads === undefined ? null : <MoreButton more={moreThreads} />}
 				</section>
 				<div className="mt-auto">
@@ -244,8 +231,8 @@ function RepoGroup({
 	}, [show]);
 	const here = sessions.filter((each): each is Row => !isFar(each));
 	return (
-		<SidebarMenuItem data-threads-group="repo" data-threads-repo={key} ref={item}>
-			<SidebarMenuButton aria-expanded={open} onClick={() => setChosen(!open)} title={repo?.key.replace(/^[^/]*:/, "")}>
+		<Rail.Item data-threads-group="repo" data-threads-repo={key} ref={item}>
+			<Rail.Row aria-expanded={open} onClick={() => setChosen(!open)} title={repo?.key.replace(/^[^/]*:/, "")}>
 				{repo === undefined ? <MessagesSquareIcon /> : <FolderGit2Icon />}
 				<span className="flex-1 truncate">{repo?.name ?? t("noProject")}</span>
 				{open || sessions.length === 0 ? null : <Count>{sessions.length}</Count>}
@@ -255,16 +242,16 @@ function RepoGroup({
 						open && "rotate-90 pointer-fine:opacity-0 pointer-fine:group-hover/menu-item:opacity-100",
 					)}
 				/>
-			</SidebarMenuButton>
+			</Rail.Row>
 			{!mayStart ? null : repo === undefined ? (
 				<NewChat root={model.root} />
 			) : here.length === 0 && !added ? null : (
 				<NewRepoChat added={added} repo={repo} root={model.root} sessions={here} />
 			)}
 			{shown.length === 0 ? null : (
-				<SidebarMenuSub className="mr-0 gap-0 pr-0">
+				<Rail.Sub className="mr-0 gap-0 pr-0">
 					<Rows {...shared} nested rows={shown} />
-				</SidebarMenuSub>
+				</Rail.Sub>
 			)}
 			{open && known && sessions.length === 0 ? (
 				<div className="flex items-center justify-between pl-6">
@@ -272,7 +259,7 @@ function RepoGroup({
 					{repo === undefined || !added ? null : <RemoveProject repo={repo} root={model.root} />}
 				</div>
 			) : null}
-		</SidebarMenuItem>
+		</Rail.Item>
 	);
 }
 
@@ -320,8 +307,8 @@ function Fold({
 	const [chosen, setChosen] = usePageSlot(Folds, `${root} ${group}`);
 	const open = chosen ?? STARTS_OPEN.has(group);
 	return (
-		<SidebarGroup aria-labelledby={label} className="py-0.5" data-threads-group={group} role="group">
-			<SidebarGroupLabel asChild>
+		<Rail.Group aria-labelledby={label} className="py-0.5" data-threads-group={group} role="group">
+			<Rail.Label asChild>
 				<button
 					aria-expanded={open}
 					className="w-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -336,17 +323,17 @@ function Fold({
 						className={cn("transition-transform", open && "rotate-90", (count === undefined || count === 0) && "ml-auto")}
 					/>
 				</button>
-			</SidebarGroupLabel>
-			{open ? <SidebarGroupContent>{children}</SidebarGroupContent> : null}
+			</Rail.Label>
+			{open ? <div className="w-full text-sm">{children}</div> : null}
 			{open && more !== undefined ? <MoreButton more={more} /> : null}
-		</SidebarGroup>
+		</Rail.Group>
 	);
 }
 
 /** How many a fold holds. */
 function Count({ className, children }: { readonly className?: string; readonly children: ReactNode }) {
 	return (
-		<Badge className={cn("h-4.5 min-w-4.5 px-1.5 text-[11px] text-muted-foreground tabular-nums", className)} variant="secondary">
+		<Badge className={cn("h-4.5 min-w-4.5 px-1.5 text-[11px] text-muted-foreground tabular-nums", className)}>
 			{children}
 		</Badge>
 	);
@@ -357,7 +344,7 @@ function MoreButton({ more }: { readonly more: More }) {
 	const action = useAction();
 	return (
 		<>
-			<Button className="text-muted-foreground" onClick={() => void action.run(more)} size="sm" variant="ghost">
+			<Button className="text-muted-foreground" onClick={() => void action.run(more)} size="small" variant="ghost">
 				{t("more")}
 			</Button>
 			<ActionError action={action} />
@@ -386,7 +373,7 @@ function Rows({
 	...shared
 }: RowsProps & {
 	readonly rows: readonly Entry[];
-	/** In their repository's own list (`SidebarMenuSub`), else a list of their own. */
+	/** In their repository's own list (`Rail.Sub`), else a list of their own. */
 	readonly nested?: boolean;
 }) {
 	const drawn = rows.map((row) => {
@@ -403,5 +390,5 @@ function Rows({
 			/>
 		);
 	});
-	return nested ? drawn : <SidebarMenu>{drawn}</SidebarMenu>;
+	return nested ? drawn : <Rail.List>{drawn}</Rail.List>;
 }

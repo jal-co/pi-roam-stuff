@@ -1,11 +1,15 @@
 import type { ComponentProps } from "react";
 import { Check, Onward } from "./icons.tsx";
 import { measures, usePagePopup } from "./popup.ts";
-import type { Menu, PopupRootProps } from "./primitives.web.ts";
+import type { Menu } from "./primitives.web.ts";
 import { DropdownMenu } from "./radix.js";
 
-export function MenuRoot({ children, ...state }: PopupRootProps) {
-	return <DropdownMenu.Root {...usePagePopup(state)}>{children}</DropdownMenu.Root>;
+export function MenuRoot({ children, modal, ...state }: ComponentProps<typeof Menu.Root>) {
+	return (
+		<DropdownMenu.Root {...usePagePopup(state)} modal={modal}>
+			{children}
+		</DropdownMenu.Root>
+	);
 }
 
 export function MenuContent({

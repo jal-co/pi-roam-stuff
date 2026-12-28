@@ -7,20 +7,9 @@ import type { ReactNode } from "react";
 import { CheckMark } from "./check-mark.tsx";
 import { countChecks } from "./checks.ts";
 import type { Check, PrDetails, PrRead, PullRequestInfo, Review, Thread } from "./contract.ts";
-import {
-	Badge,
-	Button,
-	ChevronRightIcon,
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-	cn,
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	ErrorLine,
-	RefreshCwIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronRightIcon, RefreshCwIcon } from "./drawn/icons.js";
+import { Badge, Button, Collapsible, Empty, ErrorLine } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 /** What the body draws: a read's answer (or a failure's words), the folder it read, and Refresh. */
@@ -46,7 +35,7 @@ export function PrBody({ read, folder, refreshing, onRefresh, control }: PrBodyP
 			data-github-refresh=""
 			disabled={refreshing}
 			onClick={onRefresh}
-			size="icon-sm"
+			iconOnly size="small"
 			title={t("refresh")}
 			variant="ghost"
 		>
@@ -74,7 +63,7 @@ export function PrBody({ read, folder, refreshing, onRefresh, control }: PrBodyP
 /** The pane itself: one scrolling column. */
 export function PaneFrame({ children }: { readonly children: ReactNode }) {
 	return (
-		<div className="contents" data-ui="kit">
+		<div className="contents" data-ui="roam-git">
 			<div
 				className="flex h-full min-w-0 flex-col gap-5 overflow-auto p-4 font-sans text-sm text-foreground"
 				data-github-pane=""
@@ -126,11 +115,10 @@ function Answer({
 /** An empty state's line. */
 export function PaneNote({ kind, children }: { readonly kind: string; readonly children: ReactNode }) {
 	return (
-		<Empty data-github-empty={kind}>
-			<EmptyHeader>
-				<EmptyDescription>{children}</EmptyDescription>
-			</EmptyHeader>
-		</Empty>
+		<Empty.Root data-github-empty={kind}>
+				<Empty.Description>{children}</Empty.Description>
+			
+		</Empty.Root>
 	);
 }
 
@@ -309,20 +297,20 @@ function Checks({ checks }: { readonly checks: readonly Check[] }) {
 function Folded({ checks, words }: { readonly checks: readonly Check[]; readonly words: string }) {
 	if (checks.length === 0) return null;
 	return (
-		<Collapsible>
-			<CollapsibleTrigger asChild>
-				<Button className="group/fold -ml-2 font-normal text-muted-foreground" size="xs" variant="ghost">
+		<Collapsible.Root>
+			<Collapsible.Trigger asChild>
+				<Button className="group/fold -ml-2 font-normal text-muted-foreground" size="tiny" variant="ghost">
 					<ChevronRightIcon
 						className="transition-transform duration-150 ease-out group-data-[state=open]/fold:rotate-90"
 						data-icon="inline-start"
 					/>
 					{words}
 				</Button>
-			</CollapsibleTrigger>
-			<CollapsibleContent className="pt-1.5">
+			</Collapsible.Trigger>
+			<Collapsible.Content className="pt-1.5">
 				<CheckList checks={checks} />
-			</CollapsibleContent>
-		</Collapsible>
+			</Collapsible.Content>
+		</Collapsible.Root>
 	);
 }
 
@@ -417,9 +405,11 @@ function ReviewRow({ review }: { readonly review: Review }) {
 				{review.author}{" "}
 				<span
 					className={cn(
-						"text-muted-foreground",
-						review.state === "approved" && "text-success",
-						review.state === "changesRequested" && "text-destructive",
+						review.state === "approved"
+							? "text-success"
+							: review.state === "changesRequested"
+								? "text-destructive"
+								: "text-muted-foreground",
 					)}
 				>
 					{verdict}

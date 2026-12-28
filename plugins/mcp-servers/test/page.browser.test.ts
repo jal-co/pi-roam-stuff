@@ -11,7 +11,7 @@ import { BROWSER_SKIP, openPage, owner, person, SHOTS, type TestServer } from "@
 import { fakeExecutor, fakeMcp, signInMcp } from "./fake-mcp.ts";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const PLUGINS = [at("../../kit/"), at("../../pierre-theme/"), at("../")];
+const PLUGINS = [at("../../primitives/"), at("../../pierre-theme/"), at("../")];
 const SIZES = [
 	{ width: 1280, height: 900, phone: false },
 	{ width: 962, height: 676, phone: false },

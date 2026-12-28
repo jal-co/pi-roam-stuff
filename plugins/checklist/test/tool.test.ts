@@ -13,13 +13,13 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
 
-const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
+const PRIMITIVES = fileURLToPath(new URL("../../primitives/", import.meta.url));
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 let t: TestServer;
 let h: TestHarness;
 beforeEach(async () => {
-	t = await testServer({ plugins: [KIT, ROOT, TEST_MODEL_PROVIDER] }, context);
+	t = await testServer({ plugins: [PRIMITIVES, ROOT, TEST_MODEL_PROVIDER] }, context);
 	h = await testHarness(t, { plugins: [ROOT] }, context);
 });
 afterEach(async () => {

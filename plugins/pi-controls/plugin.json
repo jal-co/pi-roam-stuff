@@ -3,10 +3,10 @@
 	"name": "jalco.pi-controls",
 	"version": "0.1.0",
 	"title": "Pi controls",
-	"description": "Draws the controls Pi Roam lends to every plugin (switches, checkboxes, choices, fields, search, errors and confirmations) with the shadcn/ui kit, so installed plugins and Settings match, and keep their updates.",
+	"description": "Draws the controls Pi Roam lends to every plugin (switches, checkboxes, choices, fields, search, errors and confirmations) with Primitives, so installed plugins and Settings match, and keep their updates.",
 	"icon": "settings",
 	"requires": [
-		"jalco.kit",
+		"jalco.primitives",
 		"pi.things"
 	]
 }

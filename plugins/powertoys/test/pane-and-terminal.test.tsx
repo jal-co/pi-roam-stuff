@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { allow, constant } from "@earendil-works/pi-roam/v1";
@@ -32,7 +32,7 @@ import {
 } from "../contract.ts";
 import { dispatchPasteToTerminalField } from "../terminal-upload.ts";
 import { PowertoysHold } from "../web.tsx";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { prefer, standInFor } from "./stand-ins.ts";
 import { fire } from "./transfer.ts";
 
@@ -108,7 +108,7 @@ it("sanitizes filenames, quotes POSIX and Windows shell paths, and matches Shift
 it("injects desktop PaneTabBar Zoom/Restore & Split buttons and uploads dropped terminal files as quoted paths", async () => {
 	const uploadedBatches: Array<{ session: string; machine: string; names: string[] }> = [];
 
-	const page = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }], viewport: DESKTOP });
+	const page = await componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }], viewport: DESKTOP });
 	await prefer(page, TimingPanePreference, true);
 	await prefer(page, SystemMetersPreference, false);
 	await prefer(page, HideInvitePreference, false);

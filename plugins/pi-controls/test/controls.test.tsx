@@ -1,19 +1,19 @@
 // Pi's controls as a plugin places them, drawn by this one: what each says and does stays the same.
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { CheckRow, InputRow, PickRow, SearchField, SwitchRow } from "@earendil-works/pi-roam/v1/web";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 
-const opened = () => componentPage({ builtIns: ["things"], facets: [{ name: "jalco.kit", facet: kitWeb }] });
+const opened = () => componentPage({ builtIns: ["things"], facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 
 const OPTIONS = [
 	{ value: "a", label: "First" },
 	{ value: "b", label: "Second" },
 ] as const;
 
-it("draws the rows with the kit, and each tells its plugin of a change", async () => {
+it("draws the rows with the shared parts, and each tells its plugin of a change", async () => {
 	const page = await opened();
 	const said: unknown[] = [];
 	page.render(
@@ -26,7 +26,7 @@ it("draws the rows with the kit, and each tells its plugin of a change", async (
 		</>,
 	);
 	const sounds = await page.screen.findByRole("switch", { name: "Sounds" });
-	assert.ok(sounds.closest('[data-ui="kit"]') !== null);
+	assert.ok(sounds.dataset.primitive === "switch");
 	await page.user.click(sounds);
 	await page.user.click(page.screen.getByRole("checkbox", { name: "Weekly" }));
 	await page.user.type(page.screen.getByRole("textbox", { name: "Address" }), "x");

@@ -19,7 +19,7 @@ const SHOTS = process.env.COMMAND_SHOTS;
 it("asks before a task is cleaned up", { skip: BROWSER_SKIP }, async () => {
 	const folder = await realpath(await mkdtemp(join(tmpdir(), "command-teardown-")));
 	const page = await openPage(
-		{ plugins: [at("../../kit/"), at("../"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
+		{ plugins: [at("../../primitives/"), at("../"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
 		context,
 	);
 	const { server: t, browser } = page;

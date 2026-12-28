@@ -14,7 +14,7 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 for (const plans of [true, false])
 	it(`opens beside the sidebar and shows the counts, ${plans ? "above the plans" : "alone without Subscriptions"}`, { skip: BROWSER_SKIP, timeout: 180_000 }, async () => {
-		const plugins = [at("../../kit/"), ...(plans ? [at("../../subscriptions/")] : []), at("../")];
+		const plugins = [at("../../primitives/"), ...(plans ? [at("../../subscriptions/")] : []), at("../")];
 		const page = await openPage({ plugins, as: owner, viewport: DESKTOP }, context);
 		try {
 			const { browser, server } = page;

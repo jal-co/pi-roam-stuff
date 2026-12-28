@@ -24,7 +24,7 @@ import { ChatWords } from "../words.ts";
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 async function opened() {
-	const t = await testServer({ plugins: [at("../../kit/"), at("../"), TEST_MODEL_PROVIDER] }, context);
+	const t = await testServer({ plugins: [at("../../primitives/"), at("../"), TEST_MODEL_PROVIDER] }, context);
 	const owner = await machineOwner(t, context);
 	const by = { kind: "person", person: owner.person } as const;
 	const pi = await t.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);

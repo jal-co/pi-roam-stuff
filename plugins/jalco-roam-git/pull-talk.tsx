@@ -5,19 +5,9 @@ import { usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useState } from "react";
 import { Hunk } from "./diff.tsx";
 import { Html, plain } from "./html.tsx";
-import {
-	Button,
-	CheckIcon,
-	ChevronDownIcon,
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-	cn,
-	FileCode2Icon,
-	Spinner,
-	Textarea,
-	Undo2Icon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CheckIcon, ChevronDownIcon, FileCode2Icon, Undo2Icon } from "./drawn/icons.js";
+import { Button, Collapsible, Spinner, Textarea } from "./primitives.web.ts";
 import { VERDICTS, When, Who } from "./people.tsx";
 import type { Pull, PullReview, PullThread, Remark } from "./pulls.ts";
 import { type Doing, keyOf, WordsSlot } from "./pulls-data.ts";
@@ -71,12 +61,12 @@ export function Words({
 			<div className="flex flex-wrap items-center justify-end gap-2">
 				{before}
 				{onCancel !== undefined && (
-					<Button onClick={onCancel} size="sm" variant="ghost">
+					<Button onClick={onCancel} size="small" variant="ghost">
 						Cancel
 					</Button>
 				)}
-				<Button disabled={!ready} onClick={() => void submit()} size="sm">
-					{busy && <Spinner data-icon="inline-start" />}
+				<Button disabled={!ready} onClick={() => void submit()} size="small">
+					{busy && <Spinner />}
 					{send}
 				</Button>
 			</div>
@@ -132,7 +122,7 @@ function Body({ html }: { readonly html: string }) {
 				<Button
 					className="mt-1 -ml-2 text-muted-foreground"
 					onClick={() => setWhole(!whole)}
-					size="xs"
+					size="tiny"
 					variant="ghost"
 				>
 					{whole ? "Show less" : "Show all of it"}
@@ -171,9 +161,9 @@ export function ThreadCard({
 	const first = thread.remarks[0]!;
 	const busy = (what: "reply" | "resolve") => asked === what && doing.pending === what;
 	return (
-		<Collapsible asChild onOpenChange={setOpen} open={open}>
+		<Collapsible.Root asChild onOpenChange={setOpen} open={open}>
 			<article className={cn(CARD, "bg-background")}>
-				<CollapsibleTrigger className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
+				<Collapsible.Trigger className="flex w-full min-w-0 items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
 					{open && !inCode ? (
 						<>
 							<FileCode2Icon aria-hidden className="size-3.5 shrink-0" />
@@ -201,8 +191,8 @@ export function ThreadCard({
 						)}
 						<ChevronDownIcon aria-hidden className={cn("size-3.5 transition-transform", open && "rotate-180")} />
 					</span>
-				</CollapsibleTrigger>
-				<CollapsibleContent>
+				</Collapsible.Trigger>
+				<Collapsible.Content>
 					{!inCode && thread.hunk !== "" && <Hunk text={thread.hunk} />}
 					<div className="flex flex-col gap-3 px-3 py-2.5">
 						{thread.remarks.map((remark, at) => (
@@ -241,7 +231,7 @@ export function ThreadCard({
 						) : (
 							<div className="-ml-2 flex gap-1">
 								{thread.canReply && (
-									<Button onClick={() => setReplying(true)} size="xs" variant="ghost">
+									<Button onClick={() => setReplying(true)} size="tiny" variant="ghost">
 										Reply
 									</Button>
 								)}
@@ -260,7 +250,7 @@ export function ThreadCard({
 											)
 												setOpen(false);
 										}}
-										size="xs"
+										size="tiny"
 										variant="ghost"
 									>
 										{busy("resolve") ? <Spinner /> : thread.resolved ? <Undo2Icon /> : <CheckIcon />}
@@ -270,9 +260,9 @@ export function ThreadCard({
 							</div>
 						)}
 					</div>
-				</CollapsibleContent>
+				</Collapsible.Content>
 			</article>
-		</Collapsible>
+		</Collapsible.Root>
 	);
 }
 

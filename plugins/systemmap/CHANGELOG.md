@@ -2,9 +2,8 @@
 
 ## [Unreleased]
 
-- Buttons, dialogs, the script menu and the paths' tabs come from the Primitives plugin, which has to be installed first. The
-  theme decides their look: with Pierre Dark they look as before, without it like Pi Roam. By touch they are all 44 px tall.
-- It draws with the Components plugin, which has to be installed first.
+- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+  pick styles it: with Pierre Dark it looks as before, without it like Pi Roam. By touch its controls are 44 px tall.
 - Back closes the open dialog and keeps the page. An open menu closes on Back, and keys no longer reach the page under it.
 
 ## [0.1.0]

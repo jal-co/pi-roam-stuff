@@ -5,36 +5,25 @@ import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { Children, type ReactNode, useState } from "react";
 import type { PullRequestInfo, Review } from "./contract.ts";
 import { pictured } from "./html.tsx";
-import {
-	Badge,
-	CircleCheckIcon,
-	CircleDashedIcon,
-	CircleSlashIcon,
-	CircleXIcon,
-	cn,
-	GitMergeIcon,
-	GitPullRequestClosedIcon,
-	GitPullRequestDraftIcon,
-	GitPullRequestIcon,
-	MessageSquareIcon,
-	Spinner,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CircleCheckIcon, CircleDashedIcon, CircleSlashIcon, CircleXIcon, GitMergeIcon, GitPullRequestClosedIcon, GitPullRequestDraftIcon, GitPullRequestIcon, MessageSquareIcon } from "./drawn/icons.js";
+import { Badge, Spinner } from "./primitives.web.ts";
 import type { Actor, Label, Run } from "./pulls.ts";
 
 /** Someone's picture, or their first letter where there is none. An app's is a square, as on GitHub. */
 export function Avatar({
 	actor,
-	className,
+	className = "size-4",
 }: {
 	readonly actor: Pick<Actor, "login" | "avatar" | "bot">;
 	readonly className?: string;
 }) {
 	const [failed, setFailed] = useState<string | null>(null);
-	const shape = cn("size-4 shrink-0 bg-muted", actor.bot ? "rounded-[25%]" : "rounded-full", className);
+	const layout = cn("shrink-0 bg-muted", actor.bot ? "rounded-[25%]" : "rounded-full", className);
 	return pictured(actor.avatar) && actor.avatar !== failed ? (
 		<img
 			alt=""
-			className={cn(shape, "object-cover")}
+			className={cn(layout, "object-cover")}
 			loading="lazy"
 			onError={() => setFailed(actor.avatar)}
 			src={actor.avatar}
@@ -42,7 +31,7 @@ export function Avatar({
 	) : (
 		<span
 			aria-hidden
-			className={cn(shape, "inline-flex items-center justify-center text-[9px] font-medium text-muted-foreground")}
+			className={cn(layout, "inline-flex items-center justify-center text-[9px] font-medium text-muted-foreground")}
 		>
 			{[...actor.login][0]?.toUpperCase()}
 		</span>
@@ -127,14 +116,14 @@ export function RunMark({ state, className }: { readonly state: Run["state"]; re
 export function DiffStat({
 	additions,
 	deletions,
-	className,
+	className = "inline-flex items-baseline",
 }: {
 	readonly additions: number;
 	readonly deletions: number;
 	readonly className?: string;
 }) {
 	return (
-		<span className={cn("inline-flex shrink-0 items-baseline gap-1 font-mono tabular-nums", className)}>
+		<span className={cn("shrink-0 gap-1 font-mono tabular-nums", className)}>
 			<span className="text-success">+{additions.toLocaleString()}</span>
 			<span className="text-destructive">-{deletions.toLocaleString()}</span>
 		</span>

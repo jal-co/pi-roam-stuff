@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { allow, constant } from "@earendil-works/pi-roam/v1";
@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PowertoysSystemMetrics, SystemMetersPreference, type SystemMetricsSnapshot } from "../contract.ts";
 import { SystemMetersPopoverContent } from "../meters-dock.tsx";
 import { useRailSlots } from "../rail-slot.ts";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { prefer, standInFor } from "./stand-ins.ts";
 
 function Root() {
@@ -176,7 +176,7 @@ async function startPage() {
 		as: "owner",
 		// Without the welcome of a new Pi, which would cover the page.
 		builtIns: ["things", "chrome", "commands", "preferences", "sessions", "transcript", "mentions", "layout", "coding"],
-		facets: [{ name: "jalco.kit", facet: kitWeb }],
+		facets: [{ name: "jalco.primitives", facet: primitivesWeb }],
 	});
 	await prefer(page, SystemMetersPreference, true);
 	await standInFor(page, [PowertoysSystemMetrics], (host) =>
@@ -329,7 +329,7 @@ for (const [first, second] of [
 	[METERS_NAME, SUB_NAME],
 ] as const) {
 	it(`mounts and releases ${first} before ${second} across separate bundles and rails`, async () => {
-		const activePage = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+		const activePage = await componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 		const sidebar = addRail("data-coding-sidebar");
 		const drawer = addRail("data-coding-drawer-kept");
 		const draw = (...names: SlotName[]) => activePage.render(names.map((name) => <SlotProbe key={name} name={name} />));
@@ -390,7 +390,7 @@ for (const [first, second] of [
 }
 
 it("does not borrow a live name or let a stale observer recreate its slot after cleanup", async () => {
-	const activePage = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	const activePage = await componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 	const { host } = addRail("data-coding-sidebar");
 	const observers: { deliver: () => void; disconnected: boolean }[] = [];
 	const Original = window.MutationObserver;

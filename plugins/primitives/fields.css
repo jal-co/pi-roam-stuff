@@ -24,6 +24,38 @@
 		gap: var(--semantic-dimension-space-gap-large);
 	}
 
+	[data-primitive="field-label"] {
+		display: flex;
+		align-items: center;
+		gap: var(--semantic-dimension-space-control-gap-small);
+		inline-size: fit-content;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	/* A legend stands outside its fieldset's gap. */
+	[data-primitive="field-legend"] {
+		margin-block-end: var(--semantic-dimension-space-gap-small);
+	}
+
+	/* A field inside its own label is a choice as big as its frame. */
+	[data-primitive="field-label"]:has(> [data-primitive="field"]) {
+		inline-size: 100%;
+		border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-primary);
+		border-radius: var(--semantic-dimension-radius-small);
+		padding: var(--semantic-dimension-space-padding-small);
+		cursor: pointer;
+	}
+
+	[data-primitive="field-label"] > [data-primitive="field"] {
+		flex: 1;
+		flex-wrap: nowrap;
+	}
+
+	[data-primitive="field-label"]:has(> [data-primitive="field"] [data-state="checked"]) {
+		border-color: var(--semantic-color-background-radio-selected);
+	}
+
 	[data-primitive="field-label"],
 	[data-primitive="field-legend"] {
 		padding: 0;
@@ -281,6 +313,7 @@
 		/* iOS zooms into a field with smaller letters. */
 		:is([data-primitive="input"], [data-primitive="textarea"], [data-primitive="command-input"]) {
 			font-size: 16px !important;
+			line-height: 1.5 !important;
 		}
 
 		:is([data-primitive="checkbox"], [data-primitive="radio"], [data-primitive="switch"])::after {

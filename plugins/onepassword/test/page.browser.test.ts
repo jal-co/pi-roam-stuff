@@ -18,7 +18,7 @@ it("lists items without a value, lets one through, and is the only page of secre
 	const { ONEPASSWORD_OP, OP_SERVICE_ACCOUNT_TOKEN } = process.env;
 	process.env.ONEPASSWORD_OP = await fakeOp(folder);
 	process.env.OP_SERVICE_ACCOUNT_TOKEN = "good";
-	const page = await openPage({ plugins: [at("../../kit/"), at("../../roam-secrets/"), at("../")], as: owner, viewport: DESKTOP }, context);
+	const page = await openPage({ plugins: [at("../../primitives/"), at("../../roam-secrets/"), at("../")], as: owner, viewport: DESKTOP }, context);
 	try {
 		const { browser, server } = page;
 		const pi = await server.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);

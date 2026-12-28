@@ -10,13 +10,34 @@ import { build } from "esbuild";
 
 const here = new URL("./", import.meta.url);
 /** Each plugin by its scope's name: its folder under `plugins/`. */
-const PLUGINS = { ask: "ask", autocompact: "autocompact", checklist: "checklist", command: "command", guardrails: "guardrails", home: "home-page", kit: "kit", mcp: "mcp-servers", messages: "agent-messages", controls: "pi-controls", onepassword: "onepassword", office: "office", pierre: "pierre-theme", powertoys: "powertoys", relay: "claude-relay", "roam-git": "jalco-roam-git", secrets: "roam-secrets", subscriptions: "subscriptions", threads: "jalco-sidebar", usage: "usage" };
+const PLUGINS = { kit: "kit" };
 /** The plugins that draw with the running `jalco.kit` instead of a copy: their `kit.js` only names its components, and its
  * sheet holds their classes. */
-const SHARING = ["ask", "autocompact", "checklist", "relay", "command", "controls", "guardrails", "home", "mcp", "messages", "office", "onepassword", "pierre", "powertoys", "roam-git", "secrets", "subscriptions", "threads", "usage"];
+const SHARING = [];
 /** The plugins that draw with `jalco.primitives`, by the `data-ui` their layout classes hold in: `drawn/layout.css` with those
  * classes, and `drawn/icons.js` with the icons they import from it. */
-const DRAWN = { systemmap: "systemmap" };
+const DRAWN = {
+	ask: "ask",
+	autocompact: "autocompact",
+	checklist: "checklist",
+	command: "command",
+	controls: "pi-controls",
+	guardrails: "guardrails",
+	home: "home-page",
+	mcp: "mcp-servers",
+	messages: "agent-messages",
+	office: "office",
+	onepassword: "onepassword",
+	pierre: "pierre-theme",
+	powertoys: "powertoys",
+	relay: "claude-relay",
+	"roam-git": "jalco-roam-git",
+	secrets: "roam-secrets",
+	subscriptions: "subscriptions",
+	systemmap: "systemmap",
+	threads: "jalco-sidebar",
+	usage: "usage",
+};
 /** `npm run build -- <scope> <folder>`: only the plugin in that folder, which may be outside this repository. */
 const [only, elsewhere] = process.argv.slice(2);
 const targets = elsewhere === undefined ? Object.entries(PLUGINS).map(([name, at]) => [name, new URL(`../plugins/${at}/`, here)]) : [[only, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", elsewhere)}/`)]];
@@ -157,13 +178,14 @@ if (elsewhere === undefined)
 			);
 		}
 		const own = `[data-ui="${scope}"]`;
+		// What another plugin draws in there, or a guest, keeps its own look, up to what this plugin draws in that again.
+		const theirs = `${own} :is([data-ui]:not(${own}), [data-guest-of="${scope}"] > :not(${own}))`;
+		const reach = `:is(${own}, ${own} *):where(:not(:is(${theirs}, ${theirs} *):not(${theirs} ${own}, ${theirs} ${own} *)))`;
 		const css = tailwind("layout.css", [`@source "${folder.pathname}*.tsx";`], new URL("layout.css", out))
 			.replaceAll(":root, :host", own)
 			.replaceAll('data-ui="scope"', `data-ui="${scope}"`)
+			.replaceAll(".own-reach", reach)
 			// The element that opens the scope may carry classes too, which a nested `.class` alone wouldn't reach.
-			.replace(/^@media all \{\n([\s\S]*?)\n\}/m, (_all, rules) => {
-				const other = `${own} [data-ui]:not(${own})`;
-				return `:is(${own}, ${own} *):not(${other}, ${other} *) {\n${rules.replace(/^ {2}\./gm, "  &.")}\n}`;
-			});
+			.replace(/^@media all \{\n([\s\S]*?)\n\}/m, (_all, rules) => `${reach} {\n${rules.replace(/^( +)\./gm, "$1&.")}\n}`);
 		writeFileSync(new URL("layout.css", out), css);
 	}

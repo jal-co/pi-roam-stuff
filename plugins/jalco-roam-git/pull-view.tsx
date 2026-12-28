@@ -3,22 +3,9 @@
 
 import { usePopup } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useState } from "react";
-import {
-	ArrowLeftIcon,
-	Button,
-	cn,
-	ErrorLine,
-	FileDiffIcon,
-	LockIcon,
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-	RefreshCwIcon,
-	Skeleton,
-	Tabs,
-	TabsList,
-	TabsTrigger,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ArrowLeftIcon, FileDiffIcon, LockIcon, RefreshCwIcon } from "./drawn/icons.js";
+import { Button, ErrorLine, Popover, Skeleton, Tabs } from "./primitives.web.ts";
 import { DiffStat, Facts, RunMark, StateGlyph, When, Who } from "./people.tsx";
 import { Actions, Composer } from "./pull-actions.tsx";
 import { CodeTab } from "./pull-code.tsx";
@@ -73,7 +60,7 @@ export function PullView({
 				aria-label="Back to the list"
 				className="-ml-1.5 text-muted-foreground @3xl/pulls:hidden"
 				onClick={onBack}
-				size="icon-sm"
+				iconOnly size="small"
 				variant="ghost"
 			>
 				<ArrowLeftIcon />
@@ -99,7 +86,7 @@ export function PullView({
 				) : (
 					<>
 						<ErrorLine text={pull.error} />
-						<Button className="self-start" onClick={pull.refresh} size="sm" variant="outline">
+						<Button className="self-start" onClick={pull.refresh} size="small" variant="outline">
 							Try again
 						</Button>
 					</>
@@ -179,7 +166,7 @@ function Shown({
 								className="shrink-0"
 								disabled={fresh.reading}
 								onClick={fresh.refresh}
-								size="icon-xs"
+								iconOnly size="tiny"
 								title="Refresh"
 								variant="ghost"
 							>
@@ -221,15 +208,15 @@ function Shown({
 					</div>
 				)}
 				<div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-2">
-					<Tabs onValueChange={(value: string) => isTab(value) && onTab(value)} value={tab}>
-						<TabsList>
+					<Tabs.Root onValueChange={(value: string) => isTab(value) && onTab(value)} value={tab}>
+						<Tabs.List>
 							{(Object.keys(TABS) as Tab[]).map((each) => (
-								<TabsTrigger className="px-2.5" key={each} value={each}>
+								<Tabs.Trigger className="px-2.5" key={each} value={each}>
 									{TABS[each]}
-								</TabsTrigger>
+								</Tabs.Trigger>
 							))}
-						</TabsList>
-					</Tabs>
+						</Tabs.List>
+					</Tabs.Root>
 					<Checks pull={pull} />
 				</div>
 			</header>
@@ -253,16 +240,16 @@ function Checks({ pull }: { readonly pull: Pull }) {
 	const checks = summed(pull.runs);
 	if (checks === undefined) return null;
 	return (
-		<Popover onOpenChange={popup.onOpenChange} open={popup.open}>
-			<PopoverTrigger asChild>
-				<Button aria-label={`Checks: ${checks.words}`} className="ml-auto min-w-0" size="sm" variant="ghost">
+		<Popover.Root onOpenChange={popup.onOpenChange} open={popup.open}>
+			<Popover.Trigger asChild>
+				<Button aria-label={`Checks: ${checks.words}`} className="ml-auto min-w-0" size="small" variant="ghost">
 					<RunMark state={checks.state} />
 					<span className="truncate">{checks.words}</span>
 				</Button>
-			</PopoverTrigger>
-			<PopoverContent align="end" className="max-h-80 w-[min(26rem,calc(100vw-2rem))] overflow-y-auto font-sans">
+			</Popover.Trigger>
+			<Popover.Content data-ui="roam-git" align="end" className="max-h-80 w-[min(26rem,calc(100vw-2rem))] overflow-y-auto font-sans">
 				<Runs pull={pull} />
-			</PopoverContent>
-		</Popover>
+			</Popover.Content>
+		</Popover.Root>
 	);
 }

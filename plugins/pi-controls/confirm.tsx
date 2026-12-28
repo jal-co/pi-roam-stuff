@@ -4,17 +4,7 @@ import { withAbortSignal } from "@earendil-works/pi-roam/v1";
 import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { ConfirmSheetProps } from "@earendil-works/pi-roam/v1/web/kit";
 import { useLayoutEffect, useRef } from "react";
-import {
-	Button,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	ErrorLine,
-	Modal,
-	Spinner,
-} from "./kit/kit.js";
+import { Button, Dialog, ErrorLine, Spinner } from "./primitives.web.ts";
 import { messages } from "./plugin.ts";
 
 export function KitConfirm({ title, text, act, danger = true, onConfirm, onClose, children, data }: ConfirmSheetProps) {
@@ -43,17 +33,19 @@ export function KitConfirm({ title, text, act, danger = true, onConfirm, onClose
 		});
 	};
 	return (
-		<Modal busy={action.pending} onClose={ended}>
-			<DialogContent className="font-sans sm:max-w-md" data-things-confirm="" showCloseButton={false} {...data}>
-				<DialogHeader>
-					<DialogTitle>{title}</DialogTitle>
-					<DialogDescription asChild>
+		<Dialog.Root busy={action.pending} onClose={ended}>
+			<Dialog.Content data-ui="controls" className="font-sans sm:max-w-md" data-things-confirm="" {...data}>
+				<Dialog.Header>
+					<Dialog.Title>{title}</Dialog.Title>
+					<Dialog.Description asChild>
 						<div className="wrap-anywhere">{text}</div>
-					</DialogDescription>
-				</DialogHeader>
+					</Dialog.Description>
+				</Dialog.Header>
+				{children || action.error ? <Dialog.Body>
 				{children}
 				<ErrorLine text={action.error} />
-				<DialogFooter>
+				</Dialog.Body> : null}
+				<Dialog.Footer>
 					<Button data-things-confirm-cancel="" disabled={action.pending} onClick={onClose} variant="secondary">
 						{t("cancel")}
 					</Button>
@@ -61,13 +53,13 @@ export function KitConfirm({ title, text, act, danger = true, onConfirm, onClose
 						data-things-confirm-go=""
 						disabled={action.pending}
 						onClick={go}
-						variant={danger ? "destructive" : "default"}
+						variant={danger ? "danger" : "primary"}
 					>
 						{action.pending ? <Spinner /> : null}
 						{act}
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Modal>
+				</Dialog.Footer>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }

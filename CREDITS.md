@@ -19,10 +19,11 @@
 | System Map | `plugins/systemmap` | [rcarmo/pi-roam-plugins](https://github.com/rcarmo/pi-roam-plugins) by Rui Carmo, changed and renamed | MIT (`LICENSE` in the folder) |
 | The reviewer's instructions and rules | `plugins/guardrails` | [pi-auto-permissions](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-auto-permissions) by Can Celik, changed | MIT (`LICENSE` in the folder) |
 | Components | `ui/src/components/ui`, built into each `kit/` | [shadcn/ui](https://ui.shadcn.com) | MIT |
-| Their behaviour | bundled in `kit/kit.js` and `plugins/primitives/radix.js` | [Radix Primitives](https://www.radix-ui.com/primitives), © WorkOS | MIT |
-| Icons | bundled in `kit/kit.js` | [Lucide](https://lucide.dev) | ISC |
+| Their behaviour | bundled in `plugins/primitives/radix.js` | [Radix Primitives](https://www.radix-ui.com/primitives), © WorkOS | MIT |
+| Search in a list | bundled in `plugins/primitives/radix.js` | [cmdk](https://cmdk.paco.me) | MIT |
+| Icons | bundled in each `drawn/icons.js` | [Lucide](https://lucide.dev) | ISC |
 | Class names | bundled in `kit/kit.js` | [class-variance-authority](https://cva.style), [cn](https://www.npmjs.com/package/cn) | Apache-2.0, MIT |
-| Styles | `kit/kit.css` | [Tailwind CSS](https://tailwindcss.com), [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css) | MIT |
+| Styles | each `drawn/layout.css` | [Tailwind CSS](https://tailwindcss.com), [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css) | MIT |
 | Geist, Geist Mono | `plugins/pierre-theme/fonts` | [Vercel](https://vercel.com/font), packed by [Fontsource](https://fontsource.org) | OFL 1.1 (`fonts/OFL.txt`) |
 | Claude relay's server and test set-up | parts of `plugins/claude-relay/server.ts` and `test/relay.test.ts` follow its `plugins/claude-code` | [HazAT/pi-roam-plugins](https://github.com/HazAT/pi-roam-plugins) by Daniel Griesser | MIT |
 | Claude's mark | `plugins/claude-relay/claude-mark.tsx`, `plugins/subscriptions/claude-mark.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0 |

@@ -1,7 +1,7 @@
 import { useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useId } from "react";
 import { type SubscriptionAccount, Subscriptions } from "./contract.ts";
-import { ErrorLine, Switch } from "./kit/kit.js";
+import { ErrorLine, Switch } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { paysPastLimits } from "./next-account.ts";
 import { showCreditsOff } from "./usage-data.ts";

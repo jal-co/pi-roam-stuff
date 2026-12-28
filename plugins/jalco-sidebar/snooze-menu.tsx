@@ -1,19 +1,7 @@
 // The snooze times under a row's clock button, the longer lists as submenus.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import {
-	Button,
-	ClockIcon,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuPortal,
-	DropdownMenuSeparator,
-	DropdownMenuShortcut,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
-	DropdownMenuTrigger,
-	Menu,
-} from "./kit/kit.js";
+import { ClockIcon } from "./drawn/icons.js";
+import { Button, Menu } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { Time } from "./presets.ts";
 import { type Choice, useSnoozeChoices } from "./snooze-choices.ts";
@@ -34,18 +22,18 @@ export function SnoozeMenu({
 }) {
 	const { t } = useMessages(messages);
 	return (
-		<Menu modal={false}>
+		<Menu.Root modal={false}>
 			<Tip label={t("snoozeIt")}>
-				<DropdownMenuTrigger asChild>
-					<Button aria-label={t("snoozeNow", name)} disabled={busy} size="icon-xs" variant="ghost">
+				<Menu.Trigger asChild>
+					<Button aria-label={t("snoozeNow", name)} disabled={busy} iconOnly size="tiny" variant="ghost">
 						<ClockIcon />
 					</Button>
-				</DropdownMenuTrigger>
+				</Menu.Trigger>
 			</Tip>
-			<DropdownMenuContent align="end" className="w-56" data-threads-presets="">
+			<Menu.Content data-ui="threads" align="end" className="w-56" data-threads-presets="">
 				<TopChoices choose={choose} custom={custom} />
-			</DropdownMenuContent>
-		</Menu>
+			</Menu.Content>
+		</Menu.Root>
 	);
 }
 
@@ -56,10 +44,10 @@ function TopChoices({ choose, custom }: Choose & { readonly custom: () => void }
 	return (
 		<>
 			<Choices choices={quick} choose={choose} />
-			<DropdownMenuSeparator />
+			<Menu.Separator />
 			<Choices choices={drill} choose={choose} />
-			<DropdownMenuSeparator />
-			<DropdownMenuItem onSelect={custom}>{t("custom")}</DropdownMenuItem>
+			<Menu.Separator />
+			<Menu.Item onSelect={custom}>{t("custom")}</Menu.Item>
 		</>
 	);
 }
@@ -67,21 +55,21 @@ function TopChoices({ choose, custom }: Choose & { readonly custom: () => void }
 function Choices({ choices, choose }: Choose & { readonly choices: readonly Choice[] }) {
 	return choices.map((choice) =>
 		"choices" in choice ? (
-			<DropdownMenuSub key={choice.label}>
-				<DropdownMenuSubTrigger>{choice.label}</DropdownMenuSubTrigger>
-				<DropdownMenuPortal>
-					<DropdownMenuSubContent className="max-h-80 overflow-y-auto" data-threads-submenu={choice.label}>
+			<Menu.Sub key={choice.label}>
+				<Menu.SubTrigger>{choice.label}</Menu.SubTrigger>
+				<>
+					<Menu.SubContent data-ui="threads" className="max-h-80 overflow-y-auto" data-threads-submenu={choice.label}>
 						<Choices choices={choice.choices} choose={choose} />
-					</DropdownMenuSubContent>
-				</DropdownMenuPortal>
-			</DropdownMenuSub>
+					</Menu.SubContent>
+				</>
+			</Menu.Sub>
 		) : (
-			<DropdownMenuItem key={choice.label} onSelect={() => choose(choice.time)}>
+			<Menu.Item key={choice.label} onSelect={() => choose(choice.time)}>
 				{choice.label}
 				{choice.detail === undefined ? null : (
-					<DropdownMenuShortcut className="tracking-normal">{choice.detail}</DropdownMenuShortcut>
+					<Menu.Shortcut className="tracking-normal">{choice.detail}</Menu.Shortcut>
 				)}
-			</DropdownMenuItem>
+			</Menu.Item>
 		),
 	);
 }

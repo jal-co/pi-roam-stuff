@@ -6,7 +6,7 @@ import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { type CardCall, type ItemCall, StepsPane, toolCard, useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useRef, useState } from "react";
-import { Button } from "./kit/kit.js";
+import { Button } from "./primitives.web.ts";
 import { Acts, Body, Line } from "./line.tsx";
 import { type Kind, read, sentOf } from "./parse.ts";
 import { FOLLOW_UP, REPORT, SEND } from "./tools.ts";
@@ -67,11 +67,11 @@ function SentLine(props: { readonly call: ItemCall; readonly word: string; reado
 		if (conversation && step) side?.open(StepsPane, { conversation: conversation as ConversationKey, run: step, step });
 	};
 	return (
-		<div ref={line} data-ui="kit" data-agent-line="sent">
+		<div ref={line} data-ui="messages" data-agent-line="sent">
 			<Line sent tone="quiet" word={word} name={name} summary={summary} open={open} onOpen={setOpen}>
 				<Body text={`${text || "No note."}${cut ? "…" : ""}`} />
 				<Acts session={session}>
-					{cut && side && step ? <Button size="xs" variant="ghost" onClick={whole}>Full message</Button> : null}
+					{cut && side && step ? <Button size="tiny" variant="ghost" onClick={whole}>Full message</Button> : null}
 				</Acts>
 			</Line>
 		</div>

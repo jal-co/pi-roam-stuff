@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { allow, constant, type SessionId } from "@earendil-works/pi-roam/v1";
@@ -6,7 +6,7 @@ import { ids, ROOT_CONVERSATION } from "@earendil-works/pi-roam/v1/testing";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { useCommandKeys, useHeld, useHostedRoute } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { TimingPane, timingPaneRoute } from "../contract.web.ts";
 import { SessionTiming, type TimingPage } from "../own.ts";
 import { CloseTimingCommand, TimingSidePane } from "../web.tsx";
@@ -45,7 +45,7 @@ it("uses each Timing session's initial counter as a baseline, then closes matchi
 	const other = closeTabFixture(TimingPane.part);
 	const primarySeq = settable<number>(6);
 	const otherSeq = settable<number>(42);
-	const page = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	const page = await componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 	await prefer(page, KEYS, { [CloseTimingCommand.id]: { add: ["alt+shift+q"] } });
 	const serve = (id: SessionId, seq: typeof primarySeq) =>
 		standInForSession(page, id, [SessionTiming], (host) =>

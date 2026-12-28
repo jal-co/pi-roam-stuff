@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "re
 import { highlightShadowTextNodes } from "./document-search.ts";
 import { sanitizeCssForShadowSheet, sanitizeRenderedSubtree } from "./dom-sanitize.ts";
 import { Frame } from "./frame.tsx";
-import { Button, DropdownMenuCheckboxItem } from "./kit/kit.js";
+import { Button, Menu } from "./primitives.web.ts";
 import { fetchViewedBytes, type PackageCounts, readPackageCounts, useOfficeLoader } from "./loading.ts";
 import { messages } from "./messages.ts";
 import { Find, MoreMenu, Toolbar, Zoom } from "./toolbar.tsx";
@@ -173,15 +173,15 @@ export function OfficeDocumentViewer({ file, onStatus }: FileViewerProps) {
 					<>
 						<Find found={t("searchMatches", matches)} onChange={setQuery} value={query} />
 						<MoreMenu>
-							<DropdownMenuCheckboxItem checked={continuous} onCheckedChange={setContinuous}>
+							<Menu.CheckboxItem checked={continuous} onCheckedChange={setContinuous}>
 								{t("toggleContinuous")}
-							</DropdownMenuCheckboxItem>
-							<DropdownMenuCheckboxItem checked={showChanges} onCheckedChange={setShowChanges}>
+							</Menu.CheckboxItem>
+							<Menu.CheckboxItem checked={showChanges} onCheckedChange={setShowChanges}>
 								{t("toggleChanges")}
-							</DropdownMenuCheckboxItem>
-							<DropdownMenuCheckboxItem checked={showComments} onCheckedChange={setShowComments}>
+							</Menu.CheckboxItem>
+							<Menu.CheckboxItem checked={showComments} onCheckedChange={setShowComments}>
 								{t("toggleComments")}
-							</DropdownMenuCheckboxItem>
+							</Menu.CheckboxItem>
 						</MoreMenu>
 					</>
 				}
@@ -191,7 +191,7 @@ export function OfficeDocumentViewer({ file, onStatus }: FileViewerProps) {
 					<Button
 						aria-pressed={chosen === undefined}
 						onClick={() => setChosen(undefined)}
-						size="sm"
+						size="small"
 						title={t("zoomFitLabel")}
 						variant={chosen === undefined ? "secondary" : "ghost"}
 					>

@@ -1,22 +1,8 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useRef } from "react";
-import {
-	Button,
-	cn,
-	DropdownMenuContent,
-	DropdownMenuTrigger,
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-	InputGroupText,
-	Menu,
-	MinusIcon,
-	MoreHorizontalIcon,
-	PlusIcon,
-	SearchIcon,
-	XIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { MinusIcon, MoreHorizontalIcon, PlusIcon, SearchIcon, XIcon } from "./drawn/icons.js";
+import { Button, Input, InputGroup, Menu } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 /** The one row of controls over a file. `note` gives way first when the pane is narrow. */
@@ -58,11 +44,11 @@ export function Find({
 		input.current?.focus();
 	};
 	return (
-		<InputGroup className="h-7 min-w-24 flex-1 @lg:max-w-56">
-			<InputGroupAddon>
+		<InputGroup.Root className="h-7 min-w-24 flex-1 @lg:max-w-56">
+			<InputGroup.Addon>
 				<SearchIcon className="size-3.5" />
-			</InputGroupAddon>
-			<InputGroupInput
+			</InputGroup.Addon>
+			<Input
 				aria-label={t("searchPlaceholder")}
 				onChange={(event) => onChange(event.target.value)}
 				onKeyDown={(event) => {
@@ -77,18 +63,18 @@ export function Find({
 				value={value}
 			/>
 			{value ? (
-				<InputGroupAddon align="inline-end">
+				<InputGroup.Addon align="end">
 					{found ? (
-						<InputGroupText aria-live="polite" className="text-xs whitespace-nowrap tabular-nums" role="status">
+						<span aria-live="polite" className="text-xs whitespace-nowrap tabular-nums" role="status">
 							{found}
-						</InputGroupText>
+						</span>
 					) : null}
-					<InputGroupButton aria-label={t("clearSearch")} onClick={clear} size="icon-xs" title={t("clearSearch")}>
+					<Button variant="ghost" aria-label={t("clearSearch")} onClick={clear} iconOnly size="tiny" title={t("clearSearch")}>
 						<XIcon />
-					</InputGroupButton>
-				</InputGroupAddon>
+					</Button>
+				</InputGroup.Addon>
 			) : null}
-		</InputGroup>
+		</InputGroup.Root>
 	);
 }
 
@@ -116,7 +102,7 @@ export function Zoom({
 				aria-label={t("zoomOut")}
 				disabled={scale <= min}
 				onClick={() => step(1 / ZOOM_STEP)}
-				size="icon-sm"
+				iconOnly size="small"
 				title={t("zoomOut")}
 				variant="ghost"
 			>
@@ -124,9 +110,9 @@ export function Zoom({
 			</Button>
 			<Button
 				aria-label={t("zoomResetLabel", Math.round(scale * 100))}
-				className={cn("w-12 px-0 text-muted-foreground tabular-nums", children && "hidden @xs:inline-flex")}
+				className={cn("w-12 px-0 text-muted-foreground tabular-nums", Boolean(children) && "hidden @xs:inline-flex")}
 				onClick={() => onChange(1)}
-				size="sm"
+				size="small"
 				title={t("zoomReset")}
 				variant="ghost"
 			>
@@ -136,7 +122,7 @@ export function Zoom({
 				aria-label={t("zoomIn")}
 				disabled={scale >= max}
 				onClick={() => step(ZOOM_STEP)}
-				size="icon-sm"
+				iconOnly size="small"
 				title={t("zoomIn")}
 				variant="ghost"
 			>
@@ -151,15 +137,15 @@ export function Zoom({
 export function MoreMenu({ children }: { readonly children: ReactNode }) {
 	const { t } = useMessages(messages);
 	return (
-		<Menu>
-			<DropdownMenuTrigger asChild>
-				<Button aria-label={t("more")} size="icon-sm" title={t("more")} variant="ghost">
+		<Menu.Root>
+			<Menu.Trigger asChild>
+				<Button aria-label={t("more")} iconOnly size="small" title={t("more")} variant="ghost">
 					<MoreHorizontalIcon />
 				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-48 font-sans">
+			</Menu.Trigger>
+			<Menu.Content data-ui="office" align="end" className="w-48 font-sans">
 				{children}
-			</DropdownMenuContent>
-		</Menu>
+			</Menu.Content>
+		</Menu.Root>
 	);
 }

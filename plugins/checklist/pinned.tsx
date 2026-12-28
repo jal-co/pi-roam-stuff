@@ -4,7 +4,8 @@ import { idOf, type SessionId } from "@earendil-works/pi-roam/v1";
 import { useMessages, useThing, useThings } from "@earendil-works/pi-roam/v1/web";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type PlanId, PlanKind } from "./contract.ts";
-import { ChevronDownIcon, PopoverContent, PopoverTrigger, Popup } from "./kit/kit.js";
+import { ChevronDownIcon } from "./drawn/icons.js";
+import { Popover } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { Mark, Rows } from "./rows.tsx";
 import { stepLabel } from "./step-label.ts";
@@ -47,9 +48,9 @@ function Pinned({
 	if (step === undefined) return null;
 	const progress = t("doneOf", steps.filter(({ status }) => status === "done").length, steps.length);
 	return (
-		<div data-checklist-pinned="" data-ui="kit">
-			<Popup>
-				<PopoverTrigger
+		<div data-checklist-pinned="" data-ui="checklist">
+			<Popover.Root>
+				<Popover.Trigger
 					className="group/pinned flex min-h-7 w-full min-w-0 items-center gap-2 rounded-md px-2 text-start font-sans text-xs text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground pointer-coarse:min-h-11"
 					title={t("showAll")}
 				>
@@ -60,17 +61,18 @@ function Pinned({
 						aria-hidden
 						className="size-3.5 flex-none rotate-180 transition-[rotate] duration-150 ease-out group-data-[state=open]/pinned:rotate-0"
 					/>
-				</PopoverTrigger>
-				<PopoverContent
+				</Popover.Trigger>
+				<Popover.Content
+					data-ui="checklist"
 					align="start"
 					aria-label={t("cardTitle")}
-					className="max-h-[min(24rem,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) overflow-y-auto overscroll-contain p-3 font-sans"
+					className="max-h-[min(24rem,var(--available-height))] w-(--trigger-width) overflow-y-auto overscroll-contain p-3 font-sans"
 					collisionPadding={8}
 					side="top"
 				>
 					<Rows steps={steps} working={working} />
-				</PopoverContent>
-			</Popup>
+				</Popover.Content>
+			</Popover.Root>
 		</div>
 	);
 }

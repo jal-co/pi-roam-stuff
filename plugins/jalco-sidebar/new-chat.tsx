@@ -16,10 +16,10 @@ import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/p
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { ActionError } from "./action-error.tsx";
 import { type Checkout, Projects, SessionRepos, SETTLED } from "./contract.ts";
-import { cn, PlusIcon, SidebarMenuAction, Spinner } from "./kit/kit.js";
+import { PlusIcon } from "./drawn/icons.js";
+import { Rail, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { RepoName } from "./repos.tsx";
-import styles from "./threads.module.css";
 import { Tip } from "./tip.tsx";
 
 type Row = SelectionRow<WorkspaceId>;
@@ -130,16 +130,16 @@ function Plus({
 }) {
 	return (
 		<Tip label={label}>
-			<SidebarMenuAction
+			<Rail.Action
 				aria-busy={busy}
 				aria-label={label}
-				className={cn("text-muted-foreground", styles.plus)}
+				className="text-muted-foreground"
 				data-threads-new=""
 				onClick={onPress}
 				type="button"
 			>
 				{busy ? <Spinner /> : <PlusIcon />}
-			</SidebarMenuAction>
+			</Rail.Action>
 		</Tip>
 	);
 }

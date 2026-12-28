@@ -12,7 +12,7 @@ import {
 	TerminalDropPastePreference,
 	TimingPanePreference,
 } from "./contract.ts";
-import { ErrorLine } from "./kit/kit.js";
+import { ErrorLine } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { useWantedRow } from "./preferences-link.ts";
 
@@ -33,7 +33,7 @@ function rowOf(preference: Preference<boolean>) {
 					onChange={(next) => void action.run((ctx) => setEnabled(next, ctx))}
 				/>
 				{action.error === undefined ? null : (
-					<li data-ui="kit">
+					<li data-ui="powertoys">
 						<ErrorLine text={action.error} />
 					</li>
 				)}

@@ -23,14 +23,8 @@ import { useEndings } from "./endings.ts";
 import { giveBack, snooze } from "./filing.ts";
 import { filingOf, type Group } from "./grouping.ts";
 import { ClockIcon, ServerIcon } from "./icons.tsx";
-import {
-	Button,
-	SidebarMenuButton,
-	SidebarMenuItem,
-	SidebarMenuSubButton,
-	SidebarMenuSubItem,
-	Undo2Icon,
-} from "./kit/kit.js";
+import { Undo2Icon } from "./drawn/icons.js";
+import { Button, Rail } from "./primitives.web.ts";
 import { leadingEmoji } from "./leading-emoji.ts";
 import { heldMarks } from "./marks-held.ts";
 import { messages } from "./messages.ts";
@@ -100,18 +94,16 @@ export const SessionRow = memo(function SessionRow({
 			</div>
 		</div>
 	);
-	const shape = "grid h-auto grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5";
-	const Item = nested ? SidebarMenuSubItem : SidebarMenuItem;
-	const Line = nested ? SidebarMenuSubButton : SidebarMenuButton;
+	const layout = "grid h-auto grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5";
 	return (
-		<Item>
+		<Rail.Item>
 			<SessionCard machines={machines} name={row.name} session={row.row} state={state}>
-				<Line asChild className={`${shape} min-h-8 py-1`} isActive={selected}>
+				<Rail.Row asChild className={`${layout} min-h-8 py-1`} active={selected}>
 					{line}
-				</Line>
+				</Rail.Row>
 			</SessionCard>
 			<ActionError action={action} />
-		</Item>
+		</Rail.Item>
 	);
 });
 
@@ -152,10 +144,10 @@ function Quick({ row, railRow, group, busy, run }: QuickProps) {
 			<Button
 				disabled={busy}
 				onClick={() => run((ctx) => giveBack(heldMarks(), session, Date.now(), ctx))}
-				size="xs"
+				size="tiny"
 				variant="ghost"
 			>
-				<Undo2Icon data-icon="inline-start" />
+				<Undo2Icon />
 				{t("wake")}
 			</Button>
 		);
@@ -175,7 +167,7 @@ function Quick({ row, railRow, group, busy, run }: QuickProps) {
 								aria-label={t("endNow", text(title), row.name)}
 								disabled={busy}
 								onClick={() => run((ctx) => end(railRow, ctx, links))}
-								size="icon-xs"
+								iconOnly size="tiny"
 								variant="ghost"
 							>
 								{Icon ? <Icon /> : null}

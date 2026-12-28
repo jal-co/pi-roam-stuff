@@ -18,7 +18,7 @@ import { firstOffered, useSessionModels } from "@earendil-works/pi-roam/v1/web/p
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useId } from "react";
 import { HomePageApp } from "./contract.ts";
-import { ErrorLine, Switch } from "./kit/kit.js";
+import { ErrorLine, Switch } from "./primitives.web.ts";
 import { Heading, ROW } from "./rows.tsx";
 
 const SETTINGS = { kind: "settings" } as const;

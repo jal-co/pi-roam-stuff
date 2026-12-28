@@ -1,4 +1,4 @@
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { allow, constant, type KindName } from "@earendil-works/pi-roam/v1";
@@ -11,7 +11,7 @@ import { openModalRoute, PageRoot } from "@earendil-works/pi-roam/v1/web/kit";
 import { waitFor } from "@testing-library/dom";
 import { selectFeaturedAccount } from "../active-chat.tsx";
 import { type CreditsOffMark, RailPanelPreference, type SubscriptionAccount, Subscriptions } from "../contract.ts";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { prefer, standInFor } from "./stand-ins.ts";
 
 const copilotId = ids.thing("copilot", ModelProvider);
@@ -92,7 +92,7 @@ async function startPage(
 			"layout",
 			"coding",
 		],
-		facets: [{ name: "jalco.kit", facet: kitWeb }],
+		facets: [{ name: "jalco.primitives", facet: primitivesWeb }],
 		viewport,
 	});
 	await prefer(page, RailPanelPreference, true);

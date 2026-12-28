@@ -6,7 +6,8 @@ import { assignRouteColors, TYPE_COLORS } from "./colors.ts";
 import type { CacheRebillEvent, UsageReport } from "./contract.ts";
 import type { UsageMetric } from "./contract.web.ts";
 import { DayChart } from "./day-chart.tsx";
-import { Button, cn, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { Button, Empty } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { cost, dayLabel, exact, percent, routeOf, scaleFor, shareOf, tokens, when } from "./numbers.ts";
 
@@ -19,12 +20,11 @@ export function UsageReportView({ report, metric }: { readonly report: UsageRepo
 	const { t } = useMessages(messages);
 	if (report.totals.batches === 0)
 		return (
-			<Empty data-usage-empty="">
-				<EmptyHeader>
-					<EmptyTitle>{t("emptyTitle")}</EmptyTitle>
-					<EmptyDescription>{t("emptyNote")}</EmptyDescription>
-				</EmptyHeader>
-			</Empty>
+			<Empty.Root data-usage-empty="">
+					<Empty.Title>{t("emptyTitle")}</Empty.Title>
+					<Empty.Description>{t("emptyNote")}</Empty.Description>
+				
+			</Empty.Root>
 		);
 	return (
 		<div className="@container flex flex-col gap-3">
@@ -263,7 +263,7 @@ function MissesSection({ misses }: { readonly misses: readonly CacheRebillEvent[
 				</ul>
 			) : null}
 			{shown.length < misses.length ? (
-				<Button className="self-start" onClick={() => setAll(true)} size="sm" variant="outline">
+				<Button className="self-start" onClick={() => setAll(true)} size="small" variant="outline">
 					{t("showAll", misses.length)}
 				</Button>
 			) : null}

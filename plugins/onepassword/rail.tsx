@@ -5,7 +5,8 @@ import { plugin, useLinks, useMessages, useThings } from "@earendil-works/pi-roa
 import type { CodingRailRow, CodingRailSection } from "@earendil-works/pi-roam/v1/web/coding";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { SecretsKind } from "./contract.ts";
-import { KeyRoundIcon, SidebarMenuButton } from "./kit/kit.js";
+import { KeyRoundIcon } from "./drawn/icons.js";
+import { Rail } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { onePasswordPlugin } from "./plugin.ts";
 import styles from "./rail.module.css";
@@ -31,13 +32,13 @@ function LinkedEntry({ root, thing }: RailProps & { readonly thing: ThingId }) {
 function Entry({ href, shown }: { readonly href?: string; readonly shown: boolean }) {
 	const { t } = useMessages(messages);
 	return (
-		<div className="font-sans" data-ui="kit">
-			<SidebarMenuButton asChild isActive={shown}>
+		<div className="font-sans" data-ui="onepassword">
+			<Rail.Row asChild active={shown}>
 				<a aria-current={shown ? "page" : undefined} data-secrets-entry="" href={href}>
 					<KeyRoundIcon />
 					<span className="flex-1 truncate">{t("title")}</span>
 				</a>
-			</SidebarMenuButton>
+			</Rail.Row>
 		</div>
 	);
 }

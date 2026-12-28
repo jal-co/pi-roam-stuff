@@ -6,7 +6,7 @@ import type { CodingRailRow, CodingRailSection } from "@earendil-works/pi-roam/v
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { UsageKind } from "./contract.ts";
 import { UsageIcon } from "./icon.tsx";
-import { Button, SidebarMenuButton } from "./kit/kit.js";
+import { Button, Rail } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { usagePlugin } from "./plugin.ts";
 import styles from "./rail.module.css";
@@ -35,13 +35,13 @@ function UsageEntry() {
 	const { t } = useMessages(messages);
 	const page = usePage();
 	return (
-		<div className="font-sans" data-ui="kit">
-			<SidebarMenuButton asChild isActive={page?.shown === true}>
+		<div className="font-sans" data-ui="usage">
+			<Rail.Row asChild active={page?.shown === true}>
 				<a aria-current={page?.shown ? "page" : undefined} data-usage-entry="" href={page?.href}>
 					<UsageIcon />
 					<span className="flex-1 truncate">{t("title")}</span>
 				</a>
-			</SidebarMenuButton>
+			</Rail.Row>
 		</div>
 	);
 }
@@ -56,7 +56,7 @@ export function ToUsage({ onPress }: { readonly onPress: () => void }) {
 	const page = usePage();
 	if (page === undefined) return null;
 	return (
-		<Button asChild className="text-muted-foreground" size="icon-sm" variant="ghost">
+		<Button asChild className="text-muted-foreground" iconOnly size="small" variant="ghost">
 			<a aria-label={t("open")} data-usage-button="" href={page.href} onClick={onPress} title={t("open")}>
 				<UsageIcon />
 			</a>

@@ -6,19 +6,8 @@ import { useMemo, useState } from "react";
 import { filterAndSortGridRows } from "./csv-grid.ts";
 import { Cell, DataTable, Highlighted, RowNumber, useTableControls } from "./data-table.tsx";
 import { Frame, Nothing } from "./frame.tsx";
-import {
-	cn,
-	DropdownMenuCheckboxItem,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	PopoverContent,
-	PopoverTrigger,
-	Popup,
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { Menu, Popover, Tabs } from "./primitives.web.ts";
 import { fetchViewedBytes, triggerClientDownload, useOfficeLoader } from "./loading.ts";
 import { messages } from "./messages.ts";
 import { buildSheetModel, type SheetCellDisplay } from "./sheet-model.ts";
@@ -72,15 +61,15 @@ export function OfficeSpreadsheetViewer({ file, onStatus }: FileViewerProps) {
 					<>
 						<Find found={t("rows", rows.length)} onChange={changeQuery} value={query} />
 						<MoreMenu>
-							<DropdownMenuCheckboxItem checked={showFormulae} onCheckedChange={setShowFormulae}>
+							<Menu.CheckboxItem checked={showFormulae} onCheckedChange={setShowFormulae}>
 								{t("toggleFormulae")}
-							</DropdownMenuCheckboxItem>
-							<DropdownMenuCheckboxItem checked={showComments} onCheckedChange={setShowComments}>
+							</Menu.CheckboxItem>
+							<Menu.CheckboxItem checked={showComments} onCheckedChange={setShowComments}>
 								{t("toggleComments")}
-							</DropdownMenuCheckboxItem>
-							<DropdownMenuSeparator />
-							<DropdownMenuItem onSelect={() => save("csv")}>{t("exportCsv")}</DropdownMenuItem>
-							<DropdownMenuItem onSelect={() => save("json")}>{t("exportJson")}</DropdownMenuItem>
+							</Menu.CheckboxItem>
+							<Menu.Separator />
+							<Menu.Item onSelect={() => save("csv")}>{t("exportCsv")}</Menu.Item>
+							<Menu.Item onSelect={() => save("json")}>{t("exportJson")}</Menu.Item>
 						</MoreMenu>
 					</>
 				}
@@ -88,7 +77,7 @@ export function OfficeSpreadsheetViewer({ file, onStatus }: FileViewerProps) {
 			>
 				{null}
 			</Toolbar>
-			<Tabs
+			<Tabs.Root
 				className="min-h-0 flex-1 gap-0"
 				onValueChange={(name: string) => {
 					setSelected(name);
@@ -97,23 +86,23 @@ export function OfficeSpreadsheetViewer({ file, onStatus }: FileViewerProps) {
 				value={active}
 			>
 				<div className="order-1 shrink-0 overflow-x-auto border-t p-2">
-					<TabsList aria-label={t("workbookSheets")}>
+					<Tabs.List aria-label={t("workbookSheets")}>
 						{names.map((name, index) => {
 							const hidden = Boolean(workbook.Workbook?.Sheets?.[index]?.Hidden);
 							return (
-								<TabsTrigger
+								<Tabs.Trigger
 									aria-label={hidden ? t("hiddenSheet", name) : undefined}
 									className={cn("px-2.5", hidden && "italic")}
 									key={name}
 									value={name}
 								>
 									{name}
-								</TabsTrigger>
+								</Tabs.Trigger>
 							);
 						})}
-					</TabsList>
+					</Tabs.List>
 				</div>
-				<TabsContent className="flex min-h-0 flex-1 flex-col" value={active}>
+				<Tabs.Content className="flex min-h-0 flex-1 flex-col" value={active}>
 					{model.rowCount === 0 ? (
 						<Nothing text={t("emptySheet")} />
 					) : (
@@ -152,8 +141,8 @@ export function OfficeSpreadsheetViewer({ file, onStatus }: FileViewerProps) {
 							})}
 						</DataTable>
 					)}
-				</TabsContent>
-			</Tabs>
+				</Tabs.Content>
+			</Tabs.Root>
 		</Frame>
 	);
 }
@@ -184,14 +173,14 @@ function CellText({
 function CellComment({ text }: { readonly text: string }) {
 	const { t } = useMessages(messages);
 	return (
-		<Popup>
-			<PopoverTrigger
+		<Popover.Root>
+			<Popover.Trigger
 				aria-label={t("cellComment")}
 				className="relative ms-1.5 inline-block size-2 rounded-full bg-warning align-super outline-none after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-ring/50"
 			/>
-			<PopoverContent align="start" className="max-h-64 w-64 overflow-y-auto font-sans whitespace-pre-wrap">
+			<Popover.Content data-ui="office" align="start" className="max-h-64 w-64 overflow-y-auto font-sans whitespace-pre-wrap">
 				{text}
-			</PopoverContent>
-		</Popup>
+			</Popover.Content>
+		</Popover.Root>
 	);
 }

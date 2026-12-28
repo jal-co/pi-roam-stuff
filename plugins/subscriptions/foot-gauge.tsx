@@ -1,7 +1,7 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { SubscriptionAccount } from "./contract.ts";
 import { SubscriptionsIcon } from "./icon.tsx";
-import { Button } from "./kit/kit.js";
+import { Button } from "./primitives.web.ts";
 import { limitsOf, limitView, money, percent } from "./limits.ts";
 import { type LimitsActions, LimitsPopover } from "./limits-popover.tsx";
 import { messages } from "./messages.ts";
@@ -45,7 +45,7 @@ export function FootGauge({
 				aria-label={said}
 				className="text-sidebar-foreground"
 				data-subscriptions-foot-gauge={featured?.providerId ?? ""}
-				size="icon-sm"
+				iconOnly size="small"
 				title={said}
 				variant="ghost"
 			>

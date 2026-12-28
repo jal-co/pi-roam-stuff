@@ -4,18 +4,9 @@ import { type Access, useAction, useMessages, useThings, useWatch } from "@earen
 import { useRef } from "react";
 import { AccountRow } from "./account-row.tsx";
 import { MAX_ACCOUNTS, type RelayModels } from "./contract.ts";
-import {
-	Button,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-	ErrorLine,
-	ItemGroup,
-	Menu,
-	PlusIcon,
-	portalRoot,
-	useNow,
-} from "./kit/kit.js";
+import { PlusIcon } from "./drawn/icons.js";
+import { useNow } from "./use-now.ts";
+import { Button, ErrorLine, Item, Menu } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { standing } from "./standing.ts";
 
@@ -48,7 +39,7 @@ export function AccountList({ editing, workspace }: { readonly editing: Editing;
 		return next.toSpliced(to, 0, order[from]!);
 	};
 	return (
-		<div data-ui="kit">
+		<div data-ui="relay">
 			<section aria-busy={action.pending} className="mb-8 flex flex-col gap-3 font-sans" data-relay-accounts="">
 				<div className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-1.5">
 					<h3 className="text-sm font-medium text-muted-foreground">{t("accounts")}</h3>
@@ -58,34 +49,34 @@ export function AccountList({ editing, workspace }: { readonly editing: Editing;
 								onClick={() => {
 									if (!action.pending) void action.run((ctx) => editing.checkAccounts({}, ctx));
 								}}
-								size="sm"
+								size="small"
 								variant="ghost"
 							>
 								{t("check")}
 							</Button>
 						)}
-						<Menu>
-							<DropdownMenuTrigger asChild>
-								<Button ref={add} disabled={order.length >= MAX_ACCOUNTS} size="sm" variant="outline">
+						<Menu.Root>
+							<Menu.Trigger asChild>
+								<Button ref={add} disabled={order.length >= MAX_ACCOUNTS} size="small" variant="outline">
 									<PlusIcon aria-hidden="true" />
 									{t("add")}
 								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end" container={portalRoot()}>
-								{left.length === 0 ? <DropdownMenuItem disabled>{t("allAdded")}</DropdownMenuItem> : null}
+							</Menu.Trigger>
+							<Menu.Content data-ui="relay" align="end">
+								{left.length === 0 ? <Menu.Item disabled>{t("allAdded")}</Menu.Item> : null}
 								{left.map(({ id, name }) => (
-									<DropdownMenuItem key={id} onSelect={() => set([...order, id])}>
+									<Menu.Item key={id} onSelect={() => set([...order, id])}>
 										<span className="truncate">{name}</span>
-									</DropdownMenuItem>
+									</Menu.Item>
 								))}
-							</DropdownMenuContent>
-						</Menu>
+							</Menu.Content>
+						</Menu.Root>
 					</div>
 				</div>
 				{accounts.length === 0 ? (
 					<p className="px-1.5 text-sm">{t("empty")}</p>
 				) : (
-					<ItemGroup className="gap-2">
+					<Item.Group className="gap-2">
 						{accounts.map((account, index) => (
 							<AccountRow
 								account={account}
@@ -102,7 +93,7 @@ export function AccountList({ editing, workspace }: { readonly editing: Editing;
 								up={index === 0 ? undefined : () => set(moved(index, index - 1))}
 							/>
 						))}
-					</ItemGroup>
+					</Item.Group>
 				)}
 				<ErrorLine text={action.error} />
 				<p className="px-1.5 text-sm text-muted-foreground">{t("about")}</p>

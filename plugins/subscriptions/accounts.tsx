@@ -1,6 +1,6 @@
 import { useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { AccountDetails } from "./account-details.tsx";
-import { ErrorLine, Loading } from "./kit/kit.js";
+import { ErrorLine, Loading } from "./primitives.web.ts";
 import { timestamp } from "./limits.ts";
 import { messages } from "./messages.ts";
 import { RefreshButton } from "./refresh-button.tsx";

@@ -4,6 +4,7 @@ import { BuildIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { CompactionSettingsForm, SETTINGS_READ } from "./compaction-settings.tsx";
 import { CompactionSettingsKind } from "./contract.ts";
 import { messages } from "./messages.ts";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	thingPage(self, CompactionSettingsKind, {

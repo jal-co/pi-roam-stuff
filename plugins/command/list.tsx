@@ -3,10 +3,9 @@
 // a mouse on the selected row.
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import {
-	Button, cn, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger, Empty, EmptyDescription, EmptyHeader, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Item,
-	ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle, Kbd, KbdGroup, Menu, MessageSquareIcon, MoreHorizontalIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { MessageSquareIcon, MoreHorizontalIcon } from "./drawn/icons.js";
+import { Button, Empty, Input, InputGroup, Item, Kbd, Menu } from "./primitives.web.ts";
 
 export type Row = {
 	readonly key: string;
@@ -126,11 +125,10 @@ export function List({
 	return (
 		<div ref={root} className="flex flex-1 flex-col">
 			{rows.length === 0 && empty && (
-				<Empty>
-					<EmptyHeader>
-						<EmptyDescription>{empty}</EmptyDescription>
-					</EmptyHeader>
-				</Empty>
+				<Empty.Root>
+						<Empty.Description>{empty}</Empty.Description>
+					
+				</Empty.Root>
 			)}
 			{shown.map((section) => (
 				<section key={section.key ?? section.title} aria-label={section.title} className="mt-4 first:mt-2">
@@ -155,9 +153,9 @@ export function List({
 			<div className="sticky bottom-0 mt-auto hidden flex-wrap items-center gap-x-4 gap-y-2 bg-background px-2.5 py-3 text-xs text-muted-foreground md:pointer-fine:flex" aria-hidden>
 				{legend.map(([key, label]) => (
 					<span key={key} className="inline-flex items-center gap-1.5">
-						<KbdGroup>
+						<span className="inline-flex items-center gap-1">
 							{key.split(" ").map((each) => <Kbd key={each}>{each}</Kbd>)}
-						</KbdGroup>
+						</span>
 						{label}
 					</span>
 				))}
@@ -191,21 +189,21 @@ function ListRow({
 	const [text, setText] = useState("");
 	const facts = row.facts.filter(Boolean);
 	return (
-		<Item
+		<Item.Root
 			asChild
-			size="xs"
+			size="small"
 			className={cn("relative grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-0 @xl:grid-cols-[auto_minmax(0,1fr)_auto_auto]", on && "pointer-fine:bg-muted/60")}
 			data-row={row.key}
 			onPointerMove={on ? undefined : onSelect}
 			onFocus={onSelect}
 		>
 			<li>
-				<ItemMedia>
+				<Item.Media>
 					<span aria-hidden className={cn("mt-1 size-2 rounded-full", DOTS[row.dot])} />
-				</ItemMedia>
-				<ItemContent className="min-w-0">
+				</Item.Media>
+				<Item.Content className="min-w-0">
 					{/* The title's press covers the row. */}
-					<ItemTitle className="block w-full truncate">
+					<Item.Title className="block w-full truncate">
 						{row.open === undefined ? (
 							row.title
 						) : "href" in row.open ? (
@@ -213,25 +211,25 @@ function ListRow({
 						) : (
 							<button data-open="" type="button" className={OPEN} onClick={row.open.run}>{row.title}</button>
 						)}
-					</ItemTitle>
-					{facts.length > 0 && <ItemDescription className="line-clamp-1 tabular-nums">{facts.join(" · ")}</ItemDescription>}
-				</ItemContent>
+					</Item.Title>
+					{facts.length > 0 && <Item.Description className="line-clamp-1 tabular-nums">{facts.join(" · ")}</Item.Description>}
+				</Item.Content>
 				<div className="col-start-2 row-start-2 flex min-w-0 gap-3 text-xs text-muted-foreground tabular-nums @xl:col-start-3 @xl:row-start-1 @xl:max-w-64">
 					{row.end.filter(Boolean).map((each) => <span key={each} className="truncate last:shrink-0">{each}</span>)}
 				</div>
 				{/* One width, so what stands before it lines up from row to row. */}
-				<ItemActions className={cn("relative z-10 col-start-3 row-span-2 row-start-1 justify-end gap-1 @xl:col-start-4 @xl:row-span-1 @xl:min-w-26", !on && "pointer-fine:opacity-0 focus-within:opacity-100 has-aria-expanded:opacity-100")}>
-					{row.open && "run" in row.open && <Button size="sm" variant="outline" onClick={row.open.run}>{row.open.button ?? "Launch"}</Button>}
+				<Item.Actions className={cn("relative z-10 col-start-3 row-span-2 row-start-1 justify-end gap-1 @xl:col-start-4 @xl:row-span-1 @xl:min-w-26", !on && "pointer-fine:opacity-0 focus-within:opacity-100 has-aria-expanded:opacity-100")}>
+					{row.open && "run" in row.open && <Button size="small" variant="outline" onClick={row.open.run}>{row.open.button ?? "Launch"}</Button>}
 					{row.acts.map((act) =>
 						act.quick ? (
-							<Button key={act.key} size="icon-sm" variant="ghost" aria-label={`${act.label} ${row.title}`} onClick={() => doAct(act)}>
+							<Button key={act.key} iconOnly size="small" variant="ghost" aria-label={`${act.label} ${row.title}`} onClick={() => doAct(act)}>
 								{act.quick}
 							</Button>
 						) : null,
 					)}
-					{row.reply && <Button size="icon-sm" variant="ghost" aria-label={`Message ${row.title}`} onClick={() => onReply(!replying)}><MessageSquareIcon /></Button>}
+					{row.reply && <Button iconOnly size="small" variant="ghost" aria-label={`Message ${row.title}`} onClick={() => onReply(!replying)}><MessageSquareIcon /></Button>}
 					{(row.open || row.reply || row.acts.length > 0) && <RowMenu row={row} onReply={() => onReply(true)} />}
-				</ItemActions>
+				</Item.Actions>
 				{replying && row.reply && (
 					<form
 						className="relative z-10 col-span-full col-start-2 pt-2 pb-1"
@@ -243,8 +241,8 @@ function ListRow({
 							onReply(false);
 						}}
 					>
-						<InputGroup>
-							<InputGroupInput
+						<InputGroup.Root>
+							<Input
 								autoFocus
 								aria-label={`Message ${row.title}`}
 								placeholder="Message…"
@@ -252,14 +250,14 @@ function ListRow({
 								onChange={(event) => setText(event.target.value)}
 								onKeyDown={(event) => event.key === "Escape" && onReply(false)}
 							/>
-							<InputGroupAddon align="inline-end">
-								<InputGroupButton type="submit" variant="default" disabled={text.trim() === ""}>Send</InputGroupButton>
-							</InputGroupAddon>
-						</InputGroup>
+							<InputGroup.Addon align="end">
+								<Button size="tiny" type="submit" disabled={text.trim() === ""}>Send</Button>
+							</InputGroup.Addon>
+						</InputGroup.Root>
 					</form>
 				)}
 			</li>
-		</Item>
+		</Item.Root>
 	);
 }
 
@@ -269,41 +267,41 @@ function RowMenu({ row, onReply }: { readonly row: Row; readonly onReply: () => 
 	const plain = row.acts.filter((act) => !act.danger);
 	const danger = row.acts.filter((act) => act.danger);
 	const item = (act: Act) => (
-		<DropdownMenuItem key={act.key} variant={act.danger ? "destructive" : "default"} onSelect={() => doAct(act)}>
+		<Menu.Item key={act.key} variant={act.danger ? "danger" : undefined} onSelect={() => doAct(act)}>
 			{act.label}
-			<DropdownMenuShortcut className="pointer-coarse:hidden">{act.key}</DropdownMenuShortcut>
-		</DropdownMenuItem>
+			<Menu.Shortcut className="pointer-coarse:hidden">{act.key}</Menu.Shortcut>
+		</Menu.Item>
 	);
 	const first = open && (
 		<>
 			{open.label[0]!.toUpperCase() + open.label.slice(1)}
-			<DropdownMenuShortcut className="pointer-coarse:hidden">enter</DropdownMenuShortcut>
+			<Menu.Shortcut className="pointer-coarse:hidden">enter</Menu.Shortcut>
 		</>
 	);
 	return (
-		<Menu modal={false}>
-			<DropdownMenuTrigger asChild>
-				<Button size="icon-sm" variant="ghost" aria-label={`More for ${row.title}`}><MoreHorizontalIcon /></Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-52 font-sans">
+		<Menu.Root modal={false}>
+			<Menu.Trigger asChild>
+				<Button iconOnly size="small" variant="ghost" aria-label={`More for ${row.title}`}><MoreHorizontalIcon /></Button>
+			</Menu.Trigger>
+			<Menu.Content data-ui="command" align="end" className="w-52 font-sans">
 				{open && (
 					"href" in open ? (
-						<DropdownMenuItem asChild><a href={open.href}>{first}</a></DropdownMenuItem>
+						<Menu.Item asChild><a href={open.href}>{first}</a></Menu.Item>
 					) : (
-						<DropdownMenuItem onSelect={open.run}>{first}</DropdownMenuItem>
+						<Menu.Item onSelect={open.run}>{first}</Menu.Item>
 					)
 				)}
 				{row.reply && (
-					<DropdownMenuItem onSelect={onReply}>
+					<Menu.Item onSelect={onReply}>
 						Message…
-						<DropdownMenuShortcut className="pointer-coarse:hidden">s</DropdownMenuShortcut>
-					</DropdownMenuItem>
+						<Menu.Shortcut className="pointer-coarse:hidden">s</Menu.Shortcut>
+					</Menu.Item>
 				)}
 				{plain.map(item)}
-				{danger.length > 0 && (open || row.reply || plain.length > 0) && <DropdownMenuSeparator />}
+				{danger.length > 0 && (open || row.reply || plain.length > 0) && <Menu.Separator />}
 				{danger.map(item)}
-			</DropdownMenuContent>
-		</Menu>
+			</Menu.Content>
+		</Menu.Root>
 	);
 }
 

@@ -1,7 +1,7 @@
 // The saved-secrets page's presentational screen and rail entry: metadata rows, removal confirmation,
 // loading/empty/error states, and the coding-rail entry opening the app.
 
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { allow, constant, epochOf } from "@earendil-works/pi-roam/v1";
@@ -12,7 +12,7 @@ import { waitFor } from "@testing-library/dom";
 import { type SavedSecret, SecretsApp, SecretsBoard } from "../contract.ts";
 import { SavedSecretsScreen, SecretsAppView } from "../secrets-app.tsx";
 import { SecretsRailEntry } from "../secrets-rail-entry.tsx";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { standInFor } from "./stand-ins.ts";
 
 const NOW = Date.parse("2026-12-22T02:12:00Z");
@@ -47,7 +47,7 @@ const ROWS: readonly SavedSecret[] = [
 ];
 
 const opened = (as: "owner" | "editor" = "editor") =>
-	componentPage({ as, facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	componentPage({ as, facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 
 function screenWith(
 	page: ComponentPage,

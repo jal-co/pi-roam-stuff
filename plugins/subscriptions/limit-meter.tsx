@@ -1,5 +1,6 @@
 import type { UsageWindow } from "./contract.ts";
-import { cn, Progress } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { Progress } from "./primitives.web.ts";
 import { limitView, percent, type Tone } from "./limits.ts";
 
 export const TONES: Record<Tone, string> = {
@@ -28,7 +29,7 @@ export function LimitMeter({
 			<div className="relative">
 				<Progress
 					aria-label={view.label}
-					className={cn("bg-current/18 *:data-[slot=progress-indicator]:bg-current", TONES[view.tone])}
+					className={cn("bg-current/18 *:bg-current", TONES[view.tone])}
 					style={view.tone === "neutral" ? { color: tint } : undefined}
 					value={view.used}
 				/>

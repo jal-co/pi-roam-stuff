@@ -18,7 +18,7 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 it("cleans up, finds and brings back", async () => {
 	const folder = await realpath(await mkdtemp(join(tmpdir(), "command-endings-")));
-	const t = await testServer({ plugins: [at("../../kit/"), at("../"), TEST_MODEL_PROVIDER] }, context);
+	const t = await testServer({ plugins: [at("../../primitives/"), at("../"), TEST_MODEL_PROVIDER] }, context);
 	const owner = await machineOwner(t, context);
 	try {
 		const sh = (command: string) => execFileSync("sh", ["-c", command], { cwd: folder, stdio: ["ignore", "pipe", "pipe"] }).toString();

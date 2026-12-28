@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+  pick styles it.
 - Its one setting stands under Subscriptions in Your preferences > Preferences, no longer in a section of its own. Links to
   the old one lead there.
 - The pane beside a chat is gone, with the command and the agents' tools for it. Every account has a card on

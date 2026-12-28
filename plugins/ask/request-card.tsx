@@ -9,24 +9,9 @@ import { Confirm } from "./contract.ts";
 import { useDockSlot } from "./dock.tsx";
 import { goDown } from "./docked.tsx";
 import styles from "./docked.module.css";
-import {
-	Badge,
-	Button,
-	CheckIcon,
-	cn,
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	ErrorLine,
-	Field,
-	FieldLabel,
-	RadioGroup,
-	RadioGroupItem,
-	Spinner,
-	Textarea,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CheckIcon } from "./drawn/icons.js";
+import { Badge, Button, Dialog, ErrorLine, Field, Radio, Spinner, Textarea } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type State = ReturnType<typeof useRequest>;
@@ -50,7 +35,7 @@ function StatusBadge({ status }: { readonly status: Status }) {
 	const { t } = useMessages(messages);
 	const good = status === "answered" || status === "settled";
 	return (
-		<Badge className={cn("font-normal text-muted-foreground", status === "open" && "bg-warning/12 text-warning", good && "bg-success/12 text-success")} variant="secondary">
+		<Badge className={cn("font-normal", status === "open" ? "bg-warning/12 text-warning" : good ? "bg-success/12 text-success" : "text-muted-foreground")}>
 			{good ? <CheckIcon /> : null}
 			{t(WORDS[status])}
 		</Badge>
@@ -61,23 +46,23 @@ export function AskRequestCard({ request, at }: ComponentProps<typeof RequestCar
 	const { t } = useMessages(messages);
 	const text = useMessageText();
 	const state = useRequest(request, { at });
-	const sheet = useSheet();
+	const [opened, setOpened] = useState(false);
 	const { icon: Icon, title } = state;
 	const view = state.shown?.available ? state.shown : undefined;
 	const reply = view?.youDeclined ? "declined" : view?.youAnswered ? "answered" : undefined;
 	const before = useRef<typeof reply>(undefined);
 	const open = () => {
 		before.current = reply;
-		sheet.open("request");
+		setOpened(true);
 	};
 	// Answered in the dialog: done there. It may stay open for others.
 	useLayoutEffect(() => {
-		if (sheet.isOpen("request") && reply && reply !== before.current) sheet.close();
-	}, [sheet, reply]);
+		if (opened && reply && reply !== before.current) setOpened(false);
+	}, [opened, reply]);
 	const label = title === undefined ? t("request") : typeof title === "string" ? title : text(title);
 	const elsewhere = view && view.workspace !== at.session ? placeOf(view) : undefined;
 	return (
-		<div className="contents" data-ui="kit">
+		<div className="contents" data-ui="ask">
 			<div className="flex w-full min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 font-sans text-sm text-card-foreground" data-request-card={view ? statusOf(state) : "hidden"} data-reveal-border="">
 				<div className="flex min-w-0 items-center gap-2 text-muted-foreground">
 					{view && Icon ? <span aria-hidden className="flex [&_svg]:size-4"><Icon /></span> : null}
@@ -86,22 +71,24 @@ export function AskRequestCard({ request, at }: ComponentProps<typeof RequestCar
 				</div>
 				{view ? <Summary state={state} title={(words) => <h3 className={TITLE}>{words}</h3>} view={view} /> : null}
 				<Form docks={{ label, title: view ? state.renderDescription(view) : label }} onOpen={open} state={state} />
-				<Dialog onOpenChange={(next: boolean) => next || sheet.close()} open={sheet.isOpen("request")}>
-					<DialogContent
-						className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto font-sans sm:max-w-xl"
+				{opened ? <Dialog.Root onClose={() => setOpened(false)}>
+					<Dialog.Content
+						data-ui="ask"
+						className="font-sans sm:max-w-xl"
+						closeLabel="Close"
 						onOpenAutoFocus={(event: Event) => {
 							event.preventDefault();
 							const dialog = event.currentTarget as HTMLElement;
 							(dialog.querySelector<HTMLElement>("[data-request-form] :is(input, textarea):not([type=radio], [type=checkbox])") ?? dialog).focus();
 						}}
 					>
-						<DialogHeader>
-							<DialogDescription className="pr-8 text-xs">{[label, view?.asker].filter(Boolean).join(" · ")}</DialogDescription>
-							{view ? <Summary state={state} title={(words) => <DialogTitle className={TITLE}>{words}</DialogTitle>} view={view} /> : <DialogTitle>{label}</DialogTitle>}
-						</DialogHeader>
-						<Form state={state} />
-					</DialogContent>
-				</Dialog>
+						<Dialog.Header>
+							<Dialog.Description className="pr-8 text-xs">{[label, view?.asker].filter(Boolean).join(" · ")}</Dialog.Description>
+							{view ? <Summary state={state} title={(words) => <Dialog.Title className={TITLE}>{words}</Dialog.Title>} view={view} /> : <Dialog.Title>{label}</Dialog.Title>}
+						</Dialog.Header>
+						<Dialog.Body><Form state={state} /></Dialog.Body>
+					</Dialog.Content>
+				</Dialog.Root> : null}
 			</div>
 		</div>
 	);
@@ -115,16 +102,16 @@ export function AskRequestSheet({ state, requester, navigation }: ComponentProps
 	const { shown } = state;
 	const status = statusOf(state);
 	return (
-		<div className="contents" data-ui="kit">
+		<div className="contents" data-ui="ask">
 			<div className="flex min-w-0 flex-col gap-4 font-sans text-sm text-foreground">
 				{shown === undefined ? (
 					state.failed || state.unavailable ? <p className="text-muted-foreground">{t("gone")}</p> : <Spinner className="size-4 text-muted-foreground" />
 				) : (
 					<header className="flex flex-col gap-3">
-						<div data-guest-of="kit">{requester ?? <span className="text-xs text-muted-foreground">{shown.asker}</span>}</div>
+						<div data-guest-of="ask">{requester ?? <span className="text-xs text-muted-foreground">{shown.asker}</span>}</div>
 						<Summary state={state} title={(words) => <h2 className={TITLE}>{words}</h2>} view={shown} />
 						{status === "open" ? null : <div><StatusBadge status={status} /></div>}
-						{navigation ? <div data-guest-of="kit">{navigation}</div> : null}
+						{navigation ? <div data-guest-of="ask">{navigation}</div> : null}
 					</header>
 				)}
 				{shown?.available && !state.supported ? <p>{t("unsupported")}</p> : null}
@@ -201,7 +188,7 @@ function Form({ state, onOpen, docks }: { readonly state: State; readonly onOpen
 	const question = state.shown?.type === Question.name;
 	const drawn = question ? <QuestionForm key={state.shown?.request} {...(form as unknown as ReactElement<QuestionProps>).props} /> : form;
 	return docks === undefined ? (
-		<div className="empty:hidden" data-guest-of="kit" data-request-form="">
+		<div className="empty:hidden" data-guest-of="ask" data-request-form="">
 			{drawn}
 		</div>
 	) : (
@@ -292,7 +279,7 @@ function GuestDocked({ id, status, label, title, children }: { readonly id: stri
 	);
 	if (!live || !slot)
 		return (
-			<div className="empty:hidden" data-guest-of="kit" data-request-form="" ref={anchor}>
+			<div className="empty:hidden" data-guest-of="ask" data-request-form="" ref={anchor}>
 				{children}
 			</div>
 		);
@@ -303,18 +290,18 @@ function GuestDocked({ id, status, label, title, children }: { readonly id: stri
 			</div>
 			{first &&
 				createPortal(
-					<section aria-label={label} className={styles.sheet} data-ui="kit" ref={section}>
+					<section aria-label={label} className={styles.sheet} data-ui="ask" ref={section}>
 						<div className={cn(styles.scroll, "flex flex-col gap-3 font-sans text-sm text-foreground")}>
 							{others.map((other) => (
 								<div className="flex min-w-0 items-center gap-2 border-b pb-2 text-muted-foreground" key={other.id}>
 									<span className="min-w-0 flex-1 truncate">{t("queued")}{other.title}</span>
-									<Button onClick={other.showNow} size="sm" variant="ghost">
+									<Button onClick={other.showNow} size="small" variant="ghost">
 										{t("showNow")}
 									</Button>
 								</div>
 							))}
 							<h3 className={TITLE}>{title}</h3>
-							<div data-guest-of="kit" data-request-form="">
+							<div data-guest-of="ask" data-request-form="">
 								{children}
 							</div>
 						</div>
@@ -334,7 +321,7 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 	const [invalid, setInvalid] = useState(false);
 	if (!canAnswer && !refreshing) {
 		return !compact && status === "resolved" && mine ? (
-			<div data-ui="kit">
+			<div data-ui="ask">
 				<p className="border-t pt-3 font-sans text-sm whitespace-pre-wrap wrap-anywhere select-text">{mine.text}</p>
 			</div>
 		) : null;
@@ -348,7 +335,7 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 		setDraft({ text: next });
 	};
 	return (
-		<div className="contents" data-ui="kit">
+		<div className="contents" data-ui="ask">
 			<form
 				className="flex flex-col gap-3 font-sans text-sm"
 				onSubmit={(event) => {
@@ -373,16 +360,16 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 						value={text}
 					/>
 				) : (
-					<RadioGroup aria-label={t("pickOne")} className="gap-2" disabled={disabled} onValueChange={change} value={text}>
+					<Radio.Group aria-label={t("pickOne")} className="gap-2" disabled={disabled} onValueChange={change} value={text}>
 						{choices.map((choice, index) => (
-							<FieldLabel className="cursor-pointer" htmlFor={`${id}-${index}`} key={choice}>
-								<Field orientation="horizontal">
-									<RadioGroupItem data-coding-answer={choice} id={`${id}-${index}`} value={choice} />
+							<Field.Label className="cursor-pointer" htmlFor={`${id}-${index}`} key={choice}>
+								<Field.Root orientation="horizontal">
+									<Radio.Item data-coding-answer={choice} id={`${id}-${index}`} value={choice} />
 									<span className="min-w-0 flex-1 font-normal wrap-anywhere">{choice}</span>
-								</Field>
-							</FieldLabel>
+								</Field.Root>
+							</Field.Label>
 						))}
-					</RadioGroup>
+					</Radio.Group>
 				)}
 				<ErrorLine text={canAnswer && invalid ? t("invalidAnswer") : failed ? t("failed") : undefined} />
 				<div className="flex items-center justify-between gap-2">
@@ -390,7 +377,7 @@ function QuestionForm({ input, compact, status, mine, draft, setDraft, canAnswer
 						{t("skip")}
 					</Button>
 					<Button disabled={disabled || !valid} type="submit">
-						{pending ? <Spinner data-icon="inline-start" /> : null}
+						{pending ? <Spinner /> : null}
 						{t(pending ? "submitting" : "submit")}
 					</Button>
 				</div>

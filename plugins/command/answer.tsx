@@ -3,7 +3,7 @@
 import { type RequestId, RequestInbox, type RequestInboxPage, type Static } from "@earendil-works/pi-roam/v1";
 import { RequestSheet, useAction, useHeld, useRequest } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
-import { Button, DialogContent, DialogTitle, ErrorLine, Modal } from "./kit/kit.js";
+import { Button, Dialog, ErrorLine } from "./primitives.web.ts";
 import { ago } from "./list.tsx";
 
 export type Requests = Static<typeof RequestInboxPage>["rows"];
@@ -62,46 +62,50 @@ export function Answer({
 		if (openAtFirst && over) onClose();
 	}, [openAtFirst, over, onClose]);
 	return (
-		<Modal onClose={onClose}>
-			<DialogContent
+		<Dialog.Root onClose={onClose}>
+			<Dialog.Content
+				data-ui="command"
 				aria-describedby={undefined}
-				className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto font-sans sm:max-w-xl"
+				className="font-sans sm:max-w-xl"
+				closeLabel="Close"
 				onOpenAutoFocus={(event: Event) => {
 					// A form without a field of its own to start in: the dialog, not its Close.
 					event.preventDefault();
 					(event.currentTarget as HTMLElement).focus();
 				}}
 			>
-				<DialogTitle className="sr-only">Request</DialogTitle>
-				{state.failed ? (
-					<div className="flex items-center gap-2 pr-8">
-						<div className="flex-1"><ErrorLine text="Couldn't read this request." /></div>
-						<Button size="sm" variant="outline" onClick={state.retry}>Try again</Button>
-					</div>
-				) : (
-					// Ask's, where it is installed; Pi Roam's own otherwise.
-					<div data-guest-of="kit">
-						<RequestSheet
-							state={state}
-							requester={
-								shown && (
-									<div data-ui="kit">
-										<p className="flex flex-wrap items-center gap-x-1.5 pr-8 font-sans text-xs text-muted-foreground">
-											<span>{shown.asker} · {ago(shown.raisedAt)}</span>
-											{href && (
-												<>
-													<span aria-hidden>·</span>
-													<a className="underline-offset-4 hover:underline" href={href}>Open session</a>
-												</>
-											)}
-										</p>
-									</div>
-								)
-							}
-						/>
-					</div>
-				)}
-			</DialogContent>
-		</Modal>
+				<Dialog.Title className="sr-only">Request</Dialog.Title>
+				<Dialog.Body>
+					{state.failed ? (
+						<div className="flex items-center gap-2 pr-8">
+							<div className="flex-1"><ErrorLine text="Couldn't read this request." /></div>
+							<Button size="small" variant="outline" onClick={state.retry}>Try again</Button>
+						</div>
+					) : (
+						// Ask's, where it is installed; Pi Roam's own otherwise.
+						<div data-guest-of="command">
+							<RequestSheet
+								state={state}
+								requester={
+									shown && (
+										<div data-ui="command">
+											<p className="flex flex-wrap items-center gap-x-1.5 pr-8 font-sans text-xs text-muted-foreground">
+												<span>{shown.asker} · {ago(shown.raisedAt)}</span>
+												{href && (
+													<>
+														<span aria-hidden>·</span>
+														<a className="underline-offset-4 hover:underline" href={href}>Open session</a>
+													</>
+												)}
+											</p>
+										</div>
+									)
+								}
+							/>
+						</div>
+					)}
+				</Dialog.Body>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }

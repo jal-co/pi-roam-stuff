@@ -8,6 +8,7 @@ import { PickSecret } from "./pick-secret.ts";
 import { RoamSecretsEntry, SECRETS_ROW, SECRETS_SECTION } from "./rail.tsx";
 import { SecretsPage } from "./secrets-page.tsx";
 import { UseForm } from "./use-form.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

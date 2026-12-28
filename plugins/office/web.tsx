@@ -30,6 +30,7 @@ import { officePlugin } from "./plugin.ts";
 import { OfficePresentationViewer } from "./presentation-viewer.tsx";
 import { OfficeSidePane } from "./side-pane.tsx";
 import { OfficeSpreadsheetViewer } from "./spreadsheet-viewer.tsx";
+import "./drawn/layout.css";
 
 export const OFFICE_DOCUMENT_VIEWER: FileViewer = {
 	viewer: officePlugin.id("document"),

@@ -26,7 +26,7 @@ it("launches from the card", { skip: BROWSER_SKIP }, async () => {
 	execFileSync("sh", ["-c", `git init -q -b main '${folder}' && git -C '${folder}' -c user.name=a -c user.email=a@b commit -q --allow-empty -m one`]);
 	process.env.COMMAND_WORKTREES = join(root, "worktrees");
 	const page = await openPage(
-		{ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, THEME, ASK, TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
+		{ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, THEME, ASK, TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
 		context,
 	);
 	const { server: t, browser } = page;

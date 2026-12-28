@@ -3,23 +3,8 @@ import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import type { FieldRow, ItemRow, PageItem } from "./contract.ts";
 import { detailsOf, keyOf } from "./groups.ts";
-import {
-	Button,
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	ErrorLine,
-	KeyRoundIcon,
-	Loading,
-	Modal,
-} from "./kit/kit.js";
+import { KeyRoundIcon } from "./drawn/icons.js";
+import { Button, Command, Dialog, ErrorLine, Loading } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { PickSecretProps } from "./pick-secret.ts";
 import { useSecretsPage } from "./use-page.ts";
@@ -38,14 +23,14 @@ export function KitPickSecret({ value, onPick, id, disabled = false }: PickSecre
 	const { page, state, error } = useSecretsPage(true);
 	const chosen = value === "" ? undefined : itemIn(state?.items ?? [], value);
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="onepassword" style={{ display: "contents" }}>
 			<Button className="w-full min-w-0 justify-start font-normal" disabled={disabled} id={id} onClick={() => setOpen(true)} type="button" variant="outline">
-				<KeyRoundIcon data-icon="inline-start" />
+				<KeyRoundIcon />
 				<span className="truncate">{chosen?.title ?? (value === "" ? t("choose") : value)}</span>
 			</Button>
 			{open ? (
-				<Modal onClose={() => setOpen(false)}>
-					<DialogContent className="gap-0 overflow-hidden p-0 font-sans sm:max-w-md">
+				<Dialog.Root onClose={() => setOpen(false)}>
+					<Dialog.Content data-ui="onepassword" className="font-sans sm:max-w-md" closeLabel="Close">
 						<Choose
 							error={error ?? (state === undefined || state.trouble === null ? undefined : t(state.trouble))}
 							fieldsOf={async (row, ctx) => (page === undefined ? [] : page.fields({ vault: row.vault, item: row.item }, ctx))}
@@ -56,8 +41,8 @@ export function KitPickSecret({ value, onPick, id, disabled = false }: PickSecre
 								setOpen(false);
 							}}
 						/>
-					</DialogContent>
-				</Modal>
+					</Dialog.Content>
+				</Dialog.Root>
 			) : null}
 		</div>
 	);
@@ -89,10 +74,10 @@ function Choose({
 	};
 	return (
 		<>
-			<DialogHeader className="p-4 pb-2">
-				<DialogTitle className="truncate pr-8">{several?.row.title ?? t("choose")}</DialogTitle>
-				<DialogDescription className="sr-only">{t(several === undefined ? "search" : "field")}</DialogDescription>
-			</DialogHeader>
+			<Dialog.Header className="p-4 pb-2">
+				<Dialog.Title className="truncate pr-8">{several?.row.title ?? t("choose")}</Dialog.Title>
+				<Dialog.Description className="sr-only">{t(several === undefined ? "search" : "field")}</Dialog.Description>
+			</Dialog.Header>
 			<div className="px-4 empty:hidden">
 				<ErrorLine text={read.error ?? error} />
 			</div>
@@ -104,27 +89,27 @@ function Choose({
 							<span className="truncate">{field.label}</span>
 						</Button>
 					))}
-					<Button className="self-start text-muted-foreground" onClick={() => setSeveral(undefined)} size="sm" variant="ghost">
+					<Button className="self-start text-muted-foreground" onClick={() => setSeveral(undefined)} size="small" variant="ghost">
 						{t("back")}
 					</Button>
 				</div>
 			) : items === undefined ? (
 				error === undefined ? <Loading className="p-4">{t("loading")}</Loading> : <div className="h-4" />
 			) : (
-				<Command>
-					<CommandInput placeholder={t("search")} />
-					<CommandList>
-						<CommandEmpty>{t("nothing")}</CommandEmpty>
-						<CommandGroup>
+				<Command.Root>
+					<Command.Input placeholder={t("search")} />
+					<Command.List>
+						<Command.Empty>{t("nothing")}</Command.Empty>
+						<Command.Group>
 							{items.map((row) => (
-								<CommandItem disabled={read.pending} key={keyOf(row)} keywords={[row.title, row.vaultName]} onSelect={() => void choose(row)} value={`${row.title} ${row.item}`}>
+								<Command.Item disabled={read.pending} key={keyOf(row)} keywords={[row.title, row.vaultName]} onSelect={() => void choose(row)} value={`${row.title} ${row.item}`}>
 									<span className="truncate">{row.title}</span>
 									<span className="ms-auto shrink-0 text-xs text-muted-foreground empty:hidden">{details.get(keyOf(row))}</span>
-								</CommandItem>
+								</Command.Item>
 							))}
-						</CommandGroup>
-					</CommandList>
-				</Command>
+						</Command.Group>
+					</Command.List>
+				</Command.Root>
 			)}
 		</>
 	);

@@ -2,7 +2,7 @@
 // choices (default this conversation and once used), and Save calling SecretAnswer.submit with the typed value and
 // choices; Decline calls the request's decline. In its compact card form the full dialog opens as it mounts.
 
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { allow, constant, type Static } from "@earendil-works/pi-roam/v1";
@@ -12,7 +12,7 @@ import type { RequestFormProps } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { SecretAnswer, type SecretAsk } from "../contract.ts";
 import { SecretForm } from "../web.tsx";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { standInFor } from "./stand-ins.ts";
 
 const WORKSPACE = ids.workspace("w1");
@@ -27,7 +27,7 @@ let declined = false;
 /** The server's stand-in for `SecretAnswer`: records each submit. */
 /** The page, whose `SecretAnswer` only writes down what it is told. */
 async function opened() {
-	const page = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	const page = await componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 	await standInFor(page, [SecretAnswer], (host) =>
 		host.serve(
 			SecretAnswer,

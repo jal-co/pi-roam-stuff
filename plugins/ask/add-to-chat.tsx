@@ -7,7 +7,8 @@ import { type Command, useCommand, useCommandKeys, useMessages } from "@earendil
 import type { ComposerHandle } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, Kbd, portalRoot, TextQuoteIcon } from "./kit/kit.js";
+import { TextQuoteIcon } from "./drawn/icons.js";
+import { Button, Kbd } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { askPlugin } from "./plugin.ts";
 import { labelOf, SELECTION_MAX, SelectionMention } from "./selection.ts";
@@ -124,18 +125,19 @@ export function AddToChat({ to }: { readonly to: RefObject<ComposerHandle | null
 						<div
 							className="fixed z-50 animate-in rounded-lg bg-popover p-1 font-sans shadow-float duration-125 ease-out fade-in-0 zoom-in-97"
 							data-ask-add=""
+							data-ui="ask"
 							// The press must leave the selection, and the focus, where they are.
 							onPointerDown={(event) => event.preventDefault()}
 							onMouseDown={(event) => event.preventDefault()}
 							ref={pill}
 						>
-							<Button className="rounded-sm" onClick={add} size="sm" tabIndex={-1} variant="ghost">
-								<TextQuoteIcon data-icon="inline-start" />
+							<Button className="rounded-sm" onClick={add} size="small" tabIndex={-1} variant="ghost">
+								<TextQuoteIcon />
 								{t("addToChat")}
 								{keys === null ? null : <Kbd className="pointer-coarse:hidden">{keys}</Kbd>}
 							</Button>
 						</div>,
-						portalRoot(),
+						document.body,
 					)}
 		</>
 	);

@@ -4,16 +4,8 @@ import { useMemo, useState } from "react";
 import { assignRouteColors } from "./colors.ts";
 import type { UsageModelSeries, UsageReport } from "./contract.ts";
 import type { UsageMetric } from "./contract.web.ts";
-import {
-	Button,
-	ChevronRightIcon,
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-	Tabs,
-	TabsList,
-	TabsTrigger,
-} from "./kit/kit.js";
+import { ChevronRightIcon } from "./drawn/icons.js";
+import { Button, Collapsible, Tabs } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { cost, dayLabel, exact, percent, routeOf, shareOf, tokens } from "./numbers.ts";
 
@@ -28,14 +20,14 @@ export function Breakdown({ report, metric }: { readonly report: UsageReport; re
 		<section aria-label={t("breakdownTitle")} className="flex flex-col gap-2 pt-5" data-usage-section="breakdown">
 			<header className="flex items-center justify-between gap-2">
 				<h3 className="text-sm font-medium">{t("breakdownTitle")}</h3>
-				<Tabs onValueChange={(next: string) => setBy(next === "day" ? "day" : "model")} value={by}>
-					<TabsList aria-label={t("breakdownTitle")}>
-						<TabsTrigger value="model">{t("byModel")}</TabsTrigger>
-						<TabsTrigger data-usage-by="day" value="day">
+				<Tabs.Root onValueChange={(next: string) => setBy(next === "day" ? "day" : "model")} value={by}>
+					<Tabs.List aria-label={t("breakdownTitle")}>
+						<Tabs.Trigger value="model">{t("byModel")}</Tabs.Trigger>
+						<Tabs.Trigger data-usage-by="day" value="day">
 							{t("byDay")}
-						</TabsTrigger>
-					</TabsList>
-				</Tabs>
+						</Tabs.Trigger>
+					</Tabs.List>
+				</Tabs.Root>
 			</header>
 			{by === "model" ? <Models metric={metric} report={report} /> : <Days report={report} />}
 		</section>
@@ -95,8 +87,8 @@ function ModelRow({
 	];
 	return (
 		<li className="border-b last:border-b-0" data-usage-route={key}>
-			<Collapsible>
-				<CollapsibleTrigger asChild>
+			<Collapsible.Root>
+				<Collapsible.Trigger asChild>
 					<Button className="group h-auto w-full gap-3 rounded-none px-2 py-2.5 font-normal tabular-nums" variant="ghost">
 						<span className="flex min-w-0 flex-1 flex-col gap-1.5 text-start">
 							<span className="flex min-w-0 flex-col @lg:flex-row @lg:gap-2">
@@ -114,8 +106,8 @@ function ModelRow({
 						<span className={COUNT}>{tokens(route.total)}</span>
 						<ChevronRightIcon className="-me-1 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
 					</Button>
-				</CollapsibleTrigger>
-				<CollapsibleContent>
+				</Collapsible.Trigger>
+				<Collapsible.Content>
 					<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 ps-2 pe-8 pt-0.5 pb-3 text-muted-foreground tabular-nums select-text">
 						{facts.map(([label, value]) => (
 							<div className="col-span-full grid grid-cols-subgrid" key={label}>
@@ -124,8 +116,8 @@ function ModelRow({
 							</div>
 						))}
 					</dl>
-				</CollapsibleContent>
-			</Collapsible>
+				</Collapsible.Content>
+			</Collapsible.Root>
 		</li>
 	);
 }

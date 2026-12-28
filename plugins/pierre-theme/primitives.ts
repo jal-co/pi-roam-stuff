@@ -8,7 +8,7 @@ const RAISED = text(6, SURFACE);
 const QUIET = text(8, SURFACE);
 const RING = `border-color: var(--semantic-color-focus-ring);
 		outline: 3px solid color-mix(in oklab, var(--semantic-color-focus-ring) 50%, transparent);`;
-const UI = "0.875rem / 1.25rem var(--semantic-font-family-ui)";
+const UI = "0.875rem / calc(1.25 / 0.875) var(--semantic-font-family-ui)";
 const MENU_ROWS = `:is([data-primitive="menu-item"], [data-primitive="menu-checkbox-item"], [data-primitive="menu-radio-item"], [data-primitive="menu-sub-trigger"])`;
 const FIELDS = `:is([data-primitive="input"], [data-primitive="textarea"], [data-primitive="select"], [data-primitive="input-group"])`;
 const DARK = `:root[data-color-scheme="dark"]`;
@@ -48,7 +48,7 @@ export function primitivesSheet(): string {
 		border-radius: 10px;
 		background-clip: padding-box;
 		padding: 0 10px;
-		font: 500 0.875rem / 1.25rem var(--semantic-font-family-ui);
+		font: 500 0.875rem / calc(1.25 / 0.875) var(--semantic-font-family-ui);
 		transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
 	[data-primitive="button"] svg {
@@ -118,6 +118,12 @@ export function primitivesSheet(): string {
 		--fill-hover: ${QUIET};
 		--fill-active: ${QUIET};
 	}
+	:is([data-primitive="button"]:is([data-variant="outline"], [data-variant="ghost"]), [data-primitive="badge"][data-variant="outline"]) {
+		color: inherit;
+	}
+	[data-primitive="button"]:is([data-variant="outline"], [data-variant="ghost"]):is(:hover, [aria-expanded="true"]) {
+		color: var(--semantic-color-text-primary);
+	}
 	[data-primitive="button"][data-variant="danger"] {
 		--fill: color-mix(in oklab, var(--semantic-color-text-negative) 10%, transparent);
 		--fill-hover: color-mix(in oklab, var(--semantic-color-text-negative) 20%, transparent);
@@ -136,12 +142,19 @@ export function primitivesSheet(): string {
 		--fill: color-mix(in oklab, var(--semantic-color-text-negative) 20%, transparent);
 		--fill-hover: color-mix(in oklab, var(--semantic-color-text-negative) 30%, transparent);
 	}
+	[data-primitive]:is(:disabled, [data-disabled=""], [data-disabled="true"]):not([data-primitive="radio-group"], [data-primitive="collapsible"]) {
+		opacity: 0.5;
+	}
 	[data-primitive="button"]:active:not([aria-haspopup]) {
 		translate: 0 1px;
 	}
 	:is([data-primitive="button"], [data-primitive="tabs-trigger"], [data-primitive="checkbox"], [data-primitive="radio"], [data-primitive="switch"], [data-primitive="item"], ${FIELDS}):focus-visible,
 	[data-primitive="input-group"]:has(> :is(input, textarea):focus-visible) {
 		${RING}
+	}
+	[data-primitive="button"][data-variant="danger"]:focus-visible {
+		border-color: color-mix(in oklab, var(--semantic-color-text-negative) 40%, transparent);
+		outline-color: color-mix(in oklab, var(--semantic-color-text-negative) 30%, transparent);
 	}
 	[data-primitive="input-group"] > :is(input, textarea):focus-visible {
 		outline: none;
@@ -162,12 +175,20 @@ export function primitivesSheet(): string {
 		border-radius: 14px;
 		background: ${RAISED};
 		box-shadow: 0 0 0 1px ${text(10)};
-		font: 400 0.875rem / 1.25rem var(--semantic-font-family-ui);
+		font: 400 0.875rem / calc(1.25 / 0.875) var(--semantic-font-family-ui);
 		animation-duration: 100ms;
 	}
 	[data-primitive="dialog-header"] {
 		gap: 8px;
 		padding: 16px;
+	}
+	[data-primitive="dialog-body"] {
+		gap: 16px;
+		padding: 0 16px 16px;
+	}
+	[data-primitive="dialog-corner"] {
+		inset-block-start: 8px;
+		inset-inline-end: 8px;
 	}
 	[data-primitive="dialog-title"] {
 		font: 500 1rem / 1 var(--semantic-font-family-ui);
@@ -185,7 +206,7 @@ export function primitivesSheet(): string {
 		background: ${RAISED};
 		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 2px 6px -2px rgb(0 0 0 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.18);
 		padding: 4px;
-		font: 400 0.875rem / 1.25rem var(--semantic-font-family-ui);
+		font: 400 0.875rem / calc(1.25 / 0.875) var(--semantic-font-family-ui);
 	}
 	[data-primitive="menu-content"] {
 		min-inline-size: max(var(--trigger-width), 8rem);
@@ -207,7 +228,7 @@ export function primitivesSheet(): string {
 		box-shadow: none;
 		color: ${SURFACE};
 		padding: 6px 12px;
-		font: 400 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 400 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 	}
 	[data-primitive="tooltip-content"] [data-primitive="kbd"] {
 		background: color-mix(in oklab, ${SURFACE} 20%, transparent);
@@ -236,10 +257,10 @@ export function primitivesSheet(): string {
 	}
 	[data-primitive="menu-label"] {
 		padding: 4px 6px;
-		font: 500 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 500 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 	}
 	[data-primitive="menu-shortcut"] {
-		font: 400 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 400 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 		letter-spacing: 0.1em;
 	}
 
@@ -247,11 +268,29 @@ export function primitivesSheet(): string {
 	[data-primitive="radio-group"] {
 		gap: 8px;
 	}
+	[data-primitive="field-legend"] {
+		margin-block-end: 6px;
+	}
 	[data-primitive="field-group"] {
 		gap: 20px;
 	}
 	:is([data-primitive="field-label"], [data-primitive="field-legend"]) {
 		font: 500 0.875rem / 1.375 var(--semantic-font-family-ui);
+	}
+	[data-primitive="field-label"] {
+		gap: 8px;
+	}
+	[data-primitive="field-label"]:has(> [data-primitive="field"]) {
+		border-color: ${text(9)};
+		border-radius: 10px;
+		padding: 10px;
+	}
+	[data-primitive="field-label"]:has(> [data-primitive="field"]):hover {
+		background: color-mix(in oklab, ${QUIET} 50%, transparent);
+	}
+	[data-primitive="field-label"]:has(> [data-primitive="field"] [data-state="checked"]) {
+		border-color: color-mix(in oklab, var(--semantic-color-background-fill-primary) 30%, transparent);
+		background: color-mix(in oklab, var(--semantic-color-background-fill-primary) 8%, transparent);
 	}
 	:is([data-primitive="field-description"], [data-primitive="field-error"]) {
 		font: 400 0.875rem / 1.5 var(--semantic-font-family-ui);
@@ -293,6 +332,17 @@ export function primitivesSheet(): string {
 		color: inherit;
 		padding-inline: 6px;
 		font-size: 0.875rem;
+	}
+	[data-primitive="input-group-addon"] > [data-primitive="button"][data-size="tiny"] svg {
+		inline-size: 14px;
+		block-size: 14px;
+	}
+	[data-primitive="input-group-addon"] > [data-primitive="button"][data-size="tiny"][data-icon-only] {
+		padding: 0;
+	}
+	[data-primitive="input-group-addon"] > [data-primitive="button"][data-size="tiny"][data-icon-only] svg {
+		inline-size: 16px;
+		block-size: 16px;
 	}
 	[data-primitive="input-group-addon"][data-align="end"]:has(> button) {
 		margin-inline-end: -5px;
@@ -376,7 +426,7 @@ export function primitivesSheet(): string {
 	}
 	[data-primitive="command-group"] [cmdk-group-heading] {
 		padding: 6px 8px;
-		font: 500 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 500 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 	}
 	[data-primitive="command-empty"] {
 		color: inherit;
@@ -419,6 +469,12 @@ export function primitivesSheet(): string {
 	[data-primitive="item-content"] {
 		gap: 4px;
 	}
+	[data-primitive="item"][data-size="small"] > [data-primitive="item-content"] {
+		gap: 0;
+	}
+	[data-primitive="item"]:has([data-primitive="item-description"]) > [data-primitive="item-media"] {
+		translate: 0 2px;
+	}
 	:is([data-primitive="item-media"], [data-primitive="item-actions"]) {
 		gap: 8px;
 	}
@@ -435,10 +491,15 @@ export function primitivesSheet(): string {
 	[data-primitive="rail-group"] {
 		padding: 8px;
 	}
+	[data-primitive="rail-row"] [data-primitive="button"] svg {
+		inline-size: 16px;
+		block-size: 16px;
+	}
 	[data-primitive="rail-label"] {
 		block-size: 32px;
+		color: color-mix(in oklab, currentcolor 70%, transparent);
 		padding: 0 8px;
-		font: 500 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 500 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 	}
 	[data-primitive="rail-row"] {
 		gap: 8px;
@@ -447,9 +508,12 @@ export function primitivesSheet(): string {
 		padding: 8px;
 		font: 400 ${UI};
 	}
+	[data-primitive="rail-item"]:has([data-primitive="rail-action"]) > [data-primitive="rail-row"] {
+		padding-inline-end: 32px;
+	}
 	[data-primitive="rail-row"][data-size="small"] {
 		block-size: 28px;
-		font: 400 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 400 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 	}
 	:is([data-primitive="rail-row"]:is(:hover, :active, [data-active]), [data-primitive="rail-action"]:hover) {
 		background: ${RAIL_ROW};
@@ -459,9 +523,14 @@ export function primitivesSheet(): string {
 		font-weight: 500;
 	}
 	[data-primitive="rail-action"] {
+		inset-block-start: 6px;
 		inline-size: 20px;
 		block-size: 20px;
 		border-radius: 8px;
+	}
+	[data-primitive="rail-group"] > [data-primitive="rail-action"] {
+		inset-block-start: 14px;
+		inset-inline-end: 12px;
 	}
 	[data-primitive="rail-sub"] {
 		gap: 4px;
@@ -478,7 +547,7 @@ export function primitivesSheet(): string {
 		block-size: 20px;
 		border-radius: 26px;
 		padding: 2px 8px;
-		font: 500 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 500 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 	}
 	[data-primitive="alert"] {
 		--tone: var(--semantic-color-text-primary);
@@ -540,9 +609,15 @@ export function primitivesSheet(): string {
 	[data-primitive="kbd"] {
 		border-radius: 6px;
 		background: ${QUIET};
-		font: 500 0.75rem / 1rem var(--semantic-font-family-ui);
+		font: 500 0.75rem / calc(1 / 0.75) var(--semantic-font-family-ui);
 	}
 
+	[data-primitive="tabs"] {
+		gap: 8px;
+	}
+	[data-primitive="tabs-content"] {
+		font: 400 ${UI};
+	}
 	[data-primitive="tabs-list"] {
 		border-radius: 10px;
 		background: ${QUIET};
@@ -554,9 +629,10 @@ export function primitivesSheet(): string {
 	[data-primitive="tabs-trigger"] {
 		border: 1px solid transparent;
 		border-radius: 8px;
+		gap: 6px;
 		color: ${text(60)};
 		padding: 2px 6px;
-		font: 500 0.875rem / 1.25rem var(--semantic-font-family-ui);
+		font: 500 0.875rem / calc(1.25 / 0.875) var(--semantic-font-family-ui);
 		transition: color 150ms, background-color 150ms;
 	}
 	[data-primitive="tabs-list"][data-orientation="horizontal"] > [data-primitive="tabs-trigger"] {
@@ -579,9 +655,19 @@ export function primitivesSheet(): string {
 	}
 
 	@media (pointer: coarse) {
+		[data-primitive="dialog-corner"] {
+			inset: 0 0 auto auto;
+		}
+		[data-primitive="rail-item"]:has([data-primitive="rail-action"]) > [data-primitive="rail-row"] {
+			padding-inline-end: 44px;
+		}
 		[data-primitive="rail-action"] {
 			inline-size: 44px;
 			block-size: 44px;
+			inset: 0 0 auto auto;
+		}
+		[data-primitive="rail-group"] > [data-primitive="rail-action"] {
+			inset: 8px 0 auto auto;
 		}
 		[data-primitive="tabs-list"][data-orientation="horizontal"] {
 			block-size: auto;

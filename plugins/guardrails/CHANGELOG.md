@@ -6,7 +6,8 @@
   that sets its own `timeout` keeps it.
 - A task may commit without asking in `~/worktrees` too, where Command now makes its worktrees, and still in
   `~/.rex/worktrees`. Only those in a home count.
-- It draws with the Components plugin, which has to be installed first.
+- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+  pick styles it.
 
 ## [0.1.0]
 

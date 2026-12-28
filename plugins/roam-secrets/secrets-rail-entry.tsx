@@ -4,7 +4,8 @@ import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useComponent, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { SecretsApp } from "./contract.ts";
-import { KeyRoundIcon, SidebarMenuButton } from "./kit/kit.js";
+import { KeyRoundIcon } from "./drawn/icons.js";
+import { Rail } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { Entry } from "./parts.ts";
 
@@ -17,14 +18,14 @@ export function SecretsRailEntry({ root }: { readonly root: WorkspaceId }) {
 	const target =
 		route.kind === "target" || route.kind === "at" ? route.target : ({ kind: "workspace", workspace: root } as const);
 	return (
-		<div className="font-sans" data-ui="kit">
-			<SidebarMenuButton
+		<div className="font-sans" data-ui="secrets">
+			<Rail.Row
 				data-secrets-rail-entry=""
 				onClick={() => links.open(target, { kind: "app", app: SecretsApp })}
 			>
 				<KeyRoundIcon />
 				<span className="flex-1 truncate">{t("appTitle")}</span>
-			</SidebarMenuButton>
+			</Rail.Row>
 		</div>
 	);
 }

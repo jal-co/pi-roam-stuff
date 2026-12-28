@@ -10,6 +10,7 @@ import "./fonts.css";
 import { PierreModelPicker } from "./model-picker.tsx";
 import { pierrePlugin } from "./plugin.ts";
 import { SessionShare } from "./share.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Components, [

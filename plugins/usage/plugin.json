@@ -6,7 +6,7 @@
 	"description": "A page with the tokens and cost of the last 30 days by model, and what your plans have left.",
 	"icon": "monitoring",
 	"requires": [
-		"jalco.kit",
+		"jalco.primitives",
 		"pi.coding",
 		"pi.commands",
 		"pi.harness",

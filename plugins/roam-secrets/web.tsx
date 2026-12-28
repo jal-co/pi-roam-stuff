@@ -18,30 +18,14 @@ import {
 import { CodingRailSections } from "@earendil-works/pi-roam/v1/web/coding";
 import { useEffect, useId, useState } from "react";
 import { SecretAnswer, SecretAsk, type SecretLifetime, type SecretScope, SecretsApp } from "./contract.ts";
-import {
-	Button,
-	ErrorLine,
-	EyeIcon,
-	EyeOffIcon,
-	Field,
-	FieldDescription,
-	FieldGroup,
-	FieldLabel,
-	FieldLegend,
-	FieldSet,
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-	RadioGroup,
-	RadioGroupItem,
-	Spinner,
-} from "./kit/kit.js";
+import { EyeIcon, EyeOffIcon } from "./drawn/icons.js";
+import { Button, ErrorLine, Field, Input, InputGroup, Radio, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { Entry, SavedListPart } from "./parts.ts";
 import { roamSecretsPlugin } from "./plugin.ts";
 import { SavedList, SecretsAppView } from "./secrets-app.tsx";
 import { RailEntry, SecretsRailEntry } from "./secrets-rail-entry.tsx";
+import "./drawn/layout.css";
 
 type Props = RequestFormProps<Static<typeof SecretAsk.input>, Static<typeof SecretAsk.answer>>;
 
@@ -71,7 +55,7 @@ export function SecretForm(props: Props) {
 	if (compact) {
 		if (!canAnswer && !refreshing) return null;
 		return (
-			<div data-ui="kit">
+			<div data-ui="secrets">
 				<Button className="font-sans" data-secret-open="" disabled={!canAnswer} onClick={openSheet}>
 					{t("enter")}
 				</Button>
@@ -94,7 +78,7 @@ export function SecretForm(props: Props) {
 		});
 	};
 	return (
-		<div data-secret-form="" data-ui="kit" hidden={refreshing} inert={refreshing || busy}>
+		<div data-secret-form="" data-ui="secrets" hidden={refreshing} inert={refreshing || busy}>
 			<form
 				className="font-sans"
 				onSubmit={(event) => {
@@ -102,11 +86,11 @@ export function SecretForm(props: Props) {
 					submit();
 				}}
 			>
-				<FieldGroup>
-					<Field data-invalid={missing && action.error !== undefined}>
-						<FieldLabel htmlFor={id}>{t("value")}</FieldLabel>
-						<InputGroup>
-							<InputGroupInput
+				<Field.Group>
+					<Field.Root invalid={missing && action.error !== undefined}>
+						<Field.Label htmlFor={id}>{t("value")}</Field.Label>
+						<InputGroup.Root>
+							<Input
 								autoComplete="new-password"
 								autoFocus
 								data-secret-value={input.name}
@@ -115,24 +99,25 @@ export function SecretForm(props: Props) {
 								onChange={(event) => setValue(event.currentTarget.value)}
 								placeholder={t("valuePlaceholder")}
 								spellCheck={false}
-								type={show ? "text" : "password"}
+								type={show ? "text" :"password"}
 								value={value}
 							/>
-							<InputGroupAddon align="inline-end">
-								<InputGroupButton
+							<InputGroup.Addon align="end">
+								<Button
+									variant="ghost"
 									aria-label={t(show ? "hide" : "show")}
 									data-secret-show={show ? "shown" : "hidden"}
 									disabled={disabled}
 									onClick={() => setShow(!show)}
-									size="icon-xs"
+									iconOnly size="tiny"
 									title={t(show ? "hide" : "show")}
 								>
 									{show ? <EyeOffIcon /> : <EyeIcon />}
-								</InputGroupButton>
-							</InputGroupAddon>
-						</InputGroup>
-						<FieldDescription>{t("valueHint")}</FieldDescription>
-					</Field>
+								</Button>
+							</InputGroup.Addon>
+						</InputGroup.Root>
+						<Field.Description>{t("valueHint")}</Field.Description>
+					</Field.Root>
 					<Options data="scope" disabled={disabled} labels={{ conversation: t("scopeConversation"), project: t("scopeProject"), global: t("scopeGlobal") }} legend={t("scope")} of={SCOPES} onPick={setScope} picked={scope} />
 					<Options data="lifetime" disabled={disabled} labels={{ once: t("lifetimeOnce"), "10m": t("lifetime10m"), "1d": t("lifetime1d"), "1mo": t("lifetime1mo"), forever: t("lifetimeForever") }} legend={t("lifetime")} of={LIFETIMES} onPick={setLifetime} picked={lifetime} />
 					<ErrorLine text={error} />
@@ -141,11 +126,11 @@ export function SecretForm(props: Props) {
 							{t("decline")}
 						</Button>
 						<Button data-secret-submit="" disabled={disabled || missing} type="submit">
-							{busy ? <Spinner data-icon="inline-start" /> : null}
+							{busy ? <Spinner /> : null}
 							{t(busy ? "submitting" : "submit")}
 						</Button>
 					</div>
-				</FieldGroup>
+				</Field.Group>
 			</form>
 		</div>
 	);
@@ -171,9 +156,9 @@ function Options<T extends SecretScope | SecretLifetime>({
 }) {
 	const id = useId();
 	return (
-		<FieldSet>
-			<FieldLegend variant="label">{legend}</FieldLegend>
-			<RadioGroup
+		<Field.Set>
+			<Field.Legend>{legend}</Field.Legend>
+			<Radio.Group
 				aria-label={legend}
 				className="flex flex-wrap gap-x-5 gap-y-1"
 				disabled={disabled}
@@ -185,12 +170,12 @@ function Options<T extends SecretScope | SecretLifetime>({
 			>
 				{of.map((option) => (
 					<div className="flex min-h-6 items-center gap-2 pointer-coarse:min-h-11" key={option}>
-						<RadioGroupItem id={`${id}-${option}`} value={option} {...{ [`data-secret-${data}`]: option }} />
-						<FieldLabel className="font-normal" htmlFor={`${id}-${option}`}>{labels[option]}</FieldLabel>
+						<Radio.Item id={`${id}-${option}`} value={option} {...{ [`data-secret-${data}`]: option }} />
+						<Field.Label className="font-normal" htmlFor={`${id}-${option}`}>{labels[option]}</Field.Label>
 					</div>
 				))}
-			</RadioGroup>
-		</FieldSet>
+			</Radio.Group>
+		</Field.Set>
 	);
 }
 

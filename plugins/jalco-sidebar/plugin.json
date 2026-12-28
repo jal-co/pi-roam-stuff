@@ -5,5 +5,5 @@
 	"title": "jalco-sidebar",
 	"description": "The sidebar as one list: your sessions by the repository they work in, with where each stands, its pull requests, and Stash and Clean up. Based on Threads by Dan Bachelder (github.com/dbachelder/pi-roam-threads).",
 	"icon": "view_agenda",
-	"requires": ["jalco.kit"]
+	"requires": ["jalco.primitives"]
 }

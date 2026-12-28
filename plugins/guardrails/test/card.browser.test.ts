@@ -21,7 +21,7 @@ it("asks about a script's command, and runs it at a press", { skip: BROWSER_SKIP
 	process.env.PI_AUTO_PERMISSIONS_CONFIG = join(folder, "config.json");
 	await writeFile(process.env.PI_AUTO_PERMISSIONS_CONFIG, JSON.stringify({ reviewer: { model: "faux-1" }, rules: [{ pattern: "\\btouch\\b", label: "Git push" }] }));
 	const page = await openPage(
-		{ plugins: [at("../../kit/"), at("../"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
+		{ plugins: [at("../../primitives/"), at("../"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
 		context,
 	);
 	const { server: t, browser } = page;

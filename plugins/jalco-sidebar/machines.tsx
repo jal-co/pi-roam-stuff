@@ -6,18 +6,12 @@ import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useMemo } from "react";
 import { ActionError } from "./action-error.tsx";
-import {
-	cn,
-	LaptopIcon,
-	ServerIcon,
-	SidebarMenuButton,
-	SidebarMenuItem,
-	SidebarMenuSubButton,
-	SidebarMenuSubItem,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { LaptopIcon, ServerIcon } from "./drawn/icons.js";
 import { FarMachine, type FarSession, Machines } from "./machines-contract.ts";
 import { addressOf } from "./machines-address.ts";
 import { messages } from "./messages.ts";
+import { Rail } from "./primitives.web.ts";
 import { StateMark } from "./state.tsx";
 import { threadsWeb } from "./web-plugin.ts";
 
@@ -58,8 +52,6 @@ export function FarRow({ far, on, nested }: Far & { readonly nested: boolean }) 
 			if (!(await desk?.plain.open({ machine: machine.name, session: far.session }, ctx)))
 				throw new Error(t("notOpened", machine.name));
 		});
-	const Item = nested ? SidebarMenuSubItem : SidebarMenuItem;
-	const Line = nested ? SidebarMenuSubButton : SidebarMenuButton;
 	const Icon = machine.laptop ? LaptopIcon : ServerIcon;
 	const lines = (
 		<>
@@ -71,13 +63,13 @@ export function FarRow({ far, on, nested }: Far & { readonly nested: boolean }) 
 			</span>
 		</>
 	);
-	const shape = cn(
+	const layout = cn(
 		"grid h-auto min-h-8 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 py-1",
-		online || "opacity-60",
+		!online && "opacity-60",
 	);
 	return (
-		<Item data-threads-far={far.session}>
-			<Line asChild className={shape}>
+		<Rail.Item data-threads-far={far.session}>
+			<Rail.Row asChild className={layout}>
 				{href === undefined ? (
 					<span aria-disabled title={t("notReachable", machine.name)}>
 						{lines}
@@ -95,9 +87,9 @@ export function FarRow({ far, on, nested }: Far & { readonly nested: boolean }) 
 						{lines}
 					</a>
 				)}
-			</Line>
+			</Rail.Row>
 			<ActionError action={action} />
-		</Item>
+		</Rail.Item>
 	);
 }
 

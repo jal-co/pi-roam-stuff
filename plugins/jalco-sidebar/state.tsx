@@ -4,7 +4,7 @@ import type { SelectionRow } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
-import { cn } from "./kit/kit.js";
+import { cn } from "./cn.ts";
 import { messages } from "./messages.ts";
 import type { Reported } from "./shown-elsewhere.ts";
 

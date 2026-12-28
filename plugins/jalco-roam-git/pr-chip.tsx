@@ -18,7 +18,7 @@ import { CheckMark } from "./check-mark.tsx";
 import { checksMark } from "./checks.ts";
 import { PullRequest } from "./contract.ts";
 import { PullRequestPane } from "./contract.web.ts";
-import { Badge, Button } from "./kit/kit.js";
+import { Button } from "./primitives.web.ts";
 import { useLoad, useTurnEnds } from "./load.ts";
 import { messages } from "./messages.ts";
 
@@ -98,19 +98,19 @@ function ChipAt({
 		</>
 	);
 	return (
-		<span className="contents" data-ui="kit">
+		<span className="contents" data-ui="roam-git">
 			{side === undefined ? (
 				// Where the session shows without an area (its own view) there is no pane to open: the chip only says.
-				<Badge className="font-sans text-muted-foreground" data-github-chip={mark} title={label} variant="ghost">
+				<span className="inline-flex h-5 items-center gap-1 px-2 font-sans text-xs font-medium text-muted-foreground" data-github-chip={mark} title={label}>
 					{content}
-				</Badge>
+				</span>
 			) : (
 				<Button
 					aria-label={label}
 					className="gap-1 px-1.5 font-sans font-normal text-muted-foreground"
 					data-github-chip={mark}
 					onClick={() => side.open(PullRequestPane, opens)}
-					size="xs"
+					size="tiny"
 					title={label}
 					variant="ghost"
 				>

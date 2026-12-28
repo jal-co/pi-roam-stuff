@@ -34,7 +34,7 @@ import {
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const SHOTS = process.env.SIDEBAR_SHOTS;
-const PLUGINS = [at("../../kit/"), at("../"), TEST_MODEL_PROVIDER];
+const PLUGINS = [at("../../primitives/"), at("../"), TEST_MODEL_PROVIDER];
 const git = (...args: readonly string[]) => execFileSync("git", args, { stdio: "ignore" });
 
 /** Two repositories with chats in them, one worked in by a worktree alone, and chats in none. */

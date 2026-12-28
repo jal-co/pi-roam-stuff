@@ -9,7 +9,7 @@ import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions
 import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useState } from "react";
 import { PullRequest, type PullRequestInfo, type Watch } from "./contract.ts";
-import { ErrorLine, Loading } from "./kit/kit.js";
+import { ErrorLine, Loading } from "./primitives.web.ts";
 import { useLoad, useTurnEnds } from "./load.ts";
 import { messages } from "./messages.ts";
 import { PaneFrame, PaneNote, PrBody } from "./pr-body.tsx";
@@ -125,7 +125,7 @@ export function PullRequestAt({
 		) : (
 			// The size is the pane's, never the content's: it scrolls inside, under its head.
 			<div
-				data-ui="kit"
+				data-ui="roam-git"
 				style={{ display: "flex", flexDirection: "column", flex: 1, minInlineSize: 0, contain: "size" }}
 			>
 				<PullView control={control(pr)} hub={hub} key={pr.number} pullRef={{ repo, number: pr.number }} />

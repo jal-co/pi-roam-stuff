@@ -11,7 +11,7 @@ import { callAnswer, DESKTOP, ids, openPage, owner, TEST_MODEL_PROVIDER, testMod
 const context = BACKGROUND_CONTEXT;
 
 it("says what a run did on one line, and what failed, without its commands", { skip: process.env.PI_ROAM_BROWSER_TESTS !== "1" }, async () => {
-	const page = await openPage({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), new URL("../", import.meta.url).pathname, TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP }, context);
+	const page = await openPage({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), new URL("../", import.meta.url).pathname, TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP }, context);
 	const { server, browser } = page;
 	try {
 		const by = { kind: "person", person: page.as.person } as const;

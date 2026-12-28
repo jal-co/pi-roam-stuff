@@ -23,7 +23,8 @@ import { COORDINATOR_RULES } from "./brief.ts";
 import { AllSessions, type Board, BoardKind, type BoardId, EMPTY, type Fix, type Goal, type GoalFix, isLaunched, type Issue, type Pull, SCREEN, type Task } from "./contract.ts";
 import { CleanUpBody, cleanedWords } from "./endings.tsx";
 import { goalBrief, isClosed, standingOf, waitsOf } from "./goals.ts";
-import { Alert, AlertAction, AlertDescription, Badge, Button, CircleStopIcon, ErrorLine, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Kbd, PlusIcon, SearchIcon, Tabs, TabsContent, TabsList, TabsTrigger } from "./kit/kit.js";
+import { CircleStopIcon, PlusIcon, SearchIcon } from "./drawn/icons.js";
+import { Alert, Badge, Button, ErrorLine, Input, InputGroup, Kbd, Tabs } from "./primitives.web.ts";
 import { Busy, type Draft, goalDraft, IN_CODING, issueDraft, LaunchModal, type Outgoing, Sender, useStartModel } from "./launch.tsx";
 import { type Act, ago, List, type Row, type Section } from "./list.tsx";
 import { LinearForm } from "./linear-form.tsx";
@@ -493,7 +494,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 	};
 
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="command" style={{ display: "contents" }}>
 			<div className="flex min-h-full">
 			<div className="@container mx-auto flex w-full max-w-5xl flex-col gap-3 font-sans text-sm text-foreground">
 				<h1 className="sr-only">Board</h1>
@@ -534,7 +535,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 				{said && !doing && (
 					<p className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
 						<span className="flex-1">{said}</span>
-						<Button size="xs" variant="ghost" onClick={() => setSaid(undefined)}>Dismiss</Button>
+						<Button size="tiny" variant="ghost" onClick={() => setSaid(undefined)}>Dismiss</Button>
 					</p>
 				)}
 				{rules && <Rules workspace={rules} onDone={() => setRules(undefined)} />}
@@ -542,28 +543,31 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 				<ErrorLine text={error} />
 				{board.problem === NOT_SET_UP && owner && tab === "issues" ? (
 					<Notice text="See your Linear issues here and start tasks from them.">
-						<Button size="xs" variant="outline" onClick={() => setLinear(true)}>Set up Linear</Button>
+						<Button size="tiny" variant="outline" onClick={() => setLinear(true)}>Set up Linear</Button>
 					</Notice>
 				) : (
 					board.problem && ["issues", "today"].includes(tab) && <ErrorLine text={board.problem} />
 				)}
-				<Tabs value={tab} onValueChange={(next: string) => change(next as Tab)} className="flex-1">
+				<Tabs.Root value={tab} onValueChange={(value) => {
+					// SAFETY: the triggers below are the only values.
+					change(value as Tab);
+				}} className="flex-1">
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<TabsList ref={tabs} className="max-w-full justify-start overflow-x-auto [scrollbar-width:none]">
-							<TabsTrigger value="inbox" className="px-3">Inbox<Count of={needsYou} /></TabsTrigger>
-							<TabsTrigger value="today" className="px-3">Today</TabsTrigger>
-							<TabsTrigger value="issues" className="px-3">Issues<Count of={board.issues.length} /></TabsTrigger>
-							<TabsTrigger value="tasks" className="px-3">Tasks<Count of={tasks.length} /></TabsTrigger>
-							<TabsTrigger value="machines" className="px-3">Machines</TabsTrigger>
-							{tab === "search" && <TabsTrigger value="search" className="px-3">Search</TabsTrigger>}
-						</TabsList>
+						<Tabs.List ref={tabs} className="max-w-full justify-start overflow-x-auto [scrollbar-width:none]">
+							<Tabs.Trigger value="inbox" className="px-3">Inbox<Count of={needsYou} /></Tabs.Trigger>
+							<Tabs.Trigger value="today" className="px-3">Today</Tabs.Trigger>
+							<Tabs.Trigger value="issues" className="px-3">Issues<Count of={board.issues.length} /></Tabs.Trigger>
+							<Tabs.Trigger value="tasks" className="px-3">Tasks<Count of={tasks.length} /></Tabs.Trigger>
+							<Tabs.Trigger value="machines" className="px-3">Machines</Tabs.Trigger>
+							{tab === "search" && <Tabs.Trigger value="search" className="px-3">Search</Tabs.Trigger>}
+						</Tabs.List>
 						<span className="flex w-full items-center justify-end gap-1 text-xs text-muted-foreground @xl:w-auto">
 							{["issues", "today"].includes(tab) && board.refreshedAt > 0 && <span className="mr-auto pr-1">Read {ago(board.refreshedAt)}</span>}
-							<Button size="sm" variant="ghost" onClick={toSearch}><SearchIcon data-icon="inline-start" />Search</Button>
-							<Button size="sm" variant="ghost" disabled={!canWrite} onClick={() => setAsking("task")}><PlusIcon data-icon="inline-start" />New task</Button>
+							<Button size="small" variant="ghost" onClick={toSearch}><SearchIcon />Search</Button>
+							<Button size="small" variant="ghost" disabled={!canWrite} onClick={() => setAsking("task")}><PlusIcon />New task</Button>
 						</span>
 					</div>
-					<TabsContent value={tab} className="flex flex-col">
+					<Tabs.Content value={tab} className="flex flex-col">
 						{tab === "search" && !showHidden && (
 							<form
 								className="pt-2"
@@ -572,8 +576,8 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 									search(searchField.current?.value ?? "");
 								}}
 							>
-								<InputGroup>
-									<InputGroupInput
+								<InputGroup.Root>
+									<Input
 										ref={searchField}
 										autoFocus
 										aria-label="Search Linear"
@@ -581,8 +585,8 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 										defaultValue={found?.text}
 										onKeyDown={(event) => event.key === "Escape" && event.currentTarget.blur()}
 									/>
-									<InputGroupAddon align="inline-end"><InputGroupButton type="submit">Search</InputGroupButton></InputGroupAddon>
-								</InputGroup>
+									<InputGroup.Addon align="end"><Button variant="ghost" size="tiny" type="submit">Search</Button></InputGroup.Addon>
+								</InputGroup.Root>
 							</form>
 						)}
 						{tab === "machines" && !showHidden && (
@@ -596,20 +600,20 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 							keys={[["n", "new"], ["/", "search"], ["?", "all keys"]]}
 						>
 							{moreLabel && !showHidden && (
-								<Button size="sm" variant="ghost" className="text-muted-foreground" onClick={toggleMore}>{moreLabel}</Button>
+								<Button size="small" variant="ghost" className="text-muted-foreground" onClick={toggleMore}>{moreLabel}</Button>
 							)}
 							{tab === "issues" && owner && !showHidden && board.problem !== NOT_SET_UP && (
-								<Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setLinear(true)}>Linear settings</Button>
+								<Button size="small" variant="ghost" className="text-muted-foreground" onClick={() => setLinear(true)}>Linear settings</Button>
 							)}
 							{hiddenRows.length > 0 && !showHidden && (
-								<Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setShowHidden(true)}>{hiddenRows.length} hidden</Button>
+								<Button size="small" variant="ghost" className="text-muted-foreground" onClick={() => setShowHidden(true)}>{hiddenRows.length} hidden</Button>
 							)}
 							{showHidden && (
-								<Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setShowHidden(false)}>Back</Button>
+								<Button size="small" variant="ghost" className="text-muted-foreground" onClick={() => setShowHidden(false)}>Back</Button>
 							)}
 						</List>}
-					</TabsContent>
-				</Tabs>
+					</Tabs.Content>
+				</Tabs.Root>
 			</div>
 			</div>
 			{launching && (
@@ -705,7 +709,7 @@ const mainOf = (row: SelectionRow): ConversationKey =>
 const repoOf = (folder: string | undefined) => folder?.replace(/\/+$/, "").split("/").at(-1);
 
 function Count({ of }: { readonly of: number }) {
-	return of > 0 ? <Badge variant="secondary" className="tabular-nums">{of}</Badge> : null;
+	return of > 0 ? <Badge className="tabular-nums">{of}</Badge> : null;
 }
 
 /** The line to Command: Enter sends, Escape gives the list its keys back. */
@@ -721,8 +725,8 @@ function Talk({ field, href, onSend }: { readonly field: RefObject<HTMLInputElem
 				setText("");
 			}}
 		>
-			<InputGroup className="h-10">
-				<InputGroupInput
+			<InputGroup.Root className="h-10">
+				<Input
 					ref={field}
 					aria-label="Tell the coordinator"
 					placeholder="Tell the coordinator what you need…"
@@ -730,14 +734,14 @@ function Talk({ field, href, onSend }: { readonly field: RefObject<HTMLInputElem
 					onChange={(event) => setText(event.target.value)}
 					onKeyDown={(event) => event.key === "Escape" && event.currentTarget.blur()}
 				/>
-				<InputGroupAddon align="inline-end">
+				<InputGroup.Addon align="end">
 					{text.trim() === "" ? (
-						<Button asChild size="sm" variant="ghost"><a href={href}>Open chat</a></Button>
+						<Button asChild size="small" variant="ghost"><a href={href}>Open chat</a></Button>
 					) : (
-						<InputGroupButton type="submit" size="sm" variant="default">Send<Kbd className="bg-primary-foreground/20 text-primary-foreground">⏎</Kbd></InputGroupButton>
+						<Button type="submit" size="small">Send<Kbd className="bg-primary-foreground/20 text-primary-foreground">⏎</Kbd></Button>
 					)}
-				</InputGroupAddon>
-			</InputGroup>
+				</InputGroup.Addon>
+			</InputGroup.Root>
 		</form>
 	);
 }
@@ -790,7 +794,7 @@ function RulesMissing({ workspace }: { readonly workspace: WorkspaceId }) {
 		<Rules workspace={workspace} onDone={() => setMaking(false)} />
 	) : (
 		<Notice text="The coordinator has no rules yet.">
-			<Button size="xs" variant="outline" onClick={() => setMaking(true)}>Add rules</Button>
+			<Button size="tiny" variant="outline" onClick={() => setMaking(true)}>Add rules</Button>
 		</Notice>
 	);
 }
@@ -803,7 +807,7 @@ function RulesText({ workspace, thing }: { readonly workspace: WorkspaceId; read
 	return (
 		<>
 			<Notice text="New rules let the coordinator launch tasks and follow them up. They replace the ones it has.">
-				<Button size="xs" variant="outline" disabled={action.pending || edit === undefined} onClick={() => edit && action.run((ctx) => edit.set({ text: COORDINATOR_RULES }, ctx))}>
+				<Button size="tiny" variant="outline" disabled={action.pending || edit === undefined} onClick={() => edit && action.run((ctx) => edit.set({ text: COORDINATOR_RULES }, ctx))}>
 					{action.pending && <Busy />}
 					Update rules
 				</Button>
@@ -815,9 +819,9 @@ function RulesText({ workspace, thing }: { readonly workspace: WorkspaceId; read
 
 function Notice({ text, children }: { readonly text: string; readonly children: ReactNode }) {
 	return (
-		<Alert className="flex flex-wrap items-center justify-between gap-2 has-data-[slot=alert-action]:pr-2.5">
-			<AlertDescription className="min-w-0 flex-1 basis-60">{text}</AlertDescription>
-			<AlertAction className="static">{children}</AlertAction>
-		</Alert>
+		<Alert.Root className="flex flex-wrap items-center justify-between gap-2">
+			<Alert.Description className="min-w-0 flex-1 basis-60">{text}</Alert.Description>
+			<Alert.Actions>{children}</Alert.Actions>
+		</Alert.Root>
 	);
 }

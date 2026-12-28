@@ -1,18 +1,12 @@
-// The rail's foot, as the coding app's own (the way home, Collapse, Inbox, Settings) from the kit. It leaves out the
+// The rail's foot, as the coding app's own (the way home, Collapse, Inbox, Settings), from Primitives. It leaves out the
 // things switch: this rail lists no things.
 import { Sidebar as AppSidebar } from "@earendil-works/elanor-react";
 import { homePath, PiMark, useLinkHref, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
 import type { ComponentProps } from "react";
-import {
-	Button,
-	cn,
-	InboxIcon,
-	PanelLeftIcon,
-	SettingsIcon,
-	SidebarFooter,
-	TooltipProvider,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { InboxIcon, PanelLeftIcon, SettingsIcon } from "./drawn/icons.js";
+import { Button, Tooltip } from "./primitives.web.ts";
 import { useInboxElsewhere } from "./shown-elsewhere.ts";
 import { messages } from "./messages.ts";
 import { Tip } from "./tip.tsx";
@@ -29,7 +23,7 @@ export function ThreadsFoot({ model }: { readonly model: RailFootModel }) {
 	const side = compact ? "right" : "top";
 	const home = (
 		<Tip label={t("home")} side={side}>
-			<Button aria-label={t("home")} asChild size="icon-sm" variant="ghost">
+			<Button aria-label={t("home")} asChild iconOnly size="small" variant="ghost">
 				<a data-coding-pi-mark="" href={href(homePath([]))}>
 					<PiMark size={18} />
 				</a>
@@ -64,17 +58,17 @@ export function ThreadsFoot({ model }: { readonly model: RailFootModel }) {
 	);
 	// Its slot stays the same in both states, so the button keeps its focus through a press.
 	return (
-		<div data-ui="kit">
-			<TooltipProvider>
-				<SidebarFooter
-					className={cn("items-center gap-1 font-sans", compact ? "flex-col" : "flex-row")}
+		<div data-ui="threads">
+			<Tooltip.Group>
+				<div
+					className={cn("flex items-center gap-1 p-2 font-sans", compact ? "flex-col" : "flex-row")}
 					data-coding-rail-foot=""
 				>
 					{compact ? null : home}
 					{compact ? inboxButton : null}
 					{compact ? gear : null}
 					{frame.kind === "sidebar" ? (
-						<Button asChild className="m-0 bg-transparent! text-sidebar-foreground hover:bg-muted!" size="icon-sm" variant="ghost">
+						<Button asChild className="m-0 bg-transparent! text-sidebar-foreground hover:bg-muted!" iconOnly size="small" variant="ghost">
 							<AppSidebar.Trigger
 								aria-expanded={!compact}
 								aria-label={t(compact ? "expandRail" : "collapseRail")}
@@ -88,8 +82,8 @@ export function ThreadsFoot({ model }: { readonly model: RailFootModel }) {
 					{compact ? home : <span className="flex-1" />}
 					{compact ? null : inboxButton}
 					{compact ? null : gear}
-				</SidebarFooter>
-			</TooltipProvider>
+				</div>
+			</Tooltip.Group>
 		</div>
 	);
 }
@@ -98,8 +92,8 @@ function FootButton({ pressed, className, ...props }: ComponentProps<"button"> &
 	return (
 		<Button
 			aria-pressed={pressed}
-			className={cn("relative text-sidebar-foreground", pressed && "bg-sidebar-accent text-sidebar-accent-foreground", className)}
-			size="icon-sm"
+			className={cn("relative", pressed ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground", className)}
+			iconOnly size="small"
 			variant="ghost"
 			{...props}
 		/>

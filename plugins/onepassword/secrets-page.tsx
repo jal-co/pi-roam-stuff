@@ -4,24 +4,9 @@ import { plugin, useComponent, useMe, useMessages } from "@earendil-works/pi-roa
 import { useId, useState } from "react";
 import type { ItemRef, PageState } from "./contract.ts";
 import { groupsOf, keyOf, type Row } from "./groups.ts";
-import {
-	Button,
-	ChevronRightIcon,
-	cn,
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-	ErrorLine,
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-	Loading,
-	RefreshCwIcon,
-	SearchIcon,
-	Switch,
-	XIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronRightIcon, RefreshCwIcon, SearchIcon, XIcon } from "./drawn/icons.js";
+import { Button, Collapsible, ErrorLine, Input, InputGroup, Loading, Switch } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { CantRead } from "./sign-in.tsx";
 import { useSecretsPage } from "./use-page.ts";
@@ -37,7 +22,7 @@ export function SecretsPage() {
 	const me = useMe();
 	if (me === undefined) return null;
 	return (
-		<div data-secrets-page="" data-ui="kit" style={{ display: "contents" }}>
+		<div data-secrets-page="" data-ui="onepassword" style={{ display: "contents" }}>
 			<div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background font-sans text-sm text-foreground">
 				<div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 select-text" data-selectable="">
 					{me.kind === "person" && me.owner ? <OwnerPage /> : <p className="text-muted-foreground">{t("onlyOwner")}</p>}
@@ -61,11 +46,11 @@ function OwnerPage() {
 				</div>
 				<div className="flex shrink-0 items-center gap-1">
 					{state?.own ? (
-						<Button disabled={pending} onClick={() => void act((on, ctx) => on.signOut({}, ctx))} size="sm" variant="ghost">
+						<Button disabled={pending} onClick={() => void act((on, ctx) => on.signOut({}, ctx))} size="small" variant="ghost">
 							{t("signOut")}
 						</Button>
 					) : null}
-					<Button aria-label={t("refresh")} disabled={pending || state === undefined} onClick={refresh} size="icon-sm" title={t("refresh")} variant="ghost">
+					<Button aria-label={t("refresh")} disabled={pending || state === undefined} onClick={refresh} iconOnly size="small" title={t("refresh")} variant="ghost">
 						<RefreshCwIcon className={cn(pending && "animate-spin")} />
 					</Button>
 				</div>
@@ -128,19 +113,19 @@ function Items({ state, set, disabled }: { readonly state: PageState; readonly s
 	);
 	return (
 		<section className="flex flex-col gap-2">
-			<InputGroup>
-				<InputGroupAddon>
+			<InputGroup.Root>
+				<InputGroup.Addon>
 					<SearchIcon />
-				</InputGroupAddon>
-				<InputGroupInput aria-label={t("search")} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("search")} value={query} />
+				</InputGroup.Addon>
+				<Input aria-label={t("search")} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("search")} value={query} />
 				{query === "" ? null : (
-					<InputGroupAddon align="inline-end">
-						<InputGroupButton aria-label={t("clear")} onClick={() => setQuery("")} size="icon-xs">
+					<InputGroup.Addon align="end">
+						<Button variant="ghost" aria-label={t("clear")} onClick={() => setQuery("")} iconOnly size="tiny">
 							<XIcon />
-						</InputGroupButton>
-					</InputGroupAddon>
+						</Button>
+					</InputGroup.Addon>
 				)}
-			</InputGroup>
+			</InputGroup.Root>
 			{allowed.length === 0 && groups.length === 0 ? (
 				<p className="py-6 text-center text-muted-foreground">{t("nothing")}</p>
 			) : (
@@ -157,21 +142,21 @@ function Items({ state, set, disabled }: { readonly state: PageState; readonly s
 					{groups.map(({ name, rows }) => {
 						const open = searching || (turned[name] ?? state.items.length <= SHORT);
 						return (
-							<Collapsible className="border-t first:border-t-0" data-secret-group={name} key={name} onOpenChange={(next: boolean) => setTurned({ ...turned, [name]: next })} open={open}>
+							<Collapsible.Root className="border-t first:border-t-0" data-secret-group={name} key={name} onOpenChange={(next: boolean) => setTurned({ ...turned, [name]: next })} open={open}>
 								<h2 className="text-sm">
-									<CollapsibleTrigger
+									<Collapsible.Trigger
 										className="group/fold flex min-h-11 w-full items-center gap-2 rounded-md text-start font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 										disabled={searching}
 									>
 										{name} <Count>{rows.length}</Count>
 										{searching ? null : <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/fold:rotate-90 motion-reduce:transition-none" />}
 										{open ? head : null}
-									</CollapsibleTrigger>
+									</Collapsible.Trigger>
 								</h2>
-								<CollapsibleContent className="pb-3">
+								<Collapsible.Content className="pb-3">
 									<Rows {...shared} name={name} rows={rows} />
-								</CollapsibleContent>
-							</Collapsible>
+								</Collapsible.Content>
+							</Collapsible.Root>
 						);
 					})}
 				</div>

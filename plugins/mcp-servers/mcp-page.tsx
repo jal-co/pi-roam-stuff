@@ -4,7 +4,8 @@ import { useHeldEach, useMe, useMessages, useThings, useWorkspace } from "@earen
 import { Fragment, useMemo, useState } from "react";
 import { isExecutor } from "./executor.ts";
 import { AppRow, appFound, ExecutorRefresh, useExecutorApps } from "./executor-apps.tsx";
-import { ErrorLine, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Loading, SearchIcon, XIcon } from "./kit/kit.js";
+import { SearchIcon, XIcon } from "./drawn/icons.js";
+import { Button, ErrorLine, Input, InputGroup, Loading } from "./primitives.web.ts";
 import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { PiServerRow, SERVER_READ, toolsOf } from "./pi-servers.tsx";
@@ -16,7 +17,7 @@ export function McpPage() {
 	const { t } = useMessages(messages);
 	const pi = useWorkspace(PI_WORKSPACE, ["info"]);
 	return (
-		<div data-mcp-page="" data-ui="kit" style={{ display: "contents" }}>
+		<div data-mcp-page="" data-ui="mcp" style={{ display: "contents" }}>
 			<div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background font-sans text-sm text-foreground">
 				<div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 pt-6 pb-8">
 					{pi.kind === "ready" ? (
@@ -73,19 +74,19 @@ function Servers({ pi }: { readonly pi: WorkspaceId }) {
 			<header className="flex flex-wrap items-center gap-3">
 				<Title />
 				{refresh ? <ExecutorRefresh asking={asking} readAt={readAt} refresh={refresh} /> : null}
-				<InputGroup className="sm:w-72">
-					<InputGroupAddon>
+				<InputGroup.Root className="sm:w-72">
+					<InputGroup.Addon>
 						<SearchIcon />
-					</InputGroupAddon>
-					<InputGroupInput aria-label={t("search")} className="max-sm:text-base" data-mcp-search="" onChange={(event) => setTyped(event.target.value)} placeholder={t("search")} value={typed} />
+					</InputGroup.Addon>
+					<Input aria-label={t("search")} className="max-sm:text-base" data-mcp-search="" onChange={(event) => setTyped(event.target.value)} placeholder={t("search")} value={typed} />
 					{typed === "" ? null : (
-						<InputGroupAddon align="inline-end">
-							<InputGroupButton aria-label={t("clear")} data-mcp-clear="" onClick={() => setTyped("")} size="icon-xs">
+						<InputGroup.Addon align="end">
+							<Button variant="ghost" aria-label={t("clear")} data-mcp-clear="" onClick={() => setTyped("")} iconOnly size="tiny">
 								<XIcon />
-							</InputGroupButton>
-						</InputGroupAddon>
+							</Button>
+						</InputGroup.Addon>
 					)}
-				</InputGroup>
+				</InputGroup.Root>
 			</header>
 			{list.kind === "loading" ? (
 				<Loading>{t("loading")}</Loading>

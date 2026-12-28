@@ -1,4 +1,4 @@
-// The row itself stays Pi Roam's (`ValueRow`): it draws some rows of the same lists itself, and all must line up. The kit's
+// The row itself stays Pi Roam's (`ValueRow`): it draws some rows of the same lists itself, and all must line up. The part's
 // control stands at its end.
 import { QUERY_MAX } from "@earendil-works/pi-roam/v1";
 import { useNarrowViewport, ValueRow } from "@earendil-works/pi-roam/v1/web";
@@ -10,30 +10,13 @@ import type {
 	SwitchRowProps,
 } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ReactNode, useId, useRef } from "react";
-import {
-	Checkbox,
-	ChevronDownIcon,
-	ChevronRightIcon,
-	DropdownMenuContent,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuTrigger,
-	ErrorLine,
-	Input,
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-	Menu,
-	SearchIcon,
-	Switch,
-	XIcon,
-} from "./kit/kit.js";
+import { ChevronDownIcon, ChevronRightIcon, SearchIcon, XIcon } from "./drawn/icons.js";
+import { Button, Checkbox, ErrorLine, Input, InputGroup, Menu, Switch } from "./primitives.web.ts";
 
-/** The kit's styles reach what is in here, and the row's layout doesn't see it. */
+/** The layout classes reach what is in here, and the row's layout doesn't see it. */
 function Kit({ children }: { readonly children: ReactNode }) {
 	return (
-		<span data-ui="kit" style={{ display: "contents" }}>
+		<span data-ui="controls" style={{ display: "contents" }}>
 			{children}
 		</span>
 	);
@@ -147,8 +130,8 @@ export function KitPickRow<V extends string>({
 			{...line}
 			control={
 				<Kit>
-					<Menu>
-						<DropdownMenuTrigger asChild>
+					<Menu.Root>
+						<Menu.Trigger asChild>
 							<button
 								aria-describedby={by}
 								aria-labelledby={`${id}-label ${id}-value`}
@@ -162,17 +145,17 @@ export function KitPickRow<V extends string>({
 								</span>
 								<ChevronDownIcon className="size-4 shrink-0" />
 							</button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-auto max-w-80 min-w-40">
-							<DropdownMenuRadioGroup onValueChange={pick} value={value}>
+						</Menu.Trigger>
+						<Menu.Content data-ui="controls" align="end" className="w-auto max-w-80 min-w-40">
+							<Menu.RadioGroup onValueChange={pick} value={value}>
 								{options.map((option) => (
-									<DropdownMenuRadioItem data-pick-option={option.value} key={option.value} value={option.value}>
+									<Menu.RadioItem data-pick-option={option.value} key={option.value} value={option.value}>
 										{option.label}
-									</DropdownMenuRadioItem>
+									</Menu.RadioItem>
 								))}
-							</DropdownMenuRadioGroup>
-						</DropdownMenuContent>
-					</Menu>
+							</Menu.RadioGroup>
+						</Menu.Content>
+					</Menu.Root>
 				</Kit>
 			}
 			label={<span id={`${id}-label`}>{label}</span>}
@@ -212,7 +195,7 @@ export function KitInputRow({
 									if (event.key === "Enter" && !event.nativeEvent.isComposing) onSubmit?.();
 								}}
 								placeholder={placeholder}
-								type={secret ? "password" : "text"}
+								type={secret ? "password" :"text"}
 								value={value}
 								{...data}
 							/>
@@ -235,13 +218,13 @@ export function KitSearchField({ placeholder, value, onChange, autoFocus = true,
 		input.current?.focus();
 	};
 	return (
-		<div data-ui="kit" style={{ alignSelf: "stretch" }}>
+		<div data-ui="controls" style={{ alignSelf: "stretch" }}>
 			<div className="p-1">
-				<InputGroup>
-					<InputGroupAddon>
+				<InputGroup.Root>
+					<InputGroup.Addon>
 						<SearchIcon />
-					</InputGroupAddon>
-					<InputGroupInput
+					</InputGroup.Addon>
+					<Input
 						aria-label={placeholder}
 						// A phone's keyboard would cover the list it searches.
 						autoFocus={autoFocus && !narrow}
@@ -259,13 +242,13 @@ export function KitSearchField({ placeholder, value, onChange, autoFocus = true,
 						{...data}
 					/>
 					{clearable ? (
-						<InputGroupAddon align="inline-end">
-							<InputGroupButton aria-label={clearLabel} onClick={clear} size="icon-xs">
+						<InputGroup.Addon align="end">
+							<Button variant="ghost" aria-label={clearLabel} onClick={clear} iconOnly size="tiny">
 								<XIcon />
-							</InputGroupButton>
-						</InputGroupAddon>
+							</Button>
+						</InputGroup.Addon>
 					) : null}
-				</InputGroup>
+				</InputGroup.Root>
 			</div>
 		</div>
 	);
@@ -273,7 +256,7 @@ export function KitSearchField({ placeholder, value, onChange, autoFocus = true,
 
 export function KitErrorLine({ text }: { readonly text?: string }) {
 	return text === undefined ? null : (
-		<div data-error-line="" data-ui="kit">
+		<div data-error-line="" data-ui="controls">
 			<div className="py-1 select-text">
 				<ErrorLine text={text} />
 			</div>

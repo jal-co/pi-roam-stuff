@@ -121,7 +121,7 @@ before(async () => {
 	await mkdir(repo);
 	await copyPlugin();
 	t = await testServer(
-		{ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), COPY, TEST_MODEL_PROVIDER] },
+		{ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), COPY, TEST_MODEL_PROVIDER] },
 		context,
 	);
 	const one = await t.host.get(OneThing, { kind: ThisDevice.name }, context);

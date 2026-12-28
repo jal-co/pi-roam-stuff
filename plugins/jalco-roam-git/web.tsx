@@ -20,6 +20,7 @@ import { PullsKind, PullsView } from "./pulls.ts";
 import { PullsPage } from "./pulls-page.tsx";
 import { PULLS_ROW, PULLS_SECTION } from "./pulls-rail.tsx";
 import { pullsRoute } from "./pulls-route.ts";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(SessionParts, [

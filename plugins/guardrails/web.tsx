@@ -3,6 +3,7 @@ import { requestForm, TerminalIcon } from "@earendil-works/pi-roam/v1/web";
 import { RunCommand } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { RunForm } from "./run-form.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

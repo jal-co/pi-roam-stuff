@@ -32,4 +32,4 @@ there unless told to overwrite it.
 ## Where it comes from
 
 A changed copy of Office by [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins), version 0.1.7. What reads, writes and
-cleans the files is his. What it looks like is new, made with the kit in `ui/`. Don't run both: they open the same files.
+cleans the files is his. What it looks like is new, made with [Primitives](../primitives). Don't run both: they open the same files.

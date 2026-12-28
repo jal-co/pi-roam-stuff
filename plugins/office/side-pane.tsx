@@ -17,7 +17,7 @@ import {
 import { OfficeDocumentViewer } from "./document-viewer.tsx";
 import { Frame, Nothing } from "./frame.tsx";
 import { OfficeGridViewer } from "./grid-viewer.tsx";
-import { ErrorLine, Spinner } from "./kit/kit.js";
+import { ErrorLine, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { OfficePresentationViewer } from "./presentation-viewer.tsx";
 import { OfficeSpreadsheetViewer } from "./spreadsheet-viewer.tsx";

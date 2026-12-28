@@ -8,10 +8,8 @@ import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding"
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { type BoardId, BoardKind, isLaunched, type Past, type PastFound, type Settled, type Task } from "./contract.ts";
-import {
-	Button, DialogContent, DialogDescription, DialogHeader, DialogTitle, ErrorLine, InputGroup, InputGroupAddon, InputGroupInput, Modal, SearchIcon, SidebarMenu,
-	SidebarMenuButton, SidebarMenuItem,
-} from "./kit/kit.js";
+import { SearchIcon } from "./drawn/icons.js";
+import { Button, Dialog, ErrorLine, Input, InputGroup, Rail } from "./primitives.web.ts";
 import { Busy, IN_CODING } from "./launch.tsx";
 import { ago } from "./list.tsx";
 import { messages } from "./messages.ts";
@@ -104,20 +102,20 @@ export function Endings({ root, thing }: { readonly root: WorkspaceId; readonly 
 	};
 
 	return (
-		<div data-ui="kit" data-command-endings="">
-			<SidebarMenu className="font-sans">
-				<SidebarMenuItem>
-					<SidebarMenuButton size="sm" className="text-muted-foreground pointer-coarse:h-11" onClick={() => setFinding(true)}>
+		<div data-ui="command" data-command-endings="">
+			<Rail.List className="font-sans">
+				<Rail.Item>
+					<Rail.Row size="small" className="text-muted-foreground pointer-coarse:h-11" onClick={() => setFinding(true)}>
 						<SearchIcon />
 						<span>Find past chats</span>
-					</SidebarMenuButton>
-				</SidebarMenuItem>
-			</SidebarMenu>
+					</Rail.Row>
+				</Rail.Item>
+			</Rail.List>
 			{action.pending && <p className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground" role="status"><Busy />Working…</p>}
 			{said && !action.pending && (
 				<p className="flex items-start gap-2 px-2 py-1 text-xs text-pretty wrap-anywhere text-muted-foreground" role="status">
 					<span className="flex-1">{said}</span>
-					<Button size="xs" variant="ghost" onClick={() => setSaid(undefined)}>Dismiss</Button>
+					<Button size="tiny" variant="ghost" onClick={() => setSaid(undefined)}>Dismiss</Button>
 				</p>
 			)}
 			<ErrorLine text={action.error} />
@@ -169,40 +167,42 @@ function Find({
 			onClose();
 		});
 	return (
-		<Modal onClose={onClose}>
-			<DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col font-sans sm:max-w-lg">
-				<DialogHeader>
-					<DialogTitle>Find past chats</DialogTitle>
-					<DialogDescription>The ones you cleaned up. Bringing one back opens it.</DialogDescription>
-				</DialogHeader>
-				<InputGroup>
-					<InputGroupAddon><SearchIcon /></InputGroupAddon>
-					<InputGroupInput autoFocus aria-label="Find past chats" maxLength={300} placeholder="Words, title, branch or #PR" value={query} onChange={(event) => setQuery(event.target.value)} />
-				</InputGroup>
-				<ErrorLine text={failed ?? action.error} />
-				<ul aria-busy={found === undefined} className="-mx-2 flex min-h-24 flex-col overflow-y-auto">
-					{found?.rows.map((row) => (
-						<li key={row.session} className="flex items-center gap-3 rounded-md px-2 py-2" data-past={row.session}>
-							<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-								<span className="truncate text-sm">{row.title}</span>
-								<span className="text-xs wrap-anywhere text-muted-foreground">
-									{[`Cleaned up ${ago(row.at)}`, row.issue, row.branch, row.pr && `PR #${row.pr.split("/").at(-1)}`].filter(Boolean).join(", ")}
-								</span>
-								{row.snippet && <span className="line-clamp-2 text-xs wrap-anywhere text-muted-foreground">{row.snippet}</span>}
-							</div>
-							<Button aria-label={`Bring back ${row.title}`} className="pointer-coarse:h-11" disabled={action.pending} size="sm" variant="outline" onClick={() => restore(row)}>
-								Bring back
-							</Button>
-						</li>
-					))}
-					{found?.rows.length === 0 && <li className="px-2 py-6 text-center text-sm text-muted-foreground">{query.trim() === "" ? "Nothing cleaned up yet." : "No past chat matches."}</li>}
-					{found === undefined && failed === undefined && <li className="flex items-center gap-2 px-2 py-6 text-sm text-muted-foreground"><Busy />Loading…</li>}
-				</ul>
-				{found?.more && <p className="text-xs text-muted-foreground">Only the first 50 are shown. Add a word to narrow it.</p>}
-				{query.trim() !== "" && (found?.unheard ?? 0) > 0 && (
-					<p className="text-xs text-pretty text-muted-foreground">{found!.unheard} older {found!.unheard === 1 ? "chat is" : "chats are"} found by title, branch and PR only.</p>
-				)}
-			</DialogContent>
-		</Modal>
+		<Dialog.Root onClose={onClose}>
+			<Dialog.Content data-ui="command" className="font-sans sm:max-w-lg" closeLabel="Close">
+				<Dialog.Header>
+					<Dialog.Title>Find past chats</Dialog.Title>
+					<Dialog.Description>The ones you cleaned up. Bringing one back opens it.</Dialog.Description>
+				</Dialog.Header>
+				<Dialog.Body className="overflow-hidden">
+					<InputGroup.Root>
+						<InputGroup.Addon><SearchIcon /></InputGroup.Addon>
+						<Input autoFocus aria-label="Find past chats" maxLength={300} placeholder="Words, title, branch or #PR" value={query} onChange={(event) => setQuery(event.target.value)} />
+					</InputGroup.Root>
+					<ErrorLine text={failed ?? action.error} />
+					<ul aria-busy={found === undefined} className="-mx-2 flex min-h-24 flex-col overflow-y-auto">
+						{found?.rows.map((row) => (
+							<li key={row.session} className="flex items-center gap-3 rounded-md px-2 py-2" data-past={row.session}>
+								<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+									<span className="truncate text-sm">{row.title}</span>
+									<span className="text-xs wrap-anywhere text-muted-foreground">
+										{[`Cleaned up ${ago(row.at)}`, row.issue, row.branch, row.pr && `PR #${row.pr.split("/").at(-1)}`].filter(Boolean).join(", ")}
+									</span>
+									{row.snippet && <span className="line-clamp-2 text-xs wrap-anywhere text-muted-foreground">{row.snippet}</span>}
+								</div>
+								<Button aria-label={`Bring back ${row.title}`} className="pointer-coarse:h-11" disabled={action.pending} size="small" variant="outline" onClick={() => restore(row)}>
+									Bring back
+								</Button>
+							</li>
+						))}
+						{found?.rows.length === 0 && <li className="px-2 py-6 text-center text-sm text-muted-foreground">{query.trim() === "" ? "Nothing cleaned up yet." : "No past chat matches."}</li>}
+						{found === undefined && failed === undefined && <li className="flex items-center gap-2 px-2 py-6 text-sm text-muted-foreground"><Busy />Loading…</li>}
+					</ul>
+					{found?.more && <p className="text-xs text-muted-foreground">Only the first 50 are shown. Add a word to narrow it.</p>}
+					{query.trim() !== "" && (found?.unheard ?? 0) > 0 && (
+						<p className="text-xs text-pretty text-muted-foreground">{found!.unheard} older {found!.unheard === 1 ? "chat is" : "chats are"} found by title, branch and PR only.</p>
+					)}
+				</Dialog.Body>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }

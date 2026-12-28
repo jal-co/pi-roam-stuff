@@ -7,6 +7,18 @@
 		box-sizing: border-box;
 	}
 
+	:where(button, a, p, ul, fieldset, legend)[data-primitive] {
+		margin: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		padding: 0;
+		font: inherit;
+		text-align: start;
+		text-decoration: none;
+		list-style: none;
+	}
+
 	[data-primitive="button"],
 	[data-primitive="dialog-close"],
 	[data-primitive="menu-trigger"] {
@@ -113,12 +125,17 @@
 		background: var(--fill-active);
 	}
 
-	[data-primitive]:focus-visible {
+	/* What opens or scrolls has the focus for its keys, and shows where it is by standing there. */
+	[data-primitive]:focus-visible:not([data-primitive$="-content"], [data-primitive="command-list"]) {
 		outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
 		outline-offset: 0;
 	}
 
-	[data-primitive]:is(:disabled, [data-disabled]) {
+	/* What holds others leaves it to them: twice would be too faint to read. */
+	[data-primitive]:is(:disabled, [data-disabled]:not([data-disabled="false"])):not(
+		[data-primitive="radio-group"],
+		[data-primitive="collapsible"]
+	) {
 		opacity: var(--semantic-number-opacity-disabled);
 		pointer-events: none;
 	}
@@ -162,14 +179,28 @@
 		padding: var(--semantic-dimension-space-padding-xx-large);
 	}
 
-	[data-primitive="dialog-header"]:has(+ [data-primitive="dialog-body"]) {
+	[data-primitive="dialog-content"]:has([data-primitive="dialog-body"]) [data-primitive="dialog-header"] {
 		flex-shrink: 0;
 	}
 
+	[data-primitive="dialog-corner"] {
+		position: absolute;
+		inset-block-start: var(--semantic-dimension-space-padding-x-small);
+		inset-inline-end: var(--semantic-dimension-space-padding-x-small);
+	}
+
 	[data-primitive="dialog-body"] {
+		display: flex;
+		flex-direction: column;
+		gap: var(--semantic-dimension-space-gap-large);
 		min-block-size: 0;
 		overflow: auto;
 		padding: 0 var(--semantic-dimension-space-padding-xx-large) var(--semantic-dimension-space-padding-xx-large);
+	}
+
+	/* Without a header the body starts the dialog. */
+	[data-primitive="dialog-body"]:not([data-primitive="dialog-header"] ~ *, [data-primitive="dialog-header"] ~ * *) {
+		padding-block-start: var(--semantic-dimension-space-padding-xx-large);
 	}
 
 	[data-primitive="dialog-title"] {
@@ -251,6 +282,9 @@
 	}
 
 	[data-primitive="tooltip-content"] {
+		display: flex;
+		align-items: center;
+		gap: var(--semantic-dimension-space-gap-x-small);
 		max-inline-size: 20rem;
 		padding: var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-x-small);
 		font: var(--semantic-typography-ui-secondary);
@@ -328,6 +362,21 @@
 		background: var(--semantic-color-border-secondary);
 	}
 
+	[data-primitive="tabs"] {
+		display: flex;
+		gap: var(--semantic-dimension-space-gap-small);
+	}
+
+	[data-primitive="tabs"][data-orientation="horizontal"] {
+		flex-direction: column;
+	}
+
+	[data-primitive="tabs-content"] {
+		flex: 1;
+		min-inline-size: 0;
+		outline: none;
+	}
+
 	[data-primitive="tabs-list"] {
 		display: inline-flex;
 		align-items: center;
@@ -347,6 +396,7 @@
 		flex: 1;
 		align-items: center;
 		justify-content: center;
+		gap: var(--semantic-dimension-space-control-gap-small);
 		border: 0;
 		border-radius: var(--semantic-dimension-radius-small);
 		background: transparent;
@@ -383,6 +433,10 @@
 			[data-primitive="tabs-trigger"]
 		) {
 			min-block-size: 44px;
+		}
+
+		[data-primitive="dialog-corner"] {
+			inset: 0 0 auto auto;
 		}
 
 		[data-primitive="button"][data-icon-only] {

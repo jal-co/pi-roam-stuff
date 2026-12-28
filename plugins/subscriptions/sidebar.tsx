@@ -51,14 +51,14 @@ export function Sidebar({ shown, onToggle }: { readonly shown: boolean; readonly
 						<Fragment key={id}>
 							{shown && !collapsed ? (
 								createPortal(
-									<div data-ui="kit">
+									<div data-ui="subscriptions">
 										<SidebarLimits accounts={accounts} actions={actions} now={now} />
 									</div>,
 									slot,
 								)
 							) : (
 								<FootGaugeSlot footer={footer}>
-									<span data-ui="kit">
+									<span data-ui="subscriptions">
 										<FootGauge
 											accounts={orderAccountsByActive(accounts, featured?.providerId)}
 											actions={actions}

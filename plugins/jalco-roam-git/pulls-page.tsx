@@ -2,30 +2,9 @@
 
 import type { ThingViewProps } from "@earendil-works/pi-roam/v1/web";
 import { useDeferredValue, useMemo, useState } from "react";
-import {
-	Button,
-	CircleCheckIcon,
-	CircleDotIcon,
-	cn,
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	ErrorLine,
-	EyeIcon,
-	Input,
-	Item,
-	LockIcon,
-	PenLineIcon,
-	RefreshCwIcon,
-	Skeleton,
-	Tabs,
-	TabsList,
-	TabsTrigger,
-	TriangleAlertIcon,
-	UserCheckIcon,
-	UserRoundIcon,
-	UserRoundXIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CircleCheckIcon, CircleDotIcon, EyeIcon, LockIcon, PenLineIcon, RefreshCwIcon, TriangleAlertIcon, UserCheckIcon, UserRoundIcon, UserRoundXIcon } from "./drawn/icons.js";
+import { Button, Empty, ErrorLine, Input, Item, Skeleton, Tabs } from "./primitives.web.ts";
 import { Avatar, DiffStat, LabelChip, RunMark, StateGlyph, When } from "./people.tsx";
 import { PullView } from "./pull-view.tsx";
 import type { Group, Listed, PullRef, PullsKind, Scope } from "./pulls.ts";
@@ -35,13 +14,12 @@ import { matches, type PullsRoute } from "./pulls-route.ts";
 export function PullsPage({ route }: ThingViewProps<typeof PullsKind, readonly [], PullsRoute>) {
 	const hub = useHub();
 	return (
-		<div data-ui="kit" style={{ display: "contents" }}>
+		<div data-ui="roam-git" style={{ display: "contents" }}>
 			{hub === null ? (
-				<Empty>
-					<EmptyHeader>
-						<EmptyDescription>Only an admin of this Pi may see its pull requests.</EmptyDescription>
-					</EmptyHeader>
-				</Empty>
+				<Empty.Root>
+						<Empty.Description>Only an admin of this Pi may see its pull requests.</Empty.Description>
+					
+				</Empty.Root>
 			) : (
 				<Page hub={hub} onPick={route.go} onTab={route.replace} picked={route.value} />
 			)}
@@ -71,9 +49,10 @@ function Page({
 		<div className="@container/pulls flex min-h-0 min-w-0 flex-1 bg-background font-sans text-sm text-foreground">
 			<div
 				className={cn(
-					"@container/list flex min-h-0 min-w-0 flex-1 flex-col",
-					picked !== undefined &&
-						"hidden @3xl/pulls:flex @3xl/pulls:max-w-[26rem] @3xl/pulls:min-w-72 @3xl/pulls:border-r @3xl/pulls:border-border",
+					"@container/list min-h-0 min-w-0 flex-1 flex-col",
+					picked === undefined
+						? "flex"
+						: "hidden @3xl/pulls:flex @3xl/pulls:max-w-[26rem] @3xl/pulls:min-w-72 @3xl/pulls:border-r @3xl/pulls:border-border",
 				)}
 			>
 				<div className="flex shrink-0 flex-col gap-2 px-3 pt-3 pb-2">
@@ -91,26 +70,29 @@ function Page({
 							className="text-muted-foreground"
 							disabled={list.reading}
 							onClick={list.refresh}
-							size="icon-sm"
+							iconOnly size="small"
 							title="Refresh"
 							variant="ghost"
 						>
 							<RefreshCwIcon className={cn(list.reading && "animate-spin")} />
 						</Button>
 					</div>
-					<Tabs onValueChange={(value: string) => setScope(value as Scope)} value={scope}>
-						<TabsList>
-							<TabsTrigger className="px-2.5" value="open">
+					<Tabs.Root onValueChange={(value) => {
+						// SAFETY: the triggers below are the only values.
+						setScope(value as Scope);
+					}} value={scope}>
+						<Tabs.List>
+							<Tabs.Trigger className="px-2.5" value="open">
 								Open
-							</TabsTrigger>
-							<TabsTrigger className="px-2.5" value="merged">
+							</Tabs.Trigger>
+							<Tabs.Trigger className="px-2.5" value="merged">
 								Merged
-							</TabsTrigger>
-							<TabsTrigger className="px-2.5" value="closed">
+							</Tabs.Trigger>
+							<Tabs.Trigger className="px-2.5" value="closed">
 								Closed
-							</TabsTrigger>
-						</TabsList>
-					</Tabs>
+							</Tabs.Trigger>
+						</Tabs.List>
+					</Tabs.Root>
 				</div>
 				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6">
 					{list.error !== undefined && (
@@ -124,13 +106,12 @@ function Page({
 					{list.value === undefined ? (
 						list.error === undefined && <Waiting />
 					) : rows.length === 0 ? (
-						<Empty>
-							<EmptyHeader>
-								<EmptyDescription>
+						<Empty.Root>
+								<Empty.Description>
 									{words.trim() === "" ? `No ${scope} pull requests.` : "Nothing matches."}
-								</EmptyDescription>
-							</EmptyHeader>
-						</Empty>
+								</Empty.Description>
+							
+						</Empty.Root>
 					) : (
 						(Object.keys(GROUPS) as Group[]).map((group) => (
 							<GroupRows
@@ -240,10 +221,10 @@ function RowButton({
 	readonly onPick: (ref: PullRef) => void;
 }) {
 	return (
-		<Item
+		<Item.Root
 			asChild
 			className={cn(
-				"flex-nowrap items-start text-left focus-visible:ring-inset",
+				"flex-nowrap items-start text-left focus-visible:-outline-offset-3",
 				picked ? "bg-muted" : "hover:bg-muted/50",
 			)}
 		>
@@ -285,7 +266,7 @@ function RowButton({
 					</span>
 				</span>
 			</button>
-		</Item>
+		</Item.Root>
 	);
 }
 

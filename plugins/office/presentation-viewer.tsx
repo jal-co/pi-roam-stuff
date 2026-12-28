@@ -13,7 +13,9 @@ import {
 } from "react";
 import { Highlighted } from "./data-table.tsx";
 import { Frame, Nothing } from "./frame.tsx";
-import { Button, ChevronLeftIcon, ChevronRightIcon, cn, Input } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronLeftIcon, ChevronRightIcon } from "./drawn/icons.js";
+import { Button, Input } from "./primitives.web.ts";
 import { markSelectable, useOfficeLoader } from "./loading.ts";
 import { messages } from "./messages.ts";
 import {
@@ -268,7 +270,7 @@ export function OfficePresentationViewer({ file, onStatus }: FileViewerProps) {
 						aria-label={t("slidePrev")}
 						disabled={clampedSlideIndex <= 0}
 						onClick={() => moveSlide(-1)}
-						size="icon-sm"
+						iconOnly size="small"
 						title={t("slidePrev")}
 						variant="ghost"
 					>
@@ -290,7 +292,7 @@ export function OfficePresentationViewer({ file, onStatus }: FileViewerProps) {
 						aria-label={t("slideNext")}
 						disabled={clampedSlideIndex >= totalSlides - 1}
 						onClick={() => moveSlide(1)}
-						size="icon-sm"
+						iconOnly size="small"
 						title={t("slideNext")}
 						variant="ghost"
 					>

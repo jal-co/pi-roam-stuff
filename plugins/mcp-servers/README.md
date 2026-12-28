@@ -11,7 +11,7 @@ It lists the servers added to Global, not those of one project or session, nor t
 
 ## Install
 
-It draws with [Components](../kit), so install that first.
+It draws with [Primitives](../primitives), so install that first.
 
 ```sh
 pi-roam plugin install "$PWD/plugins/mcp-servers"

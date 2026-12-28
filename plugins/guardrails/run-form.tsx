@@ -2,7 +2,7 @@
 import type { Static } from "@earendil-works/pi-roam/v1";
 import { type RequestFormProps, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RunCommand } from "./contract.ts";
-import { Button, ErrorLine, Spinner } from "./kit/kit.js";
+import { Button, ErrorLine, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type Props = RequestFormProps<Static<typeof RunCommand.input>, Static<typeof RunCommand.answer>>;
@@ -12,7 +12,7 @@ export function RunForm({ input, canAnswer, refreshing, pending, failed, answer 
 	if (!canAnswer && !refreshing) return null;
 	const disabled = pending || refreshing;
 	return (
-		<div data-ask-dock="" data-ui="kit" style={{ display: "contents" }}>
+		<div data-ask-dock="" data-ui="guardrails" style={{ display: "contents" }}>
 			<div className="flex w-full min-w-0 flex-col gap-3 font-sans text-sm text-foreground">
 				<ErrorLine text={failed ? t("failed") : undefined} />
 				<div className="flex min-w-0 flex-col gap-1.5">
@@ -26,7 +26,7 @@ export function RunForm({ input, canAnswer, refreshing, pending, failed, answer 
 						{t("dont")}
 					</Button>
 					<Button disabled={disabled} onClick={() => void answer({ allow: true })}>
-						{pending ? <Spinner data-icon="inline-start" /> : null}
+						{pending ? <Spinner /> : null}
 						{t("run")}
 					</Button>
 				</div>

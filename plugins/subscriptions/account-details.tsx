@@ -4,7 +4,8 @@ import { AccountMark } from "./account-mark.tsx";
 import type { SubscriptionAccount, UsageWindow } from "./contract.ts";
 import { CreditsOffSwitch } from "./credits-off-switch.tsx";
 import { Facts } from "./facts.tsx";
-import { Button, ChevronRightIcon, Collapsible, CollapsibleContent, CollapsibleTrigger, ErrorLine } from "./kit/kit.js";
+import { ChevronRightIcon } from "./drawn/icons.js";
+import { Button, Collapsible, ErrorLine } from "./primitives.web.ts";
 import { LimitMeter } from "./limit-meter.tsx";
 import { accountFacts, allowanceFacts, limitsOf, timestamp } from "./limits.ts";
 import { messages } from "./messages.ts";
@@ -67,7 +68,7 @@ export function AccountDetails({
 				</Fold>
 			) : null}
 			{account.provider === "openai" && !error ? (
-				<Button asChild className="self-start" size="sm" variant="outline">
+				<Button asChild className="self-start" size="small" variant="outline">
 					<a href="https://chatgpt.com/settings/usage" rel="noopener noreferrer" target="_blank">
 						{t("viewChatGPTUsage")}
 					</a>
@@ -98,14 +99,14 @@ export function AccountHeader({
 
 function Fold({ title, children }: { readonly title: string; readonly children: ReactNode }) {
 	return (
-		<Collapsible>
-			<CollapsibleTrigger asChild>
-				<Button className="group -ms-2 text-muted-foreground" size="sm" variant="ghost">
+		<Collapsible.Root>
+			<Collapsible.Trigger asChild>
+				<Button className="group -ms-2 text-muted-foreground" size="small" variant="ghost">
 					<ChevronRightIcon className="transition-transform group-data-[state=open]:rotate-90" />
 					{title}
 				</Button>
-			</CollapsibleTrigger>
-			<CollapsibleContent className="flex flex-col gap-3 pt-2">{children}</CollapsibleContent>
-		</Collapsible>
+			</Collapsible.Trigger>
+			<Collapsible.Content className="flex flex-col gap-3 pt-2">{children}</Collapsible.Content>
+		</Collapsible.Root>
 	);
 }

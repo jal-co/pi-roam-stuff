@@ -1,5 +1,7 @@
 import { useSheet } from "@earendil-works/pi-roam/v1/web";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { ButtonPart } from "./form.tsx";
+import { Cross } from "./icons.tsx";
 import type { Dialog as DialogParts, DialogRootProps } from "./primitives.web.ts";
 import { Dialog } from "./radix.js";
 
@@ -39,11 +41,22 @@ export function DialogRoot({ onClose, busy = false, children }: DialogRootProps)
 	);
 }
 
-export function DialogContent(props: ComponentProps<typeof DialogParts.Content>) {
+export function DialogContent({ closeLabel, children, ...props }: ComponentProps<typeof DialogParts.Content>) {
 	return (
 		<Dialog.Portal>
 			<Dialog.Overlay data-primitive="dialog-overlay" />
-			<Dialog.Content {...props} data-primitive="dialog-content" />
+			<Dialog.Content {...props} data-primitive="dialog-content">
+				{children}
+				{closeLabel === undefined ? null : (
+					<span data-primitive="dialog-corner">
+						<Dialog.Close asChild>
+							<ButtonPart aria-label={closeLabel} iconOnly size="small" variant="ghost">
+								<Cross />
+							</ButtonPart>
+						</Dialog.Close>
+					</span>
+				)}
+			</Dialog.Content>
 		</Dialog.Portal>
 	);
 }

@@ -5,7 +5,7 @@ import { type Command, useCommand, useLinks, useMessages, useThings, useWorkspac
 import type { CodingRailRow, CodingRailSection } from "@earendil-works/pi-roam/v1/web/coding";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { McpPageKind } from "./contract.ts";
-import { SidebarMenuButton } from "./kit/kit.js";
+import { Rail } from "./primitives.web.ts";
 import { McpIcon } from "./mcp-icon.tsx";
 import { messages } from "./messages.ts";
 import { mcpPagePlugin } from "./plugin.ts";
@@ -35,13 +35,13 @@ function McpEntry() {
 	const { t } = useMessages(messages);
 	const page = usePage();
 	return (
-		<div className="font-sans" data-ui="kit">
-			<SidebarMenuButton asChild isActive={page?.shown === true}>
+		<div className="font-sans" data-ui="mcp">
+			<Rail.Row asChild active={page?.shown === true}>
 				<a aria-current={page?.shown ? "page" : undefined} data-mcp-entry="" href={page?.href}>
 					<McpIcon />
 					<span className="flex-1 truncate">{t("title")}</span>
 				</a>
-			</SidebarMenuButton>
+			</Rail.Row>
 		</div>
 	);
 }

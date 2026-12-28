@@ -8,6 +8,7 @@ import { PlanKind, PlanView, UPDATE_TOOL } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { PinnedChecklist } from "./pinned.tsx";
 import { checklistPlugin } from "./plugin.ts";
+import "./drawn/layout.css";
 
 const CARD: ToolCard = {
 	describe: () => ({ kind: "edit", verb: messages.message("cardUpdated") }),

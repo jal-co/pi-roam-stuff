@@ -16,32 +16,9 @@ import {
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ReactNode, useEffect, useState } from "react";
 import { type SavedSecret, type SecretLifetime, type SecretScope, SecretsBoard } from "./contract.ts";
-import {
-	ArrowLeftIcon,
-	Badge,
-	Button,
-	cn,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-	ErrorLine,
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemTitle,
-	KeyRoundIcon,
-	Loading,
-	Modal,
-	RefreshCwIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ArrowLeftIcon, KeyRoundIcon, RefreshCwIcon } from "./drawn/icons.js";
+import { Badge, Button, Dialog, Empty, ErrorLine, Item, Loading } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 const NO_READ = [] as const;
@@ -113,7 +90,7 @@ export function SavedSecretsScreen({
 					data-secrets-refresh=""
 					disabled={loading || busy}
 					onClick={onRefresh}
-					size="icon-sm"
+					iconOnly size="small"
 					title={t("savedRefresh")}
 					variant="ghost"
 				>
@@ -123,7 +100,7 @@ export function SavedSecretsScreen({
 			{error !== undefined && (
 				<div className="flex flex-col items-start gap-2">
 					<ErrorLine text={error} />
-					<Button data-secrets-retry="" onClick={onRefresh} size="sm" variant="outline">
+					<Button data-secrets-retry="" onClick={onRefresh} size="small" variant="outline">
 						{t("savedRetry")}
 					</Button>
 				</div>
@@ -132,15 +109,14 @@ export function SavedSecretsScreen({
 			{rows === undefined && loading ? (
 				<Loading data-secrets-loading="">{t("savedLoading")}</Loading>
 			) : rows === undefined ? null : rows.length === 0 ? (
-				<Empty data-secrets-empty="">
-					<EmptyHeader>
-						<EmptyMedia variant="icon">
+				<Empty.Root data-secrets-empty="">
+						<Empty.Media>
 							<KeyRoundIcon />
-						</EmptyMedia>
-						<EmptyTitle>{t("savedEmpty")}</EmptyTitle>
-						<EmptyDescription>{t("savedEmptyHint")}</EmptyDescription>
-					</EmptyHeader>
-				</Empty>
+						</Empty.Media>
+						<Empty.Title>{t("savedEmpty")}</Empty.Title>
+						<Empty.Description>{t("savedEmptyHint")}</Empty.Description>
+					
+				</Empty.Root>
 			) : (
 				<Rows busy={busy} onRemove={onRemove} rows={rows} />
 			)}
@@ -164,52 +140,52 @@ function Rows({
 		<>
 			<ul className="-mx-2.5 flex flex-col">
 				{rows.map((row) => (
-					<Item asChild data-secret-row={rowKey(row)} key={rowKey(row)} size="xs">
+					<Item.Root asChild data-secret-row={rowKey(row)} key={rowKey(row)} size="small">
 						<li className="pointer-fine:hover:bg-muted/60">
-							<ItemContent className="min-w-0">
-								<ItemTitle className="max-w-full">
+							<Item.Content className="min-w-0">
+								<Item.Title className="max-w-full">
 									<span className="truncate font-mono text-[13px]" data-secret-row-name="">
 										{row.name}
 									</span>
-									<Badge data-secret-row-scope={row.scope} variant="secondary">
+									<Badge data-secret-row-scope={row.scope}>
 										{t(SCOPE_LABEL[row.scope])}
 									</Badge>
-								</ItemTitle>
-								<ItemDescription className="line-clamp-none [&>*+*]:before:mx-1.5 [&>*+*]:before:content-['·']">
+								</Item.Title>
+								<Item.Description className="line-clamp-none [&>*+*]:before:mx-1.5 [&>*+*]:before:content-['·']">
 									{row.scope !== "global" && row.location !== "" && <span data-secret-row-location="">{row.location}</span>}
 									<span data-secret-row-lifetime={row.lifetime}>{t(LIFETIME_LABEL[row.lifetime])}</span>
 									<span className="tabular-nums" data-secret-row-expiry={row.expiresAt === null ? "none" : String(row.expiresAt)}>
 										{row.expiresAt === null ? expiryText(row, t) : `${t("savedExpires")} ${expiryText(row, t)}`}
 									</span>
-								</ItemDescription>
-							</ItemContent>
-							<ItemActions>
+								</Item.Description>
+							</Item.Content>
+							<Item.Actions>
 								<Button
 									aria-label={`${t("savedRemove")} ${row.name}`}
 									className="text-muted-foreground"
 									data-secret-remove=""
 									disabled={busy}
 									onClick={() => setConfirming(row)}
-									size="sm"
+									size="small"
 									variant="ghost"
 								>
 									{t("savedRemove")}
 								</Button>
-							</ItemActions>
+							</Item.Actions>
 						</li>
-					</Item>
+					</Item.Root>
 				))}
 			</ul>
 			{confirming && (
-				<Modal onClose={() => setConfirming(undefined)}>
-					<DialogContent className="font-sans sm:max-w-md" data-secret-confirm={rowKey(confirming)}>
-						<DialogHeader>
-							<DialogTitle>
+				<Dialog.Root onClose={() => setConfirming(undefined)}>
+					<Dialog.Content data-ui="secrets" className="font-sans sm:max-w-md" closeLabel="Close" data-secret-confirm={rowKey(confirming)}>
+						<Dialog.Header>
+							<Dialog.Title>
 								{t("savedRemove")} {confirming.name}
-							</DialogTitle>
-							<DialogDescription>{t("savedRemoveConfirm")}</DialogDescription>
-						</DialogHeader>
-						<DialogFooter>
+							</Dialog.Title>
+							<Dialog.Description>{t("savedRemoveConfirm")}</Dialog.Description>
+						</Dialog.Header>
+						<Dialog.Footer>
 							<Button data-secret-remove-cancel="" onClick={() => setConfirming(undefined)} variant="ghost">
 								{t("savedRemoveCancel")}
 							</Button>
@@ -219,13 +195,13 @@ function Rows({
 									setConfirming(undefined);
 									void onRemove(confirming);
 								}}
-								variant="destructive"
+								variant="danger"
 							>
 								{t("savedRemoveYes")}
 							</Button>
-						</DialogFooter>
-					</DialogContent>
-				</Modal>
+						</Dialog.Footer>
+					</Dialog.Content>
+				</Dialog.Root>
 			)}
 		</>
 	);
@@ -233,11 +209,10 @@ function Rows({
 
 function Said({ children }: { readonly children: ReactNode }) {
 	return (
-		<Empty>
-			<EmptyHeader>
-				<EmptyDescription>{children}</EmptyDescription>
-			</EmptyHeader>
-		</Empty>
+		<Empty.Root>
+				<Empty.Description>{children}</Empty.Description>
+			
+		</Empty.Root>
 	);
 }
 
@@ -375,7 +350,7 @@ export function SavedList() {
 	const { rows, error, actionError, refreshing, removing, onRemove } = useSaved().screen;
 	if (error === undefined && (rows === undefined || rows.length === 0)) return null;
 	return (
-		<section className="contents" data-secrets-typed="" data-ui="kit">
+		<section className="contents" data-secrets-typed="" data-ui="secrets">
 			<div className="flex flex-col gap-2 font-sans text-sm text-foreground">
 				<h2 className="font-medium">{t("typedTitle")}</h2>
 				<ErrorLine text={actionError ?? error} />
@@ -393,16 +368,16 @@ function SecretsBackButton() {
 	const href = useLinkHref();
 	const label = (
 		<>
-			<ArrowLeftIcon data-icon="inline-start" />
+			<ArrowLeftIcon />
 			{t("savedBack")}
 		</>
 	);
 	return route.kind === "target" || route.kind === "at" ? (
-		<Button data-secrets-back="" onClick={() => links.open(route.target, { kind: "app", app: CodingApp })} size="sm" variant="ghost">
+		<Button data-secrets-back="" onClick={() => links.open(route.target, { kind: "app", app: CodingApp })} size="small" variant="ghost">
 			{label}
 		</Button>
 	) : (
-		<Button asChild data-secrets-back="" size="sm" variant="ghost">
+		<Button asChild data-secrets-back="" size="small" variant="ghost">
 			<a href={href(homePath([]))}>{label}</a>
 		</Button>
 	);
@@ -411,7 +386,7 @@ function SecretsBackButton() {
 /** The app page: the top-left back control and the centered content column. */
 function SecretsPage({ children, away }: { readonly children: ReactNode; readonly away?: string }) {
 	return (
-		<main className="contents" data-secrets-app="" data-secrets-away={away} data-ui="kit">
+		<main className="contents" data-secrets-app="" data-secrets-away={away} data-ui="secrets">
 			<div className="flex min-h-full w-full flex-col font-sans text-sm text-foreground">
 				<div className="p-2 text-muted-foreground">
 					<SecretsBackButton />

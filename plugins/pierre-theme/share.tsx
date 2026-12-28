@@ -15,7 +15,8 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, ErrorLine, LockIcon, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, UserPlusIcon } from "./kit/kit.js";
+import { LockIcon, UserPlusIcon } from "./drawn/icons.js";
+import { Button, ErrorLine, Tooltip } from "./primitives.web.ts";
 import styles from "./share.module.css";
 
 const PRESENCE = ["count", "first"] as const;
@@ -52,26 +53,26 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 		.filter(Boolean)
 		.join(" · ");
 	const button = (
-		<span className="contents" data-ui="kit">
-			<TooltipProvider>
-				<Tooltip>
-					<TooltipTrigger asChild>
+		<span className="contents" data-ui="pierre">
+			<Tooltip.Group>
+				<Tooltip.Root>
+					<Tooltip.Trigger asChild>
 						<Button
 							aria-label={label}
 							className="gap-1.5 px-2 font-sans font-normal text-muted-foreground"
 							data-coding-here={String(others)}
 							onClick={() => sheet.open(SHEET)}
-							size="sm"
+							size="small"
 							variant="ghost"
 						>
 							{isPrivate ? <LockIcon /> : null}
 							{others > 0 ? <span className="max-w-40 truncate">{others > 2 ? `${names[0]} +${others - 1}` : names.slice(0, 2).join(", ")}</span> : granted > 0 ? <span className="tabular-nums">{granted}</span> : null}
 							<UserPlusIcon />
 						</Button>
-					</TooltipTrigger>
-					<TooltipContent side="bottom">{label}</TooltipContent>
-				</Tooltip>
-			</TooltipProvider>
+					</Tooltip.Trigger>
+					<Tooltip.Content data-ui="pierre" side="bottom">{label}</Tooltip.Content>
+				</Tooltip.Root>
+			</Tooltip.Group>
 		</span>
 	);
 	return (
@@ -101,7 +102,7 @@ function ShareWithHere({ session, reader }: { readonly session: SessionId; reado
 	const here = useMemo(() => new Set<PersonId>([...(reader === undefined ? [] : [reader]), ...(rows ?? []).map((row) => row.person)]), [rows, reader]);
 	return (
 		<>
-			<div data-ui="kit">
+			<div data-ui="pierre">
 				<ErrorLine text={hold.kind === "failed" ? hold.error : undefined} />
 			</div>
 			<Share here={here} inSheet workspace={session} />

@@ -3,7 +3,7 @@ import { PI_WORKSPACE, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { useLinks, useMessages, useThings } from "@earendil-works/pi-roam/v1/web";
 import type { CodingRailRow, CodingRailSection, RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./kit/kit.js";
+import { Rail } from "./primitives.web.ts";
 import { GithubMark } from "./github-mark.tsx";
 import { messages } from "./messages.ts";
 import { roamGitPlugin } from "./plugin.ts";
@@ -18,10 +18,10 @@ function PullsRow({ root, model }: { readonly root: WorkspaceId; readonly model:
 	const shown = model.state.useSelected({ kind: "thing", workspace: root, thing: thing ?? "" } as RailRow);
 	if (thing === undefined) return null;
 	return (
-		<div data-ui="kit">
-			<SidebarMenu className="font-sans">
-				<SidebarMenuItem>
-					<SidebarMenuButton asChild isActive={shown}>
+		<div data-ui="roam-git">
+			<Rail.List className="font-sans">
+				<Rail.Item>
+					<Rail.Row asChild active={shown}>
 						<a
 							aria-current={shown ? "page" : undefined}
 							href={links.href({ kind: "thing", workspace: root, thing }, { kind: "app", app: CodingApp })}
@@ -29,9 +29,9 @@ function PullsRow({ root, model }: { readonly root: WorkspaceId; readonly model:
 							<GithubMark />
 							<span className="flex-1">{t("pulls")}</span>
 						</a>
-					</SidebarMenuButton>
-				</SidebarMenuItem>
-			</SidebarMenu>
+					</Rail.Row>
+				</Rail.Item>
+			</Rail.List>
 		</div>
 	);
 }

@@ -21,7 +21,7 @@ before(async () => {
 	folder = await mkdtemp(join(tmpdir(), "onepassword-"));
 	process.env.ONEPASSWORD_OP = await fakeOp(folder);
 	delete process.env.OP_SERVICE_ACCOUNT_TOKEN;
-	server = await testServer({ plugins: [at("../../kit/"), at("../")], dataDir: join(folder, "data") }, context);
+	server = await testServer({ plugins: [at("../../primitives/"), at("../")], dataDir: join(folder, "data") }, context);
 	await server.host.root(async (root) => {
 		await until((await root.get(OneThing, { kind: FileVaultKind.name })).thing, (id) => id !== "", within("the file vault", context));
 	}, context);

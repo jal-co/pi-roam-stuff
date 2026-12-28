@@ -5,5 +5,5 @@
 	"title": "MCP page",
 	"description": "A page with every MCP server Pi uses, and the apps and tools behind Executor.",
 	"icon": "lan",
-	"requires": ["jalco.kit", "pi.coding", "pi.mcp"]
+	"requires": ["jalco.primitives", "pi.coding", "pi.mcp"]
 }

@@ -265,7 +265,7 @@ it("exposes jalco__office__doc__* tools in Code Mode and registers Office FileTy
 		recursive: true,
 	});
 
-	const server = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
+	const server = await testServer({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), pluginDir, TEST_MODEL_PROVIDER, TEST_PLACES] }, context);
 	try {
 		const typesReg = await server.host.registry(FileTypes, context);
 		assert.equal(

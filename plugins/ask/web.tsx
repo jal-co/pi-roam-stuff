@@ -13,6 +13,7 @@ import { AskDock } from "./dock.tsx";
 import { selectionMention } from "./selection-web.tsx";
 import { AskRequestCard, AskRequestSheet } from "./request-card.tsx";
 import { QuestionsForm } from "./questions-form.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

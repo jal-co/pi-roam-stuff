@@ -16,7 +16,9 @@ import {
 	SPARKLINE_WIDTH,
 	type SystemMetricsSnapshot,
 } from "./contract.ts";
-import { Button, ChevronRightIcon, cn, PopoverContent, PopoverTrigger, Popup, RefreshCwIcon } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronRightIcon, RefreshCwIcon } from "./drawn/icons.js";
+import { Button, Popover } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { useRailSlots } from "./rail-slot.ts";
 import { Sparkline } from "./sparkline.tsx";
@@ -133,7 +135,7 @@ export function SystemMetersDockController() {
 		<>
 			{activeMounts.map((mount) =>
 				createPortal(
-					<div data-ui="kit">
+					<div data-ui="powertoys">
 						<SystemMetersRailSection
 							collapsed={collapsed}
 							onRefresh={() => void refreshNow()}
@@ -204,7 +206,7 @@ export function SystemMetersRailSection({
 						className="text-muted-foreground"
 						data-powertoys-meters-refresh=""
 						onClick={onRefresh}
-						size="icon-sm"
+						iconOnly size="small"
 						title={t("metersRefresh")}
 						variant="ghost"
 					>
@@ -214,8 +216,8 @@ export function SystemMetersRailSection({
 			</header>
 
 			{!collapsed && rows.length > 0 ? (
-				<Popup>
-					<PopoverTrigger asChild>
+				<Popover.Root>
+					<Popover.Trigger asChild>
 						<Button
 							aria-label={t("metersInspectDetails")}
 							className="h-auto w-full flex-col items-stretch gap-0.5 p-2 font-normal text-sidebar-foreground"
@@ -226,16 +228,17 @@ export function SystemMetersRailSection({
 								<MeterSparklineRow key={row.id} row={row} />
 							))}
 						</Button>
-					</PopoverTrigger>
-					<PopoverContent
+					</Popover.Trigger>
+					<Popover.Content
+						data-ui="powertoys"
 						align="end"
-						className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-88 max-w-[calc(100vw-1rem)] overflow-y-auto p-3 font-sans"
+						className="max-h-[min(36rem,var(--available-height))] w-88 max-w-[calc(100vw-1rem)] overflow-y-auto p-3 font-sans"
 						collisionPadding={8}
 						side="right"
 					>
 						{snapshot ? <SystemMetersPopoverContent snapshot={snapshot} /> : null}
-					</PopoverContent>
-				</Popup>
+					</Popover.Content>
+				</Popover.Root>
 			) : null}
 		</section>
 	);

@@ -1,6 +1,7 @@
 ## [Unreleased]
 
-- It draws with the Components plugin, which has to be installed first.
+- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+  pick styles it.
 - Back closes the open dialog and keeps the page.
 - With the 1Password plugin installed, the saved secrets are listed on its Secrets page, and this one's entry is gone from
   the sidebar.

@@ -63,6 +63,7 @@ import {
 } from "./terminal-upload.ts";
 import { CloseTimingCommand, TimingSidePane, TimingWaterfallIcon } from "./timing-pane.tsx";
 import { formatFocusDocumentTitle, readMountedSessionId, type SessionTitleFacts } from "./title.ts";
+import "./drawn/layout.css";
 
 export { SystemMetersDockController, SystemMetersPopoverContent, SystemMetersRailSection } from "./meters-dock.tsx";
 export { CloseTimingCommand, TimingSidePane, TimingWaterfallIcon } from "./timing-pane.tsx";

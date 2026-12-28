@@ -51,7 +51,7 @@ for (const colorScheme of ["dark", "light"] as const)
 	}, async () => {
 		const page = await openPage(
 			{
-				plugins: [at("../../kit/"), at("../"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER],
+				plugins: [at("../../primitives/"), at("../"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER],
 				as: owner,
 				viewport: DESKTOP,
 				colorScheme,
@@ -98,7 +98,7 @@ for (const colorScheme of ["dark", "light"] as const)
 			};
 			const pinned = `document.querySelector("[data-checklist-pinned]")`;
 			const cards = `document.querySelectorAll("[data-checklist-card]")`;
-			const list = `document.querySelector("[data-slot=popover-content][data-state=open]")`;
+			const list = `document.querySelector("[data-primitive=popover-content][data-state=open]")`;
 			const inside = (what: string) =>
 				browser.evaluate(
 					`(() => { const r = ${what}.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; })()`,
@@ -111,7 +111,7 @@ for (const colorScheme of ["dark", "light"] as const)
 			);
 			await browser.wait(`${cards}.length === 1 && ${cards}[0].textContent.includes("2 of 4 done")`);
 			assert.equal(
-				await browser.evaluate(`${cards}[0].querySelector("[aria-current=step] .animate-spin") !== null`),
+				await browser.evaluate(`${cards}[0].querySelector("[aria-current=step] [data-primitive=spinner]") !== null`),
 				true,
 				"it turns while the agent works",
 			);
@@ -127,14 +127,14 @@ for (const colorScheme of ["dark", "light"] as const)
 				await browser.wait(`innerWidth === ${size.width}`);
 				if (name === "desktop")
 					await browser.wait(
-						`document.body.textContent.includes("is left.") && !${pinned}.querySelector(".animate-spin")`,
+						`document.body.textContent.includes("is left.") && !${pinned}.querySelector("[data-primitive=spinner]")`,
 					);
 				assert.equal(await inside(pinned), true, `the line fits: ${name}`);
 				await shot(name);
 				await browser.evaluate(`${pinned}.querySelector("button").focus()`);
 				await browser.enter();
 				await browser.wait(`${list}?.querySelectorAll("li").length === 4`);
-				await browser.settled("[data-slot=popover-content]");
+				await browser.settled("[data-primitive=popover-content]");
 				assert.equal(await inside(list), true, `the list fits: ${name}`);
 				await shot(`${name}-open`);
 				await browser.escape();

@@ -8,6 +8,7 @@ import { FromSidebar } from "./for-home.ts";
 import { messages } from "./messages.ts";
 import { ThreadsRail } from "./rail.tsx";
 import { Repository } from "./repository.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Components, [

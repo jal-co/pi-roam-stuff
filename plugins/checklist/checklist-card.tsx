@@ -33,7 +33,7 @@ export function ChecklistCard({ call }: { readonly call: ToolCall }) {
 
 export function ChecklistScreen({ held }: ThingViewProps<typeof PlanKind, ["steps", "revision"]>) {
 	return (
-		<div data-ui="kit">
+		<div data-ui="checklist">
 			<div className="mx-auto w-full max-w-3xl px-3 pt-4 pb-8">
 				<Checklist steps={held.data.steps} working={false} />
 			</div>
@@ -46,7 +46,7 @@ function Checklist({ steps, working }: { readonly steps: readonly Step[]; readon
 	if (steps.length === 0) return null;
 	const done = steps.filter(({ status }) => status === "done").length;
 	return (
-		<div data-checklist-card="" data-ui="kit">
+		<div data-checklist-card="" data-ui="checklist">
 			<div className="flex w-full flex-col gap-2 rounded-xl border bg-card px-3.5 py-3 font-sans text-sm text-foreground select-text">
 				<div className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
 					<span className="font-medium">{t("cardTitle")}</span>

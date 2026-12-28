@@ -18,7 +18,7 @@ const SHOTS = process.env.COMMAND_SHOTS;
 it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER_SKIP }, async () => {
 	const folder = await realpath(await mkdtemp(join(tmpdir(), "command-endings-")));
 	const page = await openPage(
-		{ plugins: [at("../../kit/"), at("../"), at("../../jalco-sidebar/"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
+		{ plugins: [at("../../primitives/"), at("../"), at("../../jalco-sidebar/"), at("../../pierre-theme/"), at("../../ask/"), TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" },
 		context,
 	);
 	const { server: t, browser } = page;
@@ -128,7 +128,7 @@ it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER
 			await browser.size({ ...PHONE, width });
 			await browser.evaluate(`${row(open)}.querySelector("[data-coding-more]").click()`);
 			await choose("Stash…");
-			await browser.wait(`document.querySelector('[role="dialog"]')?.textContent.includes("Until I bring it back")`);
+			await browser.wait(`document.querySelector('[data-primitive="dialog-content"]')?.textContent.includes("Until I bring it back")`);
 			await new Promise((done) => setTimeout(done, 500));
 			await fits(`stash at ${width}`);
 			await shot(`stash-${width}`);
@@ -161,11 +161,11 @@ it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER
 		await browser.wait(`document.querySelectorAll("[data-past]").length === 1`);
 		await new Promise((done) => setTimeout(done, 500));
 		await fits("find at 320");
-		const type = (words: string) => browser.evaluate(`(() => { const field = document.querySelector('[role="dialog"] input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, ${JSON.stringify(words)}); field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+		const type = (words: string) => browser.evaluate(`(() => { const field = document.querySelector('[data-primitive="dialog-content"] input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, ${JSON.stringify(words)}); field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
 		for (const hostile of [`%_'"; DROP TABLE x;-- \\`, "مرحبا (.*) [", "x".repeat(300)]) {
 			await type(hostile);
-			await browser.wait(`document.querySelector('[role="dialog"]').textContent.includes("No past chat matches.")`);
-			assert.equal(await browser.evaluate(`document.querySelector('[role="dialog"] [role="alert"]') === null`), true, hostile);
+			await browser.wait(`document.querySelector('[data-primitive="dialog-content"]').textContent.includes("No past chat matches.")`);
+			assert.equal(await browser.evaluate(`document.querySelector('[data-primitive="dialog-content"] [role="alert"]') === null`), true, hostile);
 			await type("🧾 <b>");
 			await browser.wait(`document.querySelectorAll("[data-past]").length === 1`);
 		}

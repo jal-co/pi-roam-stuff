@@ -136,9 +136,13 @@ export type DialogRootProps = {
 export const Dialog = {
 	Root: primitives.component<DialogRootProps>("dialog-root"),
 	/** The dialog, with the `dialog-overlay` behind it. */
-	Content: primitives.component<PartProps<"div"> & { readonly onOpenAutoFocus?: (event: Event) => void }>(
-		"dialog-content",
-	),
+	Content: primitives.component<
+		PartProps<"div"> & {
+			readonly onOpenAutoFocus?: (event: Event) => void;
+			/** Puts a cross in its corner that closes it, by this name for a screen reader. */
+			readonly closeLabel?: string;
+		}
+	>("dialog-content"),
 	Header: part<"div">("dialog-header"),
 	/** The dialog's name: every dialog has one. */
 	Title: part<"div">("dialog-title"),
@@ -158,7 +162,8 @@ export type MenuItemProps = Omit<PartProps<"div">, "onSelect"> & {
 
 /** Things to do, or a choice. It keeps its keys from the page under it. */
 export const Menu = {
-	Root: primitives.component<PopupRootProps>("menu-root"),
+	/** With `modal={false}` the page under it stays in reach: a press outside also does what it presses. */
+	Root: primitives.component<PopupRootProps & { readonly modal?: boolean }>("menu-root"),
 	Trigger: part<"button">("menu-trigger"),
 	Content: primitives.component<PlacedProps>("menu-content"),
 	Item: primitives.component<MenuItemProps & { readonly variant?: "danger" }>("menu-item"),
@@ -195,7 +200,13 @@ export const Tooltip = {
 	Trigger: part<"button">("tooltip-trigger"),
 	Content: primitives.component<PlacedProps>("tooltip-content"),
 	/** Around several: after the first, the others show at once. */
-	Group: primitives.component<{ readonly children: ReactNode }>("tooltip-group"),
+	Group: primitives.component<{
+		/** How long until the first shows, in milliseconds: 500 by default. */
+		readonly delay?: number;
+		/** False lets go as the pointer leaves the trigger, where the next trigger is close by. */
+		readonly hoverable?: boolean;
+		readonly children: ReactNode;
+	}>("tooltip-group"),
 };
 
 /** A closer look at a link. Touch never shows it, so what it says stands behind the link too. */

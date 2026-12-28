@@ -1,7 +1,7 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { AccountHeader } from "./account-details.tsx";
 import type { SubscriptionAccount } from "./contract.ts";
-import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./kit/kit.js";
+import { Button, Tooltip } from "./primitives.web.ts";
 import { LimitMeter } from "./limit-meter.tsx";
 import { fullest, limitsOf, limitView, money } from "./limits.ts";
 import { type LimitsActions, LimitsPopover } from "./limits-popover.tsx";
@@ -26,37 +26,38 @@ export function SidebarLimits({
 			className="flex max-h-44 flex-wrap justify-center gap-1 overflow-y-auto border-t p-2 font-sans"
 			data-subscriptions-rail=""
 		>
-			<TooltipProvider delayDuration={200} disableHoverableContent>
+			<Tooltip.Group delay={200} hoverable={false}>
 				{accounts.map((account) => {
 					const [limit] = fullest(limitsOf(account).shown, 1);
 					return (
-						<Tooltip key={account.providerId}>
+						<Tooltip.Root key={account.providerId}>
 							<LimitsPopover accounts={[account]} actions={actions} now={now} side="top">
-								<TooltipTrigger asChild>
+								<Tooltip.Trigger asChild>
 									<Button
 										aria-label={account.accountName}
 										className="size-9 text-sidebar-foreground"
 										data-subscription-row={account.providerId}
-										size="icon"
+										iconOnly
 										variant="ghost"
 									>
 										<RingedMark account={account} limit={limit && limitView(limit, now)} size={26} />
 									</Button>
-								</TooltipTrigger>
+								</Tooltip.Trigger>
 							</LimitsPopover>
-							<TooltipContent
-								className="w-72 flex-col items-stretch gap-3 rounded-lg bg-popover p-3 font-sans text-sm text-popover-foreground shadow-float [&_.fill-foreground]:hidden!"
+							<Tooltip.Content
+								data-ui="subscriptions"
+								className="w-72 flex-col items-stretch gap-3 rounded-lg bg-popover p-3 font-sans text-sm text-popover-foreground shadow-float"
 								collisionPadding={8}
 								data-subscriptions-tooltip=""
 								side="top"
 								sideOffset={4}
 							>
 								<Summary account={account} now={now} />
-							</TooltipContent>
-						</Tooltip>
+							</Tooltip.Content>
+						</Tooltip.Root>
 					);
 				})}
-			</TooltipProvider>
+			</Tooltip.Group>
 		</section>
 	);
 }

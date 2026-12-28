@@ -33,7 +33,6 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | Plugin | What it does |
 | --- | --- |
 | [Pierre Dark](plugins/pierre-theme) | A near-black theme with Geist, its own composer controls and model picker, and Share on the tab row |
-| [Components](plugins/kit) | The shadcn/ui components, running once for the plugins that draw with them. Install it first |
 | [Primitives](plugins/primitives) | Buttons, dialogs, menus and tabs that a theme can restyle in every plugin at once. System Map needs it |
 | [Pi controls](plugins/pi-controls) | Pi's own switches, choices, fields, search and confirmations drawn with those components, in Settings and in plugins you install |
 
@@ -63,8 +62,8 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [1Password](plugins/onepassword) | Agents use what is in your 1Password without seeing it: they name an item, and you allow it once, for the chat or always |  |
 | [Roam Secrets](plugins/roam-secrets) | An agent asks for a password or token and uses it without seeing it | [haytham](https://github.com/haytham818/pi-roam-plugins) |
 
-[`ui/`](ui) is the shadcn/ui kit they are all drawn with, and [`shared/`](shared) the code several of them have a copy
-of. [`docs/plugin-spec.md`](docs/plugin-spec.md) is what a plugin here has to do to get along with the others, and
+They are all drawn with [Primitives](plugins/primitives). [`ui/`](ui) builds it and their layout classes, and
+[`shared/`](shared) has the code several of them have a copy of. [`docs/plugin-spec.md`](docs/plugin-spec.md) is what a plugin here has to do to get along with the others, and
 [`skills/`](skills) has what I have agents read before they build a plugin or draw anything in one.
 
 ## Setup
@@ -74,8 +73,7 @@ You need Pi Roam 1.10 or later, running on macOS or Linux.
 ```sh
 git clone https://github.com/jal-co/pi-roam-stuff
 cd pi-roam-stuff
-pi-roam plugin install "$PWD/plugins/kit"           # the components the others draw with
-pi-roam plugin install "$PWD/plugins/primitives"    # System Map needs it
+pi-roam plugin install "$PWD/plugins/primitives"    # the parts the others draw with
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
@@ -110,8 +108,8 @@ for me, by name: change them to yours.
 
 ## Changing things
 
-Edit a plugin's files, then Apply on Pi's Plugins page (or `pi-roam apply`). After changing a component or a Tailwind
-class, rebuild the kit first: `cd ui && npm install && npm run build`. [`AGENTS.md`](AGENTS.md) has the rest, for agents
+Edit a plugin's files, then Apply on Pi's Plugins page (or `pi-roam apply`). After changing a Tailwind
+class or an icon, build first: `cd ui && npm install && npm run build`. [`AGENTS.md`](AGENTS.md) has the rest, for agents
 and people alike.
 
 ## Credits

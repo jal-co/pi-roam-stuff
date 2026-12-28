@@ -7,22 +7,9 @@ import { type ReactNode, useCallback, useEffect, useSyncExternalStore } from "re
 import { ask, useAsking } from "./asking.ts";
 import { type Look, SessionRepos } from "./contract.ts";
 import { closeCard, useCardRow } from "./hover.ts";
-import {
-	Badge,
-	cn,
-	DialogContent,
-	DialogTitle,
-	FolderIcon,
-	GitBranchIcon,
-	HoverCard,
-	HoverCardContent,
-	HoverCardTrigger,
-	LaptopIcon,
-	Modal,
-	RadioTowerIcon,
-	ServerIcon,
-	Spinner,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { FolderIcon, GitBranchIcon, LaptopIcon, RadioTowerIcon, ServerIcon } from "./drawn/icons.js";
+import { Badge, Dialog, HoverCard, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { Machines } from "./session-row.tsx";
 import { type State, StateMark } from "./state.tsx";
@@ -69,11 +56,12 @@ export function SessionCard({ session, name, machines, state, children }: CardPr
 	const { open, instant, row, card } = useCardRow(session, ask);
 	return (
 		// Opened and closed by the list (`hover.ts`); from the library, where it stands and what Escape does.
-		<HoverCard closeDelay={NEVER} onOpenChange={(next: boolean) => next || closeCard()} open={open} openDelay={NEVER}>
-			<HoverCardTrigger asChild {...row}>
+		<HoverCard.Root closeDelay={NEVER} onOpenChange={(next: boolean) => next || closeCard()} open={open} openDelay={NEVER}>
+			<HoverCard.Trigger asChild {...row}>
 				{children}
-			</HoverCardTrigger>
-			<HoverCardContent
+			</HoverCard.Trigger>
+			<HoverCard.Content
+				data-ui="threads"
 				align="start"
 				alignOffset={-6}
 				// The gap to the row is the card's too, so the way over it isn't leaving.
@@ -88,8 +76,8 @@ export function SessionCard({ session, name, machines, state, children }: CardPr
 				{...card}
 			>
 				<Card machines={machines} name={name} session={session} state={state} />
-			</HoverCardContent>
-		</HoverCard>
+			</HoverCard.Content>
+		</HoverCard.Root>
 	);
 }
 
@@ -107,12 +95,14 @@ export function DetailsDialog({
 	const asking = useAsking();
 	if (asking?.details !== true) return null;
 	return (
-		<Modal onClose={() => ask(undefined)}>
-			<DialogContent aria-describedby={undefined} className="font-sans">
-				<DialogTitle className="sr-only">{t("details")}</DialogTitle>
-				<Card machines={machines} name={asking.name} session={asking.session} state={stateIn(asking.session)} />
-			</DialogContent>
-		</Modal>
+		<Dialog.Root onClose={() => ask(undefined)}>
+			<Dialog.Content data-ui="threads" aria-describedby={undefined} className="font-sans" closeLabel="Close">
+				<Dialog.Title className="sr-only">{t("details")}</Dialog.Title>
+				<Dialog.Body>
+					<Card machines={machines} name={asking.name} session={asking.session} state={stateIn(asking.session)} />
+				</Dialog.Body>
+			</Dialog.Content>
+		</Dialog.Root>
 	);
 }
 
@@ -150,7 +140,7 @@ function Card({ session, name, machines, state }: CardProps) {
 							<span className="truncate font-mono text-[11px]" title={look.folder}>
 								{look.folder.split("/").at(-1)}
 							</span>
-							{look.worktree ? <Badge className="text-muted-foreground" variant="secondary">{t("worktree")}</Badge> : null}
+							{look.worktree ? <Badge className="text-muted-foreground">{t("worktree")}</Badge> : null}
 						</Fact>
 						<Fact icon={<GitBranchIcon />} label={t("branch")}>
 							<span className="truncate font-mono text-[11px]" title={look.branch}>

@@ -8,6 +8,7 @@ import { messages } from "./messages.ts";
 import { UsageButton } from "./pages.ts";
 import { OpenUsage, ToUsage, USAGE_ROW, USAGE_SECTION, UsageCommand } from "./rail.tsx";
 import { UsagePage } from "./usage-page.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

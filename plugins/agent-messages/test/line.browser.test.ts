@@ -13,7 +13,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const OTHER = "01a00000-0000-7000-8000-000000000001";
 
 it("draws messages between agents", { skip: BROWSER_SKIP }, async () => {
-	const page = await openPage({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const page = await openPage({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER], as: machineOwner, viewport: DESKTOP, colorScheme: "dark" }, context);
 	const { server: t, browser } = page;
 	try {
 		const owner = page.as;

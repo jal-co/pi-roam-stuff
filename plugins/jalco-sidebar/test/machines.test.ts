@@ -89,7 +89,7 @@ it("stops with the other Pi still there, throwing nothing", async () => {
 	const far = waitForPis(folder, (machine) => heard.push(machine.name), () => {}, (error) => assert.fail(String(error)));
 	far.tell(box("box"));
 	try {
-		const t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT] }, context);
+		const t = await testServer({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT] }, context);
 		await until(() => heard.length > 0, "linked");
 		await t.close(context);
 		await new Promise((next) => setTimeout(next, 500));
@@ -178,7 +178,7 @@ it("shows the owner, and nobody else, the other Pi's sessions as they change", a
 	let t: TestServer | undefined;
 	try {
 		far.tell(box("box", [{ session: ID, name: "Far away", state: "working", at: 5 as EpochMs, repo: { key: "github:a/b", name: "b" } }]));
-		t = await testServer({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER] }, context);
+		t = await testServer({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER] }, context);
 		const server = t;
 		const owner = await machineOwner(t, context);
 		const pi = await t.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);

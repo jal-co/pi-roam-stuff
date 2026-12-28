@@ -2,7 +2,9 @@
 import type { McpTool } from "@earendil-works/pi-roam/v1/mcp";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useState } from "react";
-import { Button, ChevronRightIcon, Collapsible, CollapsibleContent, CollapsibleTrigger, cn } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronRightIcon } from "./drawn/icons.js";
+import { Button, Collapsible } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import type { Found } from "./search.ts";
 
@@ -44,8 +46,8 @@ export function ServerRow({
 	const open = pressed?.query === query ? pressed.open : found.byTool;
 	return (
 		<li data-mcp-row={id}>
-			<Collapsible onOpenChange={(next: boolean) => setPressed({ query, open: next })} open={open}>
-				<CollapsibleTrigger className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+			<Collapsible.Root onOpenChange={(next: boolean) => setPressed({ query, open: next })} open={open}>
+				<Collapsible.Trigger className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:-outline-offset-3">
 					<span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground">{mark}</span>
 					<span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-0.5">
 						<span className="min-w-0 flex-1 basis-40">
@@ -63,14 +65,14 @@ export function ServerRow({
 						</span>
 					</span>
 					<ChevronRightIcon aria-hidden="true" className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none", open && "rotate-90")} />
-				</CollapsibleTrigger>
-				<CollapsibleContent>
+				</Collapsible.Trigger>
+				<Collapsible.Content>
 					<div className="flex flex-col gap-3 px-4 pt-1 pb-4 sm:pl-12">
 						{children}
 						<Tools key={query} tools={found.tools} />
 					</div>
-				</CollapsibleContent>
-			</Collapsible>
+				</Collapsible.Content>
+			</Collapsible.Root>
 		</li>
 	);
 }
@@ -90,7 +92,7 @@ function Tools({ tools }: { readonly tools: readonly McpTool[] }) {
 				))}
 			</ul>
 			{all || tools.length <= FIRST ? null : (
-				<Button className="self-start" data-mcp-all="" onClick={() => setAll(true)} size="sm" variant="outline">
+				<Button className="self-start" data-mcp-all="" onClick={() => setAll(true)} size="small" variant="outline">
 					{t("showAll", tools.length)}
 				</Button>
 			)}

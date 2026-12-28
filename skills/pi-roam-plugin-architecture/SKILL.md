@@ -152,7 +152,7 @@ Where this differs from his guide, and why:
 | relative imports of `shared/` | also copies with a check | his catalogue installs as one source. Folder plugins don't |
 | an agent guide for every plugin | only for one with tools | agents can already read the README |
 | one-word folder names | for new plugins with tools | a dash only turns into `_` in tool names, and renaming loses stored data |
-| Elanor and Pi's own controls | the repository's kit, if it has one | the UI skill decides that. The patterns don't depend on it |
+| Elanor and Pi's own controls | the repository's own parts, if it has them | the UI skill decides that. The patterns don't depend on it |
 | `"default": "off"` | leave it out | it keeps a catalogue from turning on 20 plugins at once |
 
 Left out as his repository's own: icons, the website and its previews, catalogue and release scripts, Bun, issue triage and profiling captures.

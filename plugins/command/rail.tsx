@@ -9,7 +9,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRequests } from "./answer.tsx";
 import { AllSessions, type Board, type BoardId, BoardKind, SCREEN } from "./contract.ts";
 import { Endings } from "./endings.tsx";
-import { Badge, cn, LayoutListIcon, MessageSquareIcon, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { LayoutListIcon, MessageSquareIcon } from "./drawn/icons.js";
+import { Badge, Rail } from "./primitives.web.ts";
 import { commandPlugin } from "./plugin.ts";
 import styles from "./rail.module.css";
 import { useSaysReported, useShowsElsewhere, useShowsInbox } from "./shown-elsewhere.ts";
@@ -26,11 +28,11 @@ function CommandRows({ root, model }: { readonly root: WorkspaceId; readonly mod
 	const shown = model.state.useSelected({ kind: "thing", workspace: root, thing: board ?? "" } as RailRow);
 	if (board === undefined) return null;
 	return (
-		<div data-ui="kit">
+		<div data-ui="command">
 			<Dots root={root} thing={board as BoardId} />
-			<SidebarMenu className="font-sans">
-				<SidebarMenuItem>
-					<SidebarMenuButton asChild isActive={shown}>
+			<Rail.List className="font-sans">
+				<Rail.Item>
+					<Rail.Row asChild active={shown}>
 						<a
 							aria-current={shown ? "page" : undefined}
 							href={links.href({ kind: "thing", workspace: root, thing: board }, { kind: "app", app: CodingApp })}
@@ -38,15 +40,15 @@ function CommandRows({ root, model }: { readonly root: WorkspaceId; readonly mod
 							<LayoutListIcon />
 							<span className="flex-1">Board</span>
 							{waiting.length > 0 && (
-								<Badge className="h-4 min-w-4 px-1 tabular-nums" role="img" aria-label={`${waiting.length} waiting on you`}>
+								<Badge className="h-4 min-w-4 bg-primary px-1 text-primary-foreground tabular-nums" role="img" aria-label={`${waiting.length} waiting on you`}>
 									{waiting.length}
 								</Badge>
 							)}
 						</a>
-					</SidebarMenuButton>
-				</SidebarMenuItem>
+					</Rail.Row>
+				</Rail.Item>
 				<Coordinator root={root} thing={board as BoardId} model={model} waiting={waiting} />
-			</SidebarMenu>
+			</Rail.List>
 		</div>
 	);
 }
@@ -70,8 +72,8 @@ function Coordinator({
 	if (row === undefined) return null;
 	const state = stateOf(row, undefined);
 	return (
-		<SidebarMenuItem>
-			<SidebarMenuButton asChild isActive={shown}>
+		<Rail.Item>
+			<Rail.Row asChild active={shown}>
 				<a
 					aria-current={shown ? "page" : undefined}
 					href={links.href({ kind: "workspace", workspace: row.row }, { kind: "app", app: CodingApp })}
@@ -92,8 +94,8 @@ function Coordinator({
 						)}
 					</span>
 				</a>
-			</SidebarMenuButton>
-		</SidebarMenuItem>
+			</Rail.Row>
+		</Rail.Item>
 	);
 }
 

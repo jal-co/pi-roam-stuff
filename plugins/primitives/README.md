@@ -1,16 +1,21 @@
 # Primitives
 
-Buttons, dialogs, menus and tabs that behave right inside Pi Roam. A plugin says what is in them, and the person's theme says
-how they look. Without a theme for them they look like Pi Roam.
+The parts a plugin's interface is made of, behaving right inside Pi Roam. A plugin says what is in them, and the person's
+theme says how they look. Without a theme for them they look like Pi Roam.
 
-| Part     | What it takes care of                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------ |
-| `Button` | Five variants, two sizes, and 44 px by touch                                                                       |
-| `Dialog` | Back closes it and keeps the page. Tab stays inside. The focus returns to what opened it, a menu's button included |
-| `Menu`   | Back closes it. Arrows and typed letters move through it, and its keys don't reach the page                        |
-| `Tabs`   | Arrows move through them, past the ones that are off                                                               |
+| Parts                                                                                | What they take care of                                                                                             |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `Button`                                                                             | Six variants, three sizes, and 44 px by touch                                                                      |
+| `Field`, `Input`, `Textarea`, `InputGroup`, `Checkbox`, `Switch`, `Radio`, `Select`  | A `Field` ties its label, description and error to its control. No `id` to write. Fields don't make iOS zoom       |
+| `Dialog`                                                                             | Back closes it and keeps the page. Tab stays inside. The focus returns to what opened it, a menu's button included |
+| `Menu`, `Popover`                                                                    | Back closes them, also when the plugin holds them open. Their keys don't reach the page                            |
+| `Tooltip`, `HoverCard`                                                               | A word or a closer look on hover and focus. Touch never shows them                                                 |
+| `Tabs`, `Collapsible`, `Command`                                                     | Arrows and typing move through them                                                                                |
+| `Item`, `Rail`                                                                       | Rows of a list, and rows of Pi Roam's sidebar                                                                      |
+| `Badge`, `Alert`, `ErrorLine`, `Empty`, `Loading`, `Spinner`, `Skeleton`, `Progress` | What state something is in, read out where it matters                                                              |
+| `Separator`, `Kbd`                                                                   | A line, and a key                                                                                                  |
 
-It is a trial with one user, [System Map](../systemmap), and one theme, [Pierre Dark](../pierre-theme).
+Every plugin of this repository draws with it, and [Pierre Dark](../pierre-theme) is a theme for it.
 
 ## In a plugin
 
@@ -24,25 +29,25 @@ import { Button, Dialog } from "./primitives.web.ts";
 export function Rename({ onClose, onSave }: { readonly onClose: () => void; readonly onSave: () => void }) {
 	return (
 		<Dialog.Root onClose={onClose}>
-			<Dialog.Portal>
-				<Dialog.Overlay />
-				<Dialog.Content>
-					<Dialog.Header>
-						<Dialog.Title>Rename the map?</Dialog.Title>
-						<Dialog.Description>Everyone sees the new name.</Dialog.Description>
-					</Dialog.Header>
-					<Dialog.Footer>
-						<Button onClick={onClose} variant="outline">
-							Cancel
-						</Button>
-						<Button onClick={onSave}>Rename</Button>
-					</Dialog.Footer>
-				</Dialog.Content>
-			</Dialog.Portal>
+			<Dialog.Content closeLabel="Close">
+				<Dialog.Header>
+					<Dialog.Title>Rename the map?</Dialog.Title>
+					<Dialog.Description>Everyone sees the new name.</Dialog.Description>
+				</Dialog.Header>
+				<Dialog.Footer>
+					<Button onClick={onClose} variant="outline">
+						Cancel
+					</Button>
+					<Button onClick={onSave}>Rename</Button>
+				</Dialog.Footer>
+			</Dialog.Content>
 		</Dialog.Root>
 	);
 }
 ```
+
+What floats is drawn at the end of the page, outside your own elements. Styles that reach only your part of the page need
+their mark on it: `<Dialog.Content data-ui="yours">`.
 
 ## In a theme
 
@@ -59,7 +64,7 @@ Every part has its name in `data-primitive`. `primitives.web.ts` lists the names
 ```
 
 A theme that only changes Pi Roam's `--semantic-*` tokens needs none of this: the plain look is made of them.
-[`primitives.css`](primitives.css) is that look, and [`../pierre-theme/primitives.ts`](../pierre-theme/primitives.ts) a whole
+[`primitives.css`](primitives.css), [`fields.css`](fields.css) and [`display.css`](display.css) are that look, and [`../pierre-theme/primitives.ts`](../pierre-theme/primitives.ts) a whole
 other one.
 
 ## Changes
@@ -72,4 +77,4 @@ While this plugin is off or missing, its parts draw nothing.
 
 ## Under it
 
-[Radix Primitives](https://www.radix-ui.com/primitives) (MIT), bundled in `radix.js`. `npm run build` in `ui/` makes it.
+[Radix Primitives](https://www.radix-ui.com/primitives) and [cmdk](https://cmdk.paco.me) (both MIT), bundled in `radix.js`. `npm run build` in `ui/` makes it.

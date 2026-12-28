@@ -2,7 +2,9 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { type GridSortState, splitSearchHighlights } from "./csv-grid.ts";
-import { ArrowDownIcon, ArrowUpIcon, Button, cn } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ArrowDownIcon, ArrowUpIcon } from "./drawn/icons.js";
+import { Button } from "./primitives.web.ts";
 import { markSelectable } from "./loading.ts";
 import { messages } from "./messages.ts";
 
@@ -78,7 +80,7 @@ export function DataTable({
 			{children.length === 0 ? <p className="p-6 text-center text-muted-foreground">{t("noMatches")}</p> : null}
 			{remaining > 0 ? (
 				<div className="sticky start-0 flex justify-center p-3">
-					<Button onClick={onShowMore} size="sm" variant="outline">
+					<Button onClick={onShowMore} size="small" variant="outline">
 						{t("loadMoreRows", remaining)}
 					</Button>
 				</div>
@@ -106,7 +108,7 @@ function ColumnHead({
 				aria-label={t("sortColumn", label)}
 				className="w-full justify-start px-1.5 text-muted-foreground hover:text-foreground"
 				onClick={onSort}
-				size="xs"
+				size="tiny"
 				variant="ghost"
 			>
 				{label}

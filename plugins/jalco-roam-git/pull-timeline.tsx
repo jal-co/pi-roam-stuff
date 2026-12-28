@@ -1,7 +1,7 @@
 // The Timeline: everything that happened, in order, along one line.
 
 import { type ReactNode, useMemo } from "react";
-import { GitCommitHorizontalIcon, MessageSquareIcon } from "./kit/kit.js";
+import { GitCommitHorizontalIcon, MessageSquareIcon } from "./drawn/icons.js";
 import { Avatar, RunMark, StateGlyph, VERDICTS, When, Who } from "./people.tsx";
 import { type PullShown, SaidCard } from "./pull-talk.tsx";
 import type { Actor, Happened } from "./pulls.ts";

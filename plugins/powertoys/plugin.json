@@ -6,7 +6,7 @@
 	"description": "How long each step of a session took, live system meters in the sidebar, and small extras for panes, terminals and the browser tab.",
 	"icon": "build",
 	"requires": [
-		"jalco.kit",
+		"jalco.primitives",
 		"pi.chrome",
 		"pi.coding",
 		"pi.commands",

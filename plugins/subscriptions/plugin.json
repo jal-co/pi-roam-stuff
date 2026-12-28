@@ -6,7 +6,7 @@
 	"description": "How much of each model provider's plan or credit is used, in the sidebar and on the Usage page.",
 	"icon": "speed",
 	"requires": [
-		"jalco.kit",
+		"jalco.primitives",
 		"pi.chrome",
 		"pi.coding",
 		"pi.commands",

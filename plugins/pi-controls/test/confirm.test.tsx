@@ -1,14 +1,14 @@
 // Pi's question before an act.
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { ConfirmSheet } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 
 it("keeps a failed confirmation open with the reason, and Back closes it", async () => {
-	const page = await componentPage({ builtIns: ["things"], facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	const page = await componentPage({ builtIns: ["things"], facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 	let closed = 0;
 	let tries = 0;
 	page.render(

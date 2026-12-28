@@ -2,18 +2,7 @@
 // A chat starts from the + of its repository, or of No project (`new-chat.tsx`).
 import { useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
 import type { CodingRailSection, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import {
-	Sidebar,
-	SidebarContent,
-	SidebarGroup,
-	SidebarGroupContent,
-	SidebarGroupLabel,
-	SidebarHeader,
-	SidebarMenu,
-	SidebarMenuItem,
-	SidebarSeparator,
-	TooltipProvider,
-} from "./kit/kit.js";
+import { Rail, Separator, Tooltip } from "./primitives.web.ts";
 import { useOwnEndings } from "./endings.ts";
 import { useMarksForMenus } from "./marks-held.ts";
 import { messages } from "./messages.ts";
@@ -34,44 +23,44 @@ export function ThreadsRail({ model: given }: { readonly model: RailModel }) {
 	const places = sections.filter((section) => section.slot === "body" && section.order < PINS);
 	useMarksForMenus();
 	return (
-		<nav aria-label={t("rail")} className={styles.rail} data-coding-rail={root} data-ui="kit">
-			<TooltipProvider>
-			<Sidebar className="h-auto min-h-full w-full flex-1 font-sans" collapsible="none">
-				<SidebarHeader>
-					<SidebarMenu>
-						{sections.map(({ slot, part, component: Section }) =>
-							slot === "header" ? (
-								<SidebarMenuItem className={styles.header} key={part}>
-									<Section model={model} root={root} />
-								</SidebarMenuItem>
-							) : null,
+		<nav aria-label={t("rail")} className={styles.rail} data-coding-rail={root} data-ui="threads">
+			<Tooltip.Group>
+				<div className="flex min-h-full w-full flex-1 flex-col font-sans text-sidebar-foreground">
+					<div className="flex flex-col gap-2 p-2">
+						<Rail.List>
+							{sections.map(({ slot, part, component: Section }) =>
+								slot === "header" ? (
+									<Rail.Item className={styles.header} key={part}>
+										<Section model={model} root={root} />
+									</Rail.Item>
+								) : null,
+							)}
+						</Rail.List>
+					</div>
+					<div className="flex min-h-0 flex-1 flex-col overflow-visible" data-coding-browse="">
+						{/* One list of places to go, whichever plugin each is from. */}
+						{places.length === 0 ? null : (
+							<>
+								<div className="px-2">
+									<Separator />
+								</div>
+								<div className="flex flex-col py-2 *:py-0">
+									{places.map((section) => (
+										<Body key={section.part} model={model} section={section} />
+									))}
+								</div>
+							</>
 						)}
-					</SidebarMenu>
-				</SidebarHeader>
-				<SidebarContent className="overflow-visible" data-coding-browse="">
-					{/* One list of places to go, whichever plugin each is from. */}
-					{places.length === 0 ? null : (
-						<>
-							<div className="px-2">
-								<SidebarSeparator className="mx-0" />
-							</div>
-							<div className="flex flex-col py-2 *:py-0">
-								{places.map((section) => (
+						<Threads model={model}>
+							{sections.map((section) =>
+								section.slot === "body" && section.order >= PINS && !REPLACED.has(section.part) ? (
 									<Body key={section.part} model={model} section={section} />
-								))}
-							</div>
-						</>
-					)}
-					<Threads model={model}>
-						{sections.map((section) =>
-							section.slot === "body" && section.order >= PINS && !REPLACED.has(section.part) ? (
-								<Body key={section.part} model={model} section={section} />
-							) : null,
-						)}
-					</Threads>
-				</SidebarContent>
-			</Sidebar>
-			</TooltipProvider>
+								) : null,
+							)}
+						</Threads>
+					</div>
+				</div>
+			</Tooltip.Group>
 			<SnoozeSheet />
 		</nav>
 	);
@@ -82,11 +71,11 @@ function Body({ section, model }: { readonly section: CodingRailSection; readonl
 	const text = useMessageText();
 	const { part, title, component: Section } = section;
 	return (
-		<SidebarGroup className="empty:hidden" data-coding-section={part}>
-			{title === undefined ? null : <SidebarGroupLabel>{text(title)}</SidebarGroupLabel>}
-			<SidebarGroupContent>
+		<Rail.Group className="empty:hidden" data-coding-section={part}>
+			{title === undefined ? null : <Rail.Label>{text(title)}</Rail.Label>}
+			<div className="w-full text-sm">
 				<Section model={model} root={model.root} />
-			</SidebarGroupContent>
-		</SidebarGroup>
+			</div>
+		</Rail.Group>
 	);
 }

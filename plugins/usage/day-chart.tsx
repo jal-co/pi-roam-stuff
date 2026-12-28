@@ -1,5 +1,4 @@
 import type { UsageDayBucket } from "./contract.ts";
-import { cn } from "./kit/kit.js";
 import { dayLabel } from "./numbers.ts";
 
 export interface DayPart {

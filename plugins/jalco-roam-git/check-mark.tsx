@@ -1,5 +1,6 @@
 // The checks' marks, one look for the pane, the chip and the command menu's rows.
-import { CheckIcon, CircleDashedIcon, ClockIcon, cn, XIcon } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CheckIcon, CircleDashedIcon, ClockIcon, XIcon } from "./drawn/icons.js";
 
 export type Mark = "pass" | "fail" | "running" | "skipped";
 

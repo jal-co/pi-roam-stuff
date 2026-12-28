@@ -3,7 +3,7 @@
 // checks' mark as its icon); a pick opens the session. A failed find says so in its place. The composer's `@` list gets
 // nothing from the source.
 
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { allow, constant, invalid, PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
@@ -11,7 +11,7 @@ import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import type { Found } from "@earendil-works/pi-roam/v1/web/mentions";
 import { waitFor } from "@testing-library/dom";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { type FoundPullRequest, PullRequestFinder } from "../contract.ts";
 import { PullRequestSource, type PullRequestSubject } from "../pr-find-source.tsx";
 import { standInFor } from "./stand-ins.ts";
@@ -39,7 +39,7 @@ function foundOf(over: Partial<FoundPullRequest> = {}): FoundPullRequest {
 /** The page with the command menu and this plugin, its finder answering `answer(query)`; the queries asked. */
 async function opened(answer: (query: string) => FoundPullRequest[]) {
 	const asked: string[] = [];
-	const page = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	const page = await componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }] });
 	await standInFor(page, [PullRequestFinder], (host) =>
 		host.serve(
 			PullRequestFinder,

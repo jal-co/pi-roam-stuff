@@ -3,30 +3,9 @@
 
 import { usePageSlot, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useEffect, useState } from "react";
-import {
-	Button,
-	CheckIcon,
-	ChevronDownIcon,
-	cn,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-	ErrorLine,
-	GitMergeIcon,
-	Menu,
-	MessageSquareIcon,
-	MoreHorizontalIcon,
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-	Spinner,
-	Tabs,
-	TabsList,
-	TabsTrigger,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { CheckIcon, ChevronDownIcon, GitMergeIcon, MessageSquareIcon, MoreHorizontalIcon } from "./drawn/icons.js";
+import { Button, ErrorLine, Menu, Popover, Spinner, Tabs } from "./primitives.web.ts";
 import { type PullShown, Words } from "./pull-talk.tsx";
 import type { Act, MergeMethod } from "./pulls.ts";
 import { keyOf, NotesSlot, WordsSlot } from "./pulls-data.ts";
@@ -49,7 +28,7 @@ function Twice({
 	busy,
 	disabled,
 	onPress,
-	variant = "default",
+	variant = "primary",
 	title,
 }: {
 	readonly icon: ReactNode;
@@ -58,7 +37,7 @@ function Twice({
 	readonly busy: boolean;
 	readonly disabled: boolean;
 	readonly onPress: () => void;
-	readonly variant?: "default" | "outline";
+	readonly variant?: "primary" | "outline";
 	readonly title?: string | undefined;
 }) {
 	const [armed, setArmed] = useState(false);
@@ -77,7 +56,7 @@ function Twice({
 				setArmed(!armed);
 				if (armed) onPress();
 			}}
-			size="sm"
+			size="small"
 			title={title}
 			variant={variant}
 		>
@@ -118,33 +97,33 @@ export function Actions({ pull, doing }: PullShown) {
 	return (
 		<div className="flex max-w-full flex-wrap items-center gap-1.5">
 			{(menu.length > 0 || canClose || choice) && (
-				<Menu>
-					<DropdownMenuTrigger asChild>
-						<Button aria-label="More to do" className="text-muted-foreground" size="icon-sm" variant="ghost">
+				<Menu.Root>
+					<Menu.Trigger asChild>
+						<Button aria-label="More to do" className="text-muted-foreground" iconOnly size="small" variant="ghost">
 							<MoreHorizontalIcon />
 						</Button>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" className="w-auto">
+					</Menu.Trigger>
+					<Menu.Content data-ui="roam-git" align="end" className="w-auto">
 						{choice && (
-							<DropdownMenuRadioGroup
+							<Menu.RadioGroup
 								onValueChange={(value: string) => setChosen(value as MergeMethod)}
 								value={method}
 							>
 								{pull.merge.methods.map((each) => (
-									<DropdownMenuRadioItem key={each} value={each}>
+									<Menu.RadioItem key={each} value={each}>
 										{METHODS[each]}
-									</DropdownMenuRadioItem>
+									</Menu.RadioItem>
 								))}
-							</DropdownMenuRadioGroup>
+							</Menu.RadioGroup>
 						)}
-						{choice && (menu.length > 0 || canClose) && <DropdownMenuSeparator />}
+						{choice && (menu.length > 0 || canClose) && <Menu.Separator />}
 						{menu.map((each) => (
-							<DropdownMenuItem disabled={!idle} key={each.label} onSelect={act(each.act)}>
+							<Menu.Item disabled={!idle} key={each.label} onSelect={act(each.act)}>
 								{each.label}
-							</DropdownMenuItem>
+							</Menu.Item>
 						))}
 						{canClose && (
-							<DropdownMenuItem
+							<Menu.Item
 								disabled={!idle}
 								onSelect={(event: Event) => {
 									if (!asking) event.preventDefault();
@@ -152,13 +131,13 @@ export function Actions({ pull, doing }: PullShown) {
 									if (asking) act({ kind: "open", open: false })();
 								}}
 								onBlur={() => setAsking(false)}
-								variant="destructive"
+								variant="danger"
 							>
 								{asking ? "Close it for everyone?" : "Close pull request"}
-							</DropdownMenuItem>
+							</Menu.Item>
 						)}
-					</DropdownMenuContent>
-				</Menu>
+					</Menu.Content>
+				</Menu.Root>
 			)}
 			{live && !mine && !approved && (
 				<Twice
@@ -232,12 +211,12 @@ export function Composer({ pull, doing }: PullShown) {
 	const shown = !live ? "comment" : (mode ?? (notes.length > 0 || body !== "" ? "review" : "comment"));
 	const offered: readonly Verdict[] = mine ? ["comment"] : ["comment", "approve", "changes"];
 	return (
-		<Popover onOpenChange={popup.onOpenChange} open={popup.open}>
-			<PopoverTrigger asChild>
+		<Popover.Root onOpenChange={popup.onOpenChange} open={popup.open}>
+			<Popover.Trigger asChild>
 				<Button
 					aria-label={notes.length > 0 ? `Review, ${notes.length} waiting` : "Comment or review"}
 					className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-10 rounded-full bg-popover shadow-float"
-					size="icon"
+					iconOnly
 					variant="outline"
 				>
 					<MessageSquareIcon />
@@ -250,17 +229,20 @@ export function Composer({ pull, doing }: PullShown) {
 						</span>
 					)}
 				</Button>
-			</PopoverTrigger>
-			<PopoverContent align="end" className="w-[min(26rem,calc(100vw-2rem))] font-sans" side="top" sideOffset={8}>
+			</Popover.Trigger>
+			<Popover.Content data-ui="roam-git" align="end" className="w-[min(26rem,calc(100vw-2rem))] font-sans" side="top" sideOffset={8}>
 				{live && (
-					<Tabs onValueChange={(value: string) => setMode(value as "comment" | "review")} value={shown}>
-						<TabsList>
-							<TabsTrigger value="comment">Comment</TabsTrigger>
-							<TabsTrigger value="review">
+					<Tabs.Root onValueChange={(value) => {
+						// SAFETY: the triggers below are the only values.
+						setMode(value as "comment" | "review");
+					}} value={shown}>
+						<Tabs.List>
+							<Tabs.Trigger value="comment">Comment</Tabs.Trigger>
+							<Tabs.Trigger value="review">
 								{notes.length > 0 ? `Review (${notes.length})` : "Review"}
-							</TabsTrigger>
-						</TabsList>
-					</Tabs>
+							</Tabs.Trigger>
+						</Tabs.List>
+					</Tabs.Root>
 				)}
 				<ErrorLine text={doing.error} />
 				{shown === "comment" ? (
@@ -280,33 +262,33 @@ export function Composer({ pull, doing }: PullShown) {
 					<Words
 						before={
 							offered.length > 1 && (
-								<Menu>
-									<DropdownMenuTrigger asChild>
+								<Menu.Root>
+									<Menu.Trigger asChild>
 										<Button
 											className={cn(
 												verdict === "approve" && "text-success",
 												verdict === "changes" && "text-destructive",
 											)}
-											size="sm"
+											size="small"
 											variant="outline"
 										>
 											{VERDICTS[verdict]}
-											<ChevronDownIcon data-icon="inline-end" />
+											<ChevronDownIcon />
 										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent align="end" className="w-auto">
-										<DropdownMenuRadioGroup
+									</Menu.Trigger>
+									<Menu.Content data-ui="roam-git" align="end" className="w-auto">
+										<Menu.RadioGroup
 											onValueChange={(value: string) => setVerdict(value as Verdict)}
 											value={verdict}
 										>
 											{offered.map((each) => (
-												<DropdownMenuRadioItem key={each} value={each}>
+												<Menu.RadioItem key={each} value={each}>
 													{VERDICTS[each]}
-												</DropdownMenuRadioItem>
+												</Menu.RadioItem>
 											))}
-										</DropdownMenuRadioGroup>
-									</DropdownMenuContent>
-								</Menu>
+										</Menu.RadioGroup>
+									</Menu.Content>
+								</Menu.Root>
 							)
 						}
 						busy={doing.pending === "review"}
@@ -331,7 +313,7 @@ export function Composer({ pull, doing }: PullShown) {
 						send="Submit review"
 					/>
 				)}
-			</PopoverContent>
-		</Popover>
+			</Popover.Content>
+		</Popover.Root>
 	);
 }

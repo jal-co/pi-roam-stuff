@@ -2,7 +2,7 @@
 import { type Static } from "@earendil-works/pi-roam/v1";
 import type { RequestFormProps } from "@earendil-works/pi-roam/v1/web";
 import type { ApprovalAsk } from "./contract.ts";
-import { Button, ErrorLine } from "./kit/kit.js";
+import { Button, ErrorLine } from "./primitives.web.ts";
 
 type Props = RequestFormProps<Static<typeof ApprovalAsk.input>, Static<typeof ApprovalAsk.answer>>;
 
@@ -10,7 +10,7 @@ export function ApprovalForm({ input, canAnswer, refreshing, pending, failed, an
 	if (!canAnswer && !refreshing) return null;
 	const disabled = pending || refreshing;
 	return (
-		<div data-ask-dock="" data-ui="kit" style={{ display: "contents" }}>
+		<div data-ask-dock="" data-ui="command" style={{ display: "contents" }}>
 			<div className="flex w-full flex-col gap-3 font-sans text-sm text-foreground">
 				<ErrorLine text={failed ? "That didn't go through. Try again." : undefined} />
 				{input.about && <p className="whitespace-pre-wrap text-muted-foreground wrap-anywhere select-text">{input.about}</p>}

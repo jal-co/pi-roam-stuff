@@ -137,35 +137,74 @@
   inherits: false;
   initial-value: 0;
 }
-:is(:where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive]))), :where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive]))::before, :where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive]))::after {
-  box-sizing: border-box;
-  border: 0 solid var(--semantic-color-text-primary);
+[data-ui="systemmap"] {
+  --radius: 0.625rem;
+  --background: var(--semantic-color-background-surface);
+  --foreground: var(--semantic-color-text-primary);
+  --popover: var(--semantic-color-text-primary);
   @supports (color: color-mix(in lab, red, red)) {
-    border: 0 solid color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+    --popover: color-mix(in srgb, var(--semantic-color-text-primary) 6%, var(--semantic-color-background-surface));
+  }
+  --primary: var(--semantic-color-background-fill-primary);
+  --primary-foreground: var(--semantic-color-text-on-primary-fill);
+  --secondary: var(--semantic-color-background-fill-secondary-hover);
+  --muted: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --muted: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
+  }
+  --muted-foreground: var(--semantic-color-text-secondary);
+  --destructive: var(--semantic-color-text-negative);
+  --success: var(--semantic-color-text-positive);
+  --warning: var(--semantic-color-text-warning);
+  --info: var(--semantic-color-text-information);
+  --float: 0 0 0 1px rgb(0 0 0 / 0.07), 0 2px 6px -2px rgb(0 0 0 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.18);
+  --border: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --border: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+  }
+  --input: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --input: color-mix(in srgb, var(--semantic-color-text-primary) 15%, transparent);
+  }
+  --ring: var(--semantic-color-focus-ring);
+  --sidebar-foreground: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --sidebar-foreground: color-mix(in srgb, var(--semantic-color-text-primary) 72%, var(--semantic-color-background-canvas));
+  }
+  --sidebar-accent: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --sidebar-accent: color-mix(in srgb, var(--semantic-color-text-primary) 9%, var(--semantic-color-background-canvas));
+  }
+  :root[data-color-scheme="dark"] & {
+    --float: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px -12px rgb(0 0 0 / 0.7);
   }
 }
-:where(:where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive])):not([data-ui])) {
+:is(:where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive]))), :where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive]))::before, :where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive]))::after {
+  box-sizing: border-box;
+  border: 0 solid var(--border);
+}
+:where(:where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive])):not([data-ui])) {
   margin: 0;
   padding: 0;
 }
-:where(:where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive])):is(a)) {
+:where(:where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive])):is(a)) {
   color: inherit;
   text-decoration: inherit;
 }
-:where(:where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive])):is(button, input, textarea)) {
+:where(:where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive])):is(button, input, textarea)) {
   background: transparent;
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
   border-radius: 0;
 }
-:where(:where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive])):is(ul, ol)) {
+:where(:where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive])):is(ul, ol)) {
   list-style: none;
 }
-:where(:where([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *, [data-primitive])):is(button)) {
+:where(:where(:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))):not([data-primitive])):is(button)) {
   cursor: pointer;
 }
-:is([data-ui="systemmap"], [data-ui="systemmap"] *):not([data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]), [data-ui="systemmap"] [data-ui]:not([data-ui="systemmap"]) *) {
+:is([data-ui="systemmap"], [data-ui="systemmap"] *):where(:not(:is([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])), [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) *):not([data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"], [data-ui="systemmap"] :is([data-ui]:not([data-ui="systemmap"]), [data-guest-of="systemmap"] > :not([data-ui="systemmap"])) [data-ui="systemmap"] *))) {
   &.\@container\/map {
     container-type: inline-size;
     container-name: map;
@@ -303,20 +342,17 @@
     overflow-x: auto;
   }
   &.rounded-md {
-    border-radius: 8px;
+    border-radius: calc(var(--radius) - 2px);
   }
   &.border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
   }
   &.bg-background {
-    background-color: var(--semantic-color-background-surface);
+    background-color: var(--background);
   }
   &.bg-muted {
-    background-color: var(--semantic-color-text-primary);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
-    }
+    background-color: var(--muted);
   }
   &.p-2 {
     padding: calc(var(--spacing) * 2);
@@ -377,10 +413,10 @@
     white-space: pre-wrap;
   }
   &.text-foreground {
-    color: var(--semantic-color-text-primary);
+    color: var(--foreground);
   }
   &.text-muted-foreground {
-    color: var(--semantic-color-text-secondary);
+    color: var(--muted-foreground);
   }
   &.ring {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
@@ -398,23 +434,23 @@
     display: none;
   }
   @container map (width >= 50rem) {
-    .\@min-\[50rem\]\/map\:max-w-lg {
+    &.\@min-\[50rem\]\/map\:max-w-lg {
       max-width: var(--container-lg);
     }
-    .\@min-\[50rem\]\/map\:min-w-64 {
+    &.\@min-\[50rem\]\/map\:min-w-64 {
       min-width: calc(var(--spacing) * 64);
     }
-    .\@min-\[50rem\]\/map\:flex-\[0_0_38\%\] {
+    &.\@min-\[50rem\]\/map\:flex-\[0_0_38\%\] {
       flex: 0 0 38%;
     }
-    .\@min-\[50rem\]\/map\:flex-row {
+    &.\@min-\[50rem\]\/map\:flex-row {
       flex-direction: row;
     }
-    .\@min-\[50rem\]\/map\:border-s {
+    &.\@min-\[50rem\]\/map\:border-s {
       border-inline-start-style: var(--tw-border-style);
       border-inline-start-width: 1px;
     }
-    .\@min-\[50rem\]\/map\:border-t-0 {
+    &.\@min-\[50rem\]\/map\:border-t-0 {
       border-top-style: var(--tw-border-style);
       border-top-width: 0px;
     }

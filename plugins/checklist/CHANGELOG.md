@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+  pick styles it.
+
 ## [0.1.0]
 
 A changed copy of [pi-roam-checklist](https://github.com/utsengar/pi-roam-checklist).

@@ -42,7 +42,8 @@ export function SendToAgent({
 					{t("sendToAgent")}
 				</Button>
 			</Popover.Trigger>
-			<Popover.Content data-ui="systemmap"
+			<Popover.Content
+				data-ui="systemmap"
 				align="end"
 				aria-label={t("sendToAgent")}
 				className="flex max-h-(--available-height) w-88 max-w-[calc(100vw-1rem)] flex-col gap-3 overflow-auto font-sans"

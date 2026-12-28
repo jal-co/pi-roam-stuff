@@ -60,7 +60,7 @@ describe("Return on an on-screen keyboard", { skip: BROWSER_SKIP }, () => {
 	};
 
 	before(async () => {
-		page = await openPage({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER], as: owner, viewport: PHONE, colorScheme: "dark" }, context);
+		page = await openPage({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER], as: owner, viewport: PHONE, colorScheme: "dark" }, context);
 		const { server } = page;
 		const by = { kind: "person", person: page.as.person } as const;
 		const pi = await server.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
@@ -255,7 +255,7 @@ describe("Return on an on-screen keyboard", { skip: BROWSER_SKIP }, () => {
 });
 
 it("leaves a desktop's keys as they were", { skip: BROWSER_SKIP }, async () => {
-	const page = await openPage({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const page = await openPage({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
 	try {
 		const by = { kind: "person", person: page.as.person } as const;
 		const { server, browser } = page;

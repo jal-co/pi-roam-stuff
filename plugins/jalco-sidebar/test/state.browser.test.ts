@@ -13,7 +13,7 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const SHOTS = process.env.SIDEBAR_SHOTS;
 
 it("marks where each session stands with a dot, and says it in words", { skip: BROWSER_SKIP, timeout: 180_000 }, async () => {
-	const plugins = [at("../../kit/"), at("../"), at("../../pierre-theme/"), TEST_MODEL_PROVIDER];
+	const plugins = [at("../../primitives/"), at("../"), at("../../pierre-theme/"), TEST_MODEL_PROVIDER];
 	const page = await openPage({ plugins, as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
 	const { browser, server } = page;
 	const shot = async (name: string) => SHOTS && (await browser.screenshot(join(SHOTS, `${name}.png`)));

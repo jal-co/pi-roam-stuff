@@ -5,6 +5,7 @@ import { SenderLine } from "@earendil-works/pi-roam/v1/web/transcript";
 import "./messages.css";
 import { AgentSenderLine } from "./received.tsx";
 import { messages, sentCards } from "./sent.tsx";
+import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);

@@ -4,7 +4,8 @@ import { type RequestFormProps, useMessages } from "@earendil-works/pi-roam/v1/w
 import type { ReactNode } from "react";
 import type { Confirm } from "./contract.ts";
 import { Docked } from "./docked.tsx";
-import { Button, cn, ErrorLine, Spinner } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { Button, ErrorLine, Spinner } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 type Props = RequestFormProps<Static<typeof Confirm.input>, Static<typeof Confirm.answer>>;
@@ -28,7 +29,7 @@ export function ConfirmForm(props: Props) {
 				</div>
 			)}
 		>
-			<div className="contents" data-ui="kit">
+			<div className="contents" data-ui="ask">
 				{props.mine?.note ? <p className="whitespace-pre-wrap text-sm text-muted-foreground wrap-anywhere">{props.mine.note}</p> : null}
 				<ConfirmActions {...props} />
 			</div>
@@ -52,7 +53,7 @@ function ConfirmActions({ canAnswer, refreshing, pending, failed, answer, declin
 					{t("no")}
 				</Button>
 				<Button disabled={disabled} onClick={() => void answer({ allow: true })}>
-					{pending ? <Spinner data-icon="inline-start" /> : null}
+					{pending ? <Spinner /> : null}
 					{t("yes")}
 				</Button>
 			</div>

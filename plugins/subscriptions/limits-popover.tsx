@@ -2,7 +2,7 @@ import { useComponent, useMessages, usePopup } from "@earendil-works/pi-roam/v1/
 import { type ReactElement, useRef } from "react";
 import { AccountDetails } from "./account-details.tsx";
 import type { SubscriptionAccount } from "./contract.ts";
-import { Button, Popover, PopoverContent, PopoverTrigger } from "./kit/kit.js";
+import { Button, Popover } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { UsageButton } from "./pages.ts";
 import { RefreshButton } from "./refresh-button.tsx";
@@ -50,12 +50,13 @@ export function LimitsPopover({
 		</>
 	);
 	return (
-		<Popover onOpenChange={setOpen} open={open}>
-			<PopoverTrigger asChild>{children}</PopoverTrigger>
-			<PopoverContent
+		<Popover.Root onOpenChange={setOpen} open={open}>
+			<Popover.Trigger asChild>{children}</Popover.Trigger>
+			<Popover.Content
+				data-ui="subscriptions"
 				align={side === "top" ? "center" : "end"}
 				aria-label={t("title")}
-				className="max-h-(--radix-popover-content-available-height) w-72 gap-0 p-0 font-sans"
+				className="max-h-(--available-height) w-72 gap-0 p-0 font-sans"
 				collisionPadding={8}
 				data-subscriptions-popover=""
 				onCloseAutoFocus={(event: Event) => {
@@ -81,14 +82,14 @@ export function LimitsPopover({
 							className="text-muted-foreground"
 							data-subscriptions-pop-toggle=""
 							onClick={leaving(actions.toggleSidebar)}
-							size="sm"
+							size="small"
 							variant="ghost"
 						>
 							{t("showSidebarPane")}
 						</Button>
 					</div>
 				)}
-			</PopoverContent>
-		</Popover>
+			</Popover.Content>
+		</Popover.Root>
 	);
 }

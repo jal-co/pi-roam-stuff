@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { filterAndSortGridRows, parseCsvGrid } from "./csv-grid.ts";
 import { Cell, DataTable, Highlighted, RowNumber, useTableControls } from "./data-table.tsx";
 import { Frame, Nothing } from "./frame.tsx";
-import { cn } from "./kit/kit.js";
+import { cn } from "./cn.ts";
 import { fetchViewedBytes, useOfficeLoader } from "./loading.ts";
 import { messages } from "./messages.ts";
 import { Find, Toolbar } from "./toolbar.tsx";

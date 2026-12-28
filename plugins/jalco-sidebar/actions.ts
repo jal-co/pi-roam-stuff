@@ -7,7 +7,7 @@ import { giveBack, pin } from "./filing.ts";
 import { type Group, groupOf, type SessionFacts } from "./grouping.ts";
 import { ClockIcon } from "./icons.tsx";
 import { heldMarks } from "./marks-held.ts";
-import { InfoIcon } from "./kit/kit.js";
+import { InfoIcon } from "./drawn/icons.js";
 import { messages } from "./messages.ts";
 import { sidebarPlugin } from "./plugin.ts";
 import { drawnInThreads, sessionFacts } from "./rail-rows.ts";

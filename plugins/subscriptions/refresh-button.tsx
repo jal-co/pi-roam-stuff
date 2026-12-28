@@ -1,5 +1,7 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import { Button, cn, RefreshCwIcon } from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { RefreshCwIcon } from "./drawn/icons.js";
+import { Button } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 
 export function RefreshButton({ loading, onRefresh }: { readonly loading: boolean; readonly onRefresh: () => void }) {
@@ -10,7 +12,7 @@ export function RefreshButton({ loading, onRefresh }: { readonly loading: boolea
 			className="text-muted-foreground"
 			data-subscriptions-refresh=""
 			onClick={onRefresh}
-			size="icon-sm"
+			iconOnly size="small"
 			title={t("refreshLabel")}
 			variant="ghost"
 		>

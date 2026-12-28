@@ -3,25 +3,9 @@
 import { usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Diff, type Lines } from "./diff.tsx";
-import {
-	Button,
-	Checkbox,
-	ChevronRightIcon,
-	Columns2Icon,
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-	cn,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-	ErrorLine,
-	FileDiffIcon,
-	Loading,
-	Menu,
-	Rows3Icon,
-	Trash2Icon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronRightIcon, Columns2Icon, FileDiffIcon, Rows3Icon, Trash2Icon } from "./drawn/icons.js";
+import { Button, Checkbox, Collapsible, ErrorLine, Loading, Menu } from "./primitives.web.ts";
 import { readPatch, type Side } from "./patch.ts";
 import { DiffStat, Facts } from "./people.tsx";
 import { type PullShown, ThreadCard, Words } from "./pull-talk.tsx";
@@ -75,7 +59,7 @@ export function CodeTab({ pull, doing, hub }: PullShown & { readonly hub: Hub })
 		) : (
 			<div className="flex flex-col items-start gap-2 p-4">
 				<ErrorLine text={files.error} />
-				<Button onClick={files.refresh} size="sm" variant="outline">
+				<Button onClick={files.refresh} size="small" variant="outline">
 					Try again
 				</Button>
 			</div>
@@ -85,16 +69,16 @@ export function CodeTab({ pull, doing, hub }: PullShown & { readonly hub: Hub })
 		<div className="pb-16" ref={root}>
 			<div className="sticky top-0 z-20 flex h-10 items-center gap-2 border-b border-border bg-background px-4 text-xs text-muted-foreground">
 				<Facts>
-					<Menu>
-						<DropdownMenuTrigger asChild>
-							<Button className="-ml-2" size="xs" variant="ghost">
+					<Menu.Root>
+						<Menu.Trigger asChild>
+							<Button className="-ml-2" size="tiny" variant="ghost">
 								<FileDiffIcon />
 								{pull.files} {pull.files === 1 ? "file" : "files"}
 							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="start" className="max-h-80 w-auto max-w-[min(32rem,calc(100vw-2rem))]">
+						</Menu.Trigger>
+						<Menu.Content data-ui="roam-git" align="start" className="max-h-80 w-auto max-w-[min(32rem,calc(100vw-2rem))]">
 							{shown.files.map((file) => (
-								<DropdownMenuItem
+								<Menu.Item
 									key={file.path}
 									onSelect={() =>
 										setTimeout(() =>
@@ -107,13 +91,13 @@ export function CodeTab({ pull, doing, hub }: PullShown & { readonly hub: Hub })
 									</span>
 									<DiffStat
 										additions={file.additions}
-										className="ml-auto text-xs"
+										className="ml-auto inline-flex items-baseline text-xs"
 										deletions={file.deletions}
 									/>
-								</DropdownMenuItem>
+								</Menu.Item>
 							))}
-						</DropdownMenuContent>
-					</Menu>
+						</Menu.Content>
+					</Menu.Root>
 					<DiffStat additions={pull.additions} deletions={pull.deletions} />
 					{ticked > 0 && <span className="tabular-nums">{ticked} viewed</span>}
 				</Facts>
@@ -122,7 +106,7 @@ export function CodeTab({ pull, doing, hub }: PullShown & { readonly hub: Hub })
 						aria-label={split ? "One column" : "Side by side"}
 						className="ml-auto"
 						onClick={() => setSplit(!split)}
-						size="icon-sm"
+						iconOnly size="small"
 						title={split ? "One column" : "Side by side"}
 						variant="ghost"
 					>
@@ -155,7 +139,7 @@ export function CodeTab({ pull, doing, hub }: PullShown & { readonly hub: Hub })
 			})}
 			{shown.more && (
 				<div className="p-4">
-					<Button disabled={files.reading} onClick={() => setPages(pages + 1)} size="sm" variant="outline">
+					<Button disabled={files.reading} onClick={() => setPages(pages + 1)} size="small" variant="outline">
 						Show more files
 					</Button>
 				</div>
@@ -245,7 +229,7 @@ function FileDiff({
 	);
 	const canNote = pull.state === "open" || pull.state === "draft";
 	return (
-		<Collapsible asChild onOpenChange={setOpen} open={open}>
+		<Collapsible.Root asChild onOpenChange={setOpen} open={open}>
 			<section aria-label={file.path} className="scroll-mt-10 border-b border-border" id={anchorOf(file.path)}>
 				<div
 					className={cn(
@@ -253,7 +237,7 @@ function FileDiff({
 						open && "border-b border-border",
 					)}
 				>
-					<CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-left">
+					<Collapsible.Trigger className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-left">
 						<ChevronRightIcon
 							aria-hidden
 							className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
@@ -271,7 +255,7 @@ function FileDiff({
 								role="img"
 							/>
 						)}
-					</CollapsibleTrigger>
+					</Collapsible.Trigger>
 					<DiffStat additions={file.additions} deletions={file.deletions} />
 					<label className="flex items-center gap-1.5 py-2 text-muted-foreground">
 						<Checkbox
@@ -284,7 +268,7 @@ function FileDiff({
 						Viewed
 					</label>
 				</div>
-				<CollapsibleContent>
+				<Collapsible.Content>
 					{file.previous !== undefined && (
 						<p className="px-4 py-2 text-xs text-muted-foreground">
 							Was <span className="font-mono wrap-anywhere">{file.previous}</span>
@@ -316,9 +300,9 @@ function FileDiff({
 							under={under}
 						/>
 					)}
-				</CollapsibleContent>
+				</Collapsible.Content>
 			</section>
-		</Collapsible>
+		</Collapsible.Root>
 	);
 }
 
@@ -334,7 +318,7 @@ function Waiting({ note, onDrop }: { readonly note: LineNote; readonly onDrop: (
 				aria-label="Discard this comment"
 				className="text-muted-foreground"
 				onClick={onDrop}
-				size="icon-sm"
+				iconOnly size="small"
 				variant="ghost"
 			>
 				<Trash2Icon />

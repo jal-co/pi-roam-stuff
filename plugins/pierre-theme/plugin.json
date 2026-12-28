@@ -5,5 +5,5 @@
 	"title": "Pierre Dark",
 	"description": "A near-black theme with electric blue and Geist, its own composer controls and model picker, and Share on the tab row.",
 	"icon": "ink_eraser",
-	"requires": ["jalco.kit"]
+	"requires": ["jalco.primitives"]
 }

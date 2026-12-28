@@ -7,27 +7,9 @@ import { ModelProvider, type ProviderRows } from "@earendil-works/pi-roam/v1/pro
 import { AddThing, plugin, slotOf, useHost, usePopup, ValueRow } from "@earendil-works/pi-roam/v1/web";
 import type { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
 import { type ComponentProps, type ReactNode, type Ref, useImperativeHandle, useMemo, useRef, useState } from "react";
-import {
-	Button,
-	ChevronDownIcon,
-	cn,
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-	DropdownMenuContent,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuTrigger,
-	Menu,
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-	Skeleton,
-	TriangleAlertIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ChevronDownIcon, TriangleAlertIcon } from "./drawn/icons.js";
+import { Button, Command, Menu, Popover, Skeleton } from "./primitives.web.ts";
 import { MakerLogo, shortName } from "./maker-logo.tsx";
 import { groupsOf, type Listed, searched, withRelay } from "./model-list.ts";
 import { pierrePlugin } from "./plugin.ts";
@@ -98,9 +80,9 @@ export function PierreModelPicker({ models, value, onChange, onNone, returnFocus
 	);
 }
 
-/** The kit's styles reach what is in here. */
+/** The layout classes reach what is in here. */
 function Shell({ children }: { readonly children: ReactNode }) {
-	return <span className="contents" data-ui="kit">{children}</span>;
+	return <span className="contents" data-ui="pierre">{children}</span>;
 }
 
 type Offered = { readonly providerName: string; readonly providerType: string; readonly model: ProviderRows["models"][number] };
@@ -132,7 +114,7 @@ function ModelName({ value, offered, variant }: { readonly value: ModelChoice | 
 /** A picker's button: quiet in the composer's row and in Settings, outlined in a form. */
 const look = (variant: Variant) =>
 	({
-		size: variant === "field" ? "default" : "sm",
+		size: variant === "field" ? "medium" : "small",
 		variant: variant === "field" ? "outline" : "ghost",
 		className: cn(
 			"min-w-0 shrink font-sans font-normal text-foreground",
@@ -194,14 +176,15 @@ function Models({
 	};
 	const name = value === null ? "Choose a model" : `Model: ${offeredBy(models, value)?.model.name ?? value.model}`;
 	return (
-		<Popover onOpenChange={change} open={open}>
-			<PopoverTrigger asChild>
+		<Popover.Root onOpenChange={change} open={open}>
+			<Popover.Trigger asChild>
 				<Button aria-label={name} data-providers-model-trigger="" data-providers-picker="pick" ref={trigger} title={variant === "ghost" ? name : undefined} {...look(variant)}>
 					{children}
-					<ChevronDownIcon className="size-3.5 text-muted-foreground" data-icon="inline-end" />
+					<ChevronDownIcon className="size-3.5 text-muted-foreground" />
 				</Button>
-			</PopoverTrigger>
-			<PopoverContent
+			</Popover.Trigger>
+			<Popover.Content
+				data-ui="pierre"
 				align={variant === "rows" ? "end" : "start"}
 				aria-label="Choose a model"
 				className="w-80 max-w-[calc(100vw-1.5rem)] gap-0 p-0 font-sans"
@@ -209,7 +192,7 @@ function Models({
 				data-providers-models=""
 				onOpenAutoFocus={(event: Event) => {
 					// The model in use, in the middle of the list (cmdk scrolls it just into view).
-					const picked = list.current?.querySelector<HTMLElement>("[data-checked=true]");
+					const picked = list.current?.querySelector<HTMLElement>("[data-checked]");
 					if (list.current && picked) list.current.scrollTop += picked.getBoundingClientRect().top - list.current.getBoundingClientRect().top - (list.current.clientHeight - picked.offsetHeight) / 2;
 					// A finger's keyboard stays down until the search is tapped.
 					if (!touched()) return;
@@ -229,7 +212,7 @@ function Models({
 									setOpen(false);
 									setAdding(true);
 								}}
-								size="sm"
+								size="small"
 								variant="outline"
 							>
 								Add a model provider
@@ -237,8 +220,8 @@ function Models({
 						)}
 					</div>
 				) : (
-					<Command className="bg-transparent" onValueChange={setAt} shouldFilter={false} value={at}>
-						<CommandInput
+					<Command.Root className="bg-transparent" onValueChange={setAt} shouldFilter={false} value={at}>
+						<Command.Input
 							data-providers-search=""
 							onValueChange={(next: string) => {
 								setQuery(next);
@@ -249,12 +232,12 @@ function Models({
 							placeholder="Search models"
 							value={query}
 						/>
-						<CommandList className="max-h-[min(22rem,var(--radix-popover-content-available-height,30rem)-4rem)] pt-1" ref={list}>
-							<CommandEmpty>No models match “{query}”.</CommandEmpty>
+						<Command.List className="max-h-[min(22rem,var(--available-height,30rem)-4rem)] pt-1" ref={list}>
+							<Command.Empty>No models match “{query}”.</Command.Empty>
 							{onNone === undefined || found ? null : (
-								<CommandGroup>
-									<CommandItem
-										data-checked={value === null}
+								<Command.Group>
+									<Command.Item
+										checked={value === null}
 										data-providers-no-model=""
 										onSelect={() => {
 											if (value !== null) onNone();
@@ -263,36 +246,36 @@ function Models({
 										value="none"
 									>
 										No model
-									</CommandItem>
-								</CommandGroup>
+									</Command.Item>
+								</Command.Group>
 							)}
 							{found ? (
-								<CommandGroup>
+								<Command.Group>
 									{found.map((each) => <ModelItem checked={each.key === current} key={each.key} listed={each} onPick={pick} provider />)}
-								</CommandGroup>
+								</Command.Group>
 							) : (
 								groups.map((group) => (
-									<CommandGroup heading={group.name} key={group.provider}>
+									<Command.Group heading={group.name} key={group.provider}>
 										{group.models.map((each) => <ModelItem checked={each.key === current} key={each.key} listed={each} onPick={pick} />)}
-									</CommandGroup>
+									</Command.Group>
 								))
 							)}
-						</CommandList>
-					</Command>
+						</Command.List>
+					</Command.Root>
 				)}
-			</PopoverContent>
+			</Popover.Content>
 			{adding && addProvidersAt !== undefined ? <AddThing kind={ModelProvider} onAdded={() => setAdding(false)} onClose={() => setAdding(false)} workspace={addProvidersAt} /> : null}
-		</Popover>
+		</Popover.Root>
 	);
 }
 
 function ModelItem({ listed, checked, provider = false, onPick }: { readonly listed: Listed; readonly checked: boolean; readonly provider?: boolean; readonly onPick: (listed: Listed) => void }) {
 	return (
-		<CommandItem className="pointer-coarse:min-h-11" data-checked={checked} data-providers-model={listed.model.model} onSelect={() => onPick(listed)} value={listed.key}>
+		<Command.Item className="pointer-coarse:min-h-11" checked={checked} data-providers-model={listed.model.model} onSelect={() => onPick(listed)} value={listed.key}>
 			<MakerLogo className="size-4 shrink-0 opacity-85" model={listed.model.name} provider={listed.providerName} providerType={listed.providerType} spaced />
 			<span className="truncate">{listed.model.name}</span>
 			{provider ? <span className="shrink-0 text-xs text-muted-foreground">{listed.providerName}</span> : null}
-		</CommandItem>
+		</Command.Item>
 	);
 }
 
@@ -301,15 +284,15 @@ function Levels({ value, variant, onChange, returnFocus }: { readonly value: Mod
 	const trigger = useRef<HTMLButtonElement>(null);
 	const name = `Thinking: ${LEVEL_WORDS[value.thinking]}`;
 	return (
-		<Menu modal={false}>
-			<DropdownMenuTrigger asChild>
+		<Menu.Root modal={false}>
+			<Menu.Trigger asChild>
 				<Button aria-label={name} data-providers-picker="pick" data-providers-thinking="" ref={trigger} title={variant === "ghost" ? name : undefined} {...look(variant)}>
 					<Level level={value.thinking} />
-					<ChevronDownIcon className="size-3.5 text-muted-foreground" data-icon="inline-end" />
+					<ChevronDownIcon className="size-3.5 text-muted-foreground" />
 				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align={variant === "rows" ? "end" : "start"} className="w-44 font-sans" data-providers-levels="" side={variant === "ghost" ? "top" : "bottom"} {...closing}>
-				<DropdownMenuRadioGroup
+			</Menu.Trigger>
+			<Menu.Content data-ui="pierre" align={variant === "rows" ? "end" : "start"} className="w-44 font-sans" data-providers-levels="" side={variant === "ghost" ? "top" : "bottom"} {...closing}>
+				<Menu.RadioGroup
 					onValueChange={(next: string) => {
 						const level = THINKING_LEVELS.find((each) => each === next);
 						if (level === undefined || level === value.thinking) return;
@@ -319,14 +302,14 @@ function Levels({ value, variant, onChange, returnFocus }: { readonly value: Mod
 					value={value.thinking}
 				>
 					{THINKING_LEVELS.map((level) => (
-						<DropdownMenuRadioItem className="pointer-coarse:min-h-11" data-providers-level={level} key={level} value={level}>
+						<Menu.RadioItem className="pointer-coarse:min-h-11" data-providers-level={level} key={level} value={level}>
 							<Bars level={level} />
 							{LEVEL_WORDS[level]}
-						</DropdownMenuRadioItem>
+						</Menu.RadioItem>
 					))}
-				</DropdownMenuRadioGroup>
-			</DropdownMenuContent>
-		</Menu>
+				</Menu.RadioGroup>
+			</Menu.Content>
+		</Menu.Root>
 	);
 }
 

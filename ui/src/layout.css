@@ -8,40 +8,70 @@
 @theme inline {
 	--font-sans: var(--semantic-font-family-ui);
 	--font-mono: var(--semantic-font-family-code);
-	--color-background: var(--semantic-color-background-surface);
-	--color-foreground: var(--semantic-color-text-primary);
-	--color-popover: color-mix(in srgb, var(--semantic-color-text-primary) 6%, var(--semantic-color-background-surface));
-	--color-popover-foreground: var(--semantic-color-text-primary);
-	--color-card: var(--color-popover);
-	--color-primary: var(--semantic-color-background-fill-primary);
-	--color-primary-foreground: var(--semantic-color-text-on-primary-fill);
-	--color-secondary: var(--semantic-color-background-fill-secondary-hover);
-	--color-secondary-foreground: var(--semantic-color-text-primary);
-	--color-muted: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
-	--color-muted-foreground: var(--semantic-color-text-secondary);
-	--color-accent: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
-	--color-accent-foreground: var(--semantic-color-text-primary);
-	--color-destructive: var(--semantic-color-text-negative);
-	--color-success: var(--semantic-color-text-positive);
-	--color-warning: var(--semantic-color-text-warning);
-	--color-info: var(--semantic-color-text-information);
-	--color-border: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
-	--color-input: color-mix(in srgb, var(--semantic-color-text-primary) 15%, transparent);
-	--color-ring: var(--semantic-color-focus-ring);
-	--color-sidebar-foreground: color-mix(in srgb, var(--semantic-color-text-primary) 72%, var(--semantic-color-background-canvas));
-	--color-sidebar-accent: color-mix(in srgb, var(--semantic-color-text-primary) 9%, var(--semantic-color-background-canvas));
-	--color-sidebar-accent-foreground: var(--semantic-color-text-primary);
-	--color-sidebar-border: var(--color-border);
-	--shadow-float: var(--semantic-shadow-popup);
-	--radius-sm: 6px;
-	--radius-md: 8px;
-	--radius-lg: 10px;
-	--radius-xl: 14px;
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--popover);
+	--color-card-foreground: var(--foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--muted);
+	--color-accent-foreground: var(--foreground);
+	--color-destructive: var(--destructive);
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-info: var(--info);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-sidebar: transparent;
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--foreground);
+	--color-sidebar-border: var(--border);
+	--color-sidebar-ring: var(--ring);
+	--shadow-float: var(--float);
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
 	--radius-4xl: 26px;
 }
 
-:where([data-ui="scope"], [data-ui="scope"] *):where(:not([data-ui="scope"] [data-ui]:not([data-ui="scope"]), [data-ui="scope"] [data-ui]:not([data-ui="scope"]) *, [data-primitive])) {
-	&, &::before, &::after { box-sizing: border-box; border: 0 solid color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent); }
+[data-ui="scope"] {
+	--radius: 0.625rem;
+	--background: var(--semantic-color-background-surface);
+	--foreground: var(--semantic-color-text-primary);
+	/* A step above the page it floats over. */
+	--popover: color-mix(in srgb, var(--semantic-color-text-primary) 6%, var(--semantic-color-background-surface));
+	--primary: var(--semantic-color-background-fill-primary);
+	--primary-foreground: var(--semantic-color-text-on-primary-fill);
+	--secondary: var(--semantic-color-background-fill-secondary-hover);
+	--muted: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
+	--muted-foreground: var(--semantic-color-text-secondary);
+	--destructive: var(--semantic-color-text-negative);
+	--success: var(--semantic-color-text-positive);
+	--warning: var(--semantic-color-text-warning);
+	--info: var(--semantic-color-text-information);
+	/* What floats: a ring in place of a border, and depth under it. On dark the ring does the work; the shadow only
+	   quiets the text the thing covers. */
+	--float: 0 0 0 1px rgb(0 0 0 / 0.07), 0 2px 6px -2px rgb(0 0 0 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.18);
+	--border: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+	--input: color-mix(in srgb, var(--semantic-color-text-primary) 15%, transparent);
+	--ring: var(--semantic-color-focus-ring);
+	--sidebar-foreground: color-mix(in srgb, var(--semantic-color-text-primary) 72%, var(--semantic-color-background-canvas));
+	--sidebar-accent: color-mix(in srgb, var(--semantic-color-text-primary) 9%, var(--semantic-color-background-canvas));
+
+	:root[data-color-scheme="dark"] & { --float: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px -12px rgb(0 0 0 / 0.7); }
+}
+
+:where(.own-reach:not([data-primitive])) {
+	&, &::before, &::after { box-sizing: border-box; border: 0 solid var(--border); }
 	:where(&:not([data-ui])) { margin: 0; padding: 0; }
 	:where(&:is(a)) { color: inherit; text-decoration: inherit; }
 	:where(&:is(button, input, textarea)) { background: transparent; color: inherit; font: inherit; letter-spacing: inherit; border-radius: 0; }

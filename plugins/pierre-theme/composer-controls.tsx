@@ -1,24 +1,13 @@
-// The composer's +, chat mode, Send and Stop, drawn with the kit. Pi Roam draws its own in the same row, with nothing to
+// The composer's +, chat mode, Send and Stop, drawn with Primitives. Pi Roam draws its own in the same row, with nothing to
 // replace them by: these stand in the row's slot for plugins and press Pi's, which the theme hides while these are there
 // (`composer.ts`). So files, queueing, chat mode and refusals stay Pi's, and Pi's own buttons show if this doesn't load.
 import { Composer } from "@earendil-works/elanor-react";
 import { type Command, useKeyMatch, usePopup } from "@earendil-works/pi-roam/v1/web";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type PointerEvent, type ReactNode, type RefObject, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import {
-	ArrowUpIcon,
-	Button,
-	cn,
-	CornerDownLeftIcon,
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuShortcut,
-	DropdownMenuTrigger,
-	MessagesSquareIcon,
-	PlusIcon,
-	SquareIcon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ArrowUpIcon, CornerDownLeftIcon, MessagesSquareIcon, PlusIcon, SquareIcon } from "./drawn/icons.js";
+import { Button, Menu } from "./primitives.web.ts";
 import { onScreenKeyboard, returnSends, watchKeyboard } from "./return-key.ts";
 
 /** Pi's own controls, by their marks. */
@@ -76,7 +65,7 @@ export function ComposerControls({ insert }: Pick<ComposerButtonProps, "insert">
 	const chat = has.find((each) => each.startsWith("chat-"));
 	const chatOn = chat === "chat-on";
 	return (
-		<span className="contents" data-ui="kit" ref={root}>
+		<span className="contents" data-ui="pierre" ref={root}>
 			<span className="flex items-center gap-1 font-sans" data-jalco-controls="">
 				{has.includes("line") ? (
 					<Round label="New line" onClick={() => insert("\n")}>
@@ -110,7 +99,7 @@ const ROUND = "relative size-8 min-h-8! min-w-8! rounded-full after:absolute aft
 
 function Round({ label, pressed, active = false, onClick, children }: { readonly label: string; readonly pressed?: boolean; readonly active?: boolean; readonly onClick: () => void; readonly children: ReactNode }) {
 	return (
-		<Button aria-label={label} aria-pressed={pressed} className={cn(ROUND, active && "bg-muted")} onClick={onClick} size="icon" title={label} variant="ghost">
+		<Button aria-label={label} aria-pressed={pressed} className={cn(ROUND, active && "bg-muted")} onClick={onClick} iconOnly title={label} variant="ghost">
 			{children}
 		</Button>
 	);
@@ -143,12 +132,12 @@ function SendOrStop({
 	const open = () => ready && stop === undefined && (queue !== undefined || chat !== undefined) && setMenu(true);
 	const label = stop ? "Stop" : "Send";
 	return (
-		<DropdownMenu modal={false} onOpenChange={setMenu} open={menu}>
+		<Menu.Root modal={false} onOpenChange={setMenu} open={menu}>
 			<span className="relative flex">
 				{/* Where the menu stands: Send opens it by a right click or a long press alone. */}
-				<DropdownMenuTrigger asChild>
+				<Menu.Trigger asChild>
 					<span aria-hidden className="pointer-events-none absolute inset-0" tabIndex={-1} />
-				</DropdownMenuTrigger>
+				</Menu.Trigger>
 				<Button
 					aria-label={label}
 					className={cn(ROUND, "disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100", stop && "bg-foreground text-background hover:bg-foreground/85")}
@@ -173,13 +162,14 @@ function SendOrStop({
 						}, HOLD);
 					}}
 					onPointerUp={() => clearTimeout(timer.current)}
-					size="icon"
+					iconOnly
 					title={label}
 				>
 					{stop ? <SquareIcon className="size-3 fill-current" /> : <ArrowUpIcon className="size-4.5" />}
 				</Button>
 			</span>
-			<DropdownMenuContent
+			<Menu.Content
+				data-ui="pierre"
 				align="end"
 				className="w-52 font-sans"
 				onCloseAutoFocus={(event: Event) => {
@@ -189,15 +179,15 @@ function SendOrStop({
 				side="top"
 				sideOffset={8}
 			>
-				<DropdownMenuItem onSelect={send}>Send now</DropdownMenuItem>
-				{queue ? <DropdownMenuItem onSelect={queue.press}>Send when it's done<Keys of={queue.label} /></DropdownMenuItem> : null}
-				{chat !== undefined && other ? <DropdownMenuItem onSelect={other.press}>{chat ? "Send to Pi" : "Send to people"}<Keys of={other.label} /></DropdownMenuItem> : null}
-			</DropdownMenuContent>
-		</DropdownMenu>
+				<Menu.Item onSelect={send}>Send now</Menu.Item>
+				{queue ? <Menu.Item onSelect={queue.press}>Send when it's done<Keys of={queue.label} /></Menu.Item> : null}
+				{chat !== undefined && other ? <Menu.Item onSelect={other.press}>{chat ? "Send to Pi" : "Send to people"}<Keys of={other.label} /></Menu.Item> : null}
+			</Menu.Content>
+		</Menu.Root>
 	);
 }
 
-const Keys = ({ of }: { readonly of: string }) => <DropdownMenuShortcut className="tracking-normal pointer-coarse:hidden">{of}</DropdownMenuShortcut>;
+const Keys = ({ of }: { readonly of: string }) => <Menu.Shortcut className="tracking-normal pointer-coarse:hidden">{of}</Menu.Shortcut>;
 
 const MODIFIERS = [
 	["altKey", "⌥"],

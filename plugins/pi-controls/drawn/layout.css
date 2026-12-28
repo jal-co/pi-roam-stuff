@@ -1,0 +1,453 @@
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer properties;
+[data-ui="controls"] {
+  --spacing: 0.25rem;
+  --container-md: 28rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+}
+@property --scroll-fade-t {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-b {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-s {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-e {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-mask {
+  syntax: "*";
+  inherits: false;
+}
+@property --shimmer-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 20deg;
+}
+@property --shimmer-image {
+  syntax: "*";
+  inherits: false;
+}
+@property --shimmer-text-fill {
+  syntax: "*";
+  inherits: false;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+@property --tw-animation-delay {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0s;
+}
+@property --tw-animation-direction {
+  syntax: "*";
+  inherits: false;
+  initial-value: normal;
+}
+@property --tw-animation-duration {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-animation-fill-mode {
+  syntax: "*";
+  inherits: false;
+  initial-value: none;
+}
+@property --tw-animation-iteration-count {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-enter-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-enter-opacity {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-enter-rotate {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --tw-enter-scale {
+  syntax: "<number>|<percentage>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-enter-translate-x {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-enter-translate-y {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-exit-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-exit-opacity {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-exit-rotate {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --tw-exit-scale {
+  syntax: "<number>|<percentage>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-exit-translate-x {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-exit-translate-y {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0;
+}
+[data-ui="controls"] {
+  --radius: 0.625rem;
+  --background: var(--semantic-color-background-surface);
+  --foreground: var(--semantic-color-text-primary);
+  --popover: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --popover: color-mix(in srgb, var(--semantic-color-text-primary) 6%, var(--semantic-color-background-surface));
+  }
+  --primary: var(--semantic-color-background-fill-primary);
+  --primary-foreground: var(--semantic-color-text-on-primary-fill);
+  --secondary: var(--semantic-color-background-fill-secondary-hover);
+  --muted: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --muted: color-mix(in srgb, var(--semantic-color-text-primary) 8%, var(--semantic-color-background-surface));
+  }
+  --muted-foreground: var(--semantic-color-text-secondary);
+  --destructive: var(--semantic-color-text-negative);
+  --success: var(--semantic-color-text-positive);
+  --warning: var(--semantic-color-text-warning);
+  --info: var(--semantic-color-text-information);
+  --float: 0 0 0 1px rgb(0 0 0 / 0.07), 0 2px 6px -2px rgb(0 0 0 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.18);
+  --border: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --border: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+  }
+  --input: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --input: color-mix(in srgb, var(--semantic-color-text-primary) 15%, transparent);
+  }
+  --ring: var(--semantic-color-focus-ring);
+  --sidebar-foreground: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --sidebar-foreground: color-mix(in srgb, var(--semantic-color-text-primary) 72%, var(--semantic-color-background-canvas));
+  }
+  --sidebar-accent: var(--semantic-color-text-primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --sidebar-accent: color-mix(in srgb, var(--semantic-color-text-primary) 9%, var(--semantic-color-background-canvas));
+  }
+  :root[data-color-scheme="dark"] & {
+    --float: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  }
+}
+:is(:where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive]))), :where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive]))::before, :where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive]))::after {
+  box-sizing: border-box;
+  border: 0 solid var(--border);
+}
+:where(:where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive])):not([data-ui])) {
+  margin: 0;
+  padding: 0;
+}
+:where(:where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive])):is(a)) {
+  color: inherit;
+  text-decoration: inherit;
+}
+:where(:where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive])):is(button, input, textarea)) {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  border-radius: 0;
+}
+:where(:where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive])):is(ul, ol)) {
+  list-style: none;
+}
+:where(:where(:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))):not([data-primitive])):is(button)) {
+  cursor: pointer;
+}
+:is([data-ui="controls"], [data-ui="controls"] *):where(:not(:is([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])), [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) *):not([data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"], [data-ui="controls"] :is([data-ui]:not([data-ui="controls"]), [data-guest-of="controls"] > :not([data-ui="controls"])) [data-ui="controls"] *))) {
+  &.relative {
+    position: relative;
+  }
+  &.z-1 {
+    z-index: 1;
+  }
+  &.contents {
+    display: contents;
+  }
+  &.flex {
+    display: flex;
+  }
+  &.size-4 {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  &.w-auto {
+    width: auto;
+  }
+  &.max-w-72 {
+    max-width: calc(var(--spacing) * 72);
+  }
+  &.max-w-80 {
+    max-width: calc(var(--spacing) * 80);
+  }
+  &.min-w-0 {
+    min-width: 0px;
+  }
+  &.min-w-40 {
+    min-width: calc(var(--spacing) * 40);
+  }
+  &.flex-1 {
+    flex: 1;
+  }
+  &.shrink-0 {
+    flex-shrink: 0;
+  }
+  &.cursor-pointer {
+    cursor: pointer;
+  }
+  &.items-center {
+    align-items: center;
+  }
+  &.gap-1 {
+    gap: var(--spacing);
+  }
+  &.gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+  &.truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &.p-1 {
+    padding: var(--spacing);
+  }
+  &.py-1 {
+    padding-block: var(--spacing);
+  }
+  &.font-sans {
+    font-family: var(--semantic-font-family-ui);
+  }
+  &.text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  &.wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+  &.text-muted-foreground {
+    color: var(--muted-foreground);
+  }
+  &.opacity-50 {
+    opacity: 50%;
+  }
+  &.outline-none {
+    --tw-outline-style: none;
+    outline-style: none;
+  }
+  &.select-text {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  &.running {
+    animation-play-state: running;
+  }
+  &.after\:absolute::after {
+    content: var(--tw-content);
+    position: absolute;
+  }
+  &.after\:inset-0::after {
+    content: var(--tw-content);
+    inset: 0px;
+  }
+  &.after\:rounded-md::after {
+    content: var(--tw-content);
+    border-radius: calc(var(--radius) - 2px);
+  }
+  &.after\:content-\[\'\'\]::after {
+    --tw-content: '';
+    content: var(--tw-content);
+  }
+  @media (hover: hover) {
+    &.hover\:text-foreground:hover {
+      color: var(--foreground);
+    }
+  }
+  &.focus-visible\:after\:ring-3:focus-visible::after {
+    content: var(--tw-content);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  &.focus-visible\:after\:ring-ring\/50:focus-visible::after {
+    content: var(--tw-content);
+    --tw-ring-color: var(--ring);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+  &.focus-visible\:after\:ring-inset:focus-visible::after {
+    content: var(--tw-content);
+    --tw-ring-inset: inset;
+  }
+  &.disabled\:opacity-50:disabled {
+    opacity: 50%;
+  }
+  @media (width >= 40rem) {
+    &.sm\:max-w-md {
+      max-width: var(--container-md);
+    }
+  }
+}
+@property --tw-content {
+  syntax: "*";
+  initial-value: "";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    [data-ui="controls"] {
+      --shimmer-angle: 20deg;
+    }
+    *, ::before, ::after, ::backdrop {
+      --scroll-fade-t: 0px;
+      --scroll-fade-b: 0px;
+      --scroll-fade-s: 0px;
+      --scroll-fade-e: 0px;
+      --scroll-fade-mask: initial;
+      --shimmer-image: initial;
+      --shimmer-text-fill: initial;
+      --tw-animation-delay: 0s;
+      --tw-animation-direction: normal;
+      --tw-animation-duration: initial;
+      --tw-animation-fill-mode: none;
+      --tw-animation-iteration-count: 1;
+      --tw-enter-blur: initial;
+      --tw-enter-opacity: 1;
+      --tw-enter-rotate: 0deg;
+      --tw-enter-scale: 1;
+      --tw-enter-translate-x: 0;
+      --tw-enter-translate-y: 0;
+      --tw-exit-blur: initial;
+      --tw-exit-opacity: 1;
+      --tw-exit-rotate: 0deg;
+      --tw-exit-scale: 1;
+      --tw-exit-translate-x: 0;
+      --tw-exit-translate-y: 0;
+      --tw-content: "";
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+    }
+  }
+}

@@ -9,7 +9,7 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, ids, openPage, owner, TEST_MODEL_PROVIDER, testModelProvider } from "@earendil-works/pi-roam/v1/testing";
 
 it("closes a dialog on Back and follows a row's menu in place", { skip: BROWSER_SKIP, timeout: 90_000 }, async () => {
-	const page = await openPage({ plugins: [fileURLToPath(new URL("../../kit/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP }, context);
+	const page = await openPage({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP }, context);
 	const { server, browser, as } = page;
 	try {
 		const by = { kind: "person", person: as.person } as const;
@@ -22,7 +22,7 @@ it("closes a dialog on Back and follows a row's menu in place", { skip: BROWSER_
 		const link = `[...document.querySelectorAll("[data-coding-rail] a")].find((each) => each.textContent.startsWith("Board"))`;
 		await browser.wait(`${link} !== undefined`);
 		await browser.evaluate(`${link}.click()`);
-		const button = (words: string) => `[...document.querySelectorAll("[data-ui=kit] button")].find((each) => each.textContent.startsWith("${words}"))`;
+		const button = (words: string) => `[...document.querySelectorAll("[data-ui=command] button")].find((each) => each.textContent.startsWith("${words}"))`;
 		const dialog = (title: string) => `document.querySelector("[role=dialog]")?.textContent.startsWith("${title}") === true`;
 		await browser.wait(`${button("New task")}?.disabled === false`);
 		const board = (await browser.evaluate("location.pathname")) as string;
@@ -44,9 +44,9 @@ it("closes a dialog on Back and follows a row's menu in place", { skip: BROWSER_
 		await browser.wait(`document.querySelector("[role=dialog]") === null`);
 		assert.equal(await browser.evaluate("location.pathname"), board);
 
-		const tab = `[...document.querySelectorAll("[data-ui=kit] [role=tab]")].find((each) => each.textContent.startsWith("Tasks"))`;
+		const tab = `[...document.querySelectorAll("[data-ui=command] [role=tab]")].find((each) => each.textContent.startsWith("Tasks"))`;
 		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
-		const more = `document.querySelector("[data-ui=kit] [aria-label='More for Fix the login']")`;
+		const more = `document.querySelector("[data-ui=command] [aria-label='More for Fix the login']")`;
 		await browser.wait(`${more} !== null`);
 		await browser.evaluate(`window.sameDocument = true; ${more}.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, pointerType: "mouse" }))`);
 		await browser.wait(`document.querySelector("[role=menuitem]") !== null`);

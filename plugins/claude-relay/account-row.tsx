@@ -1,15 +1,7 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import {
-	ArrowDownIcon,
-	ArrowUpIcon,
-	Button,
-	cn,
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemTitle,
-	Trash2Icon,
-} from "./kit/kit.js";
+import { cn } from "./cn.ts";
+import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "./drawn/icons.js";
+import { Button, Item } from "./primitives.web.ts";
 import { messages } from "./messages.ts";
 import { type Account, type Standing, standing } from "./standing.ts";
 
@@ -42,22 +34,22 @@ export function AccountRow({
 	const { t } = useMessages(messages);
 	const stands = active ? "active" : standing(account, now);
 	return (
-		<Item data-relay-account={account.account} data-standing={stands} role="listitem" size="sm" variant="outline">
-			<ItemContent className="min-w-0 basis-40">
-				<ItemTitle className="break-words">{name}</ItemTitle>
+		<Item.Root data-relay-account={account.account} data-standing={stands} role="listitem" variant="outline">
+			<Item.Content className="min-w-0 basis-40">
+				<Item.Title className="break-words">{name}</Item.Title>
 				<p className={cn("text-sm text-muted-foreground", TONE[stands])}>
 					{stands === "limited"
 						? t("limited", account.exhaustedUntil)
 						: t(stands === "notSubscription" ? "badKind" : stands)}
 				</p>
-			</ItemContent>
-			<ItemActions className="gap-1">
+			</Item.Content>
+			<Item.Actions className="gap-1">
 				<Button
 					aria-disabled={!up}
 					className="aria-disabled:opacity-40"
 					aria-label={t("up", name)}
 					onClick={up}
-					size="icon-sm"
+					iconOnly size="small"
 					variant="ghost"
 				>
 					<ArrowUpIcon />
@@ -67,15 +59,15 @@ export function AccountRow({
 					className="aria-disabled:opacity-40"
 					aria-label={t("down", name)}
 					onClick={down}
-					size="icon-sm"
+					iconOnly size="small"
 					variant="ghost"
 				>
 					<ArrowDownIcon />
 				</Button>
-				<Button aria-label={t("remove", name)} onClick={remove} size="icon-sm" variant="ghost">
+				<Button aria-label={t("remove", name)} onClick={remove} iconOnly size="small" variant="ghost">
 					<Trash2Icon />
 				</Button>
-			</ItemActions>
-		</Item>
+			</Item.Actions>
+		</Item.Root>
 	);
 }

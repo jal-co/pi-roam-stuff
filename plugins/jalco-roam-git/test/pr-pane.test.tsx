@@ -2,7 +2,7 @@
 // `PullRequest` that answers as the test says. It draws the pull request (state, branches, checks failing first with
 // their total, reviews, unresolved threads), reads again on Refresh, and shows each empty state in its own words.
 
-// roam-test: plugins ../kit
+// roam-test: plugins ../primitives
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { allow, constant } from "@earendil-works/pi-roam/v1";
@@ -10,7 +10,7 @@ import type { Location } from "@earendil-works/pi-roam/v1/harness";
 import { DESKTOP, ids, PHONE, type Viewport } from "@earendil-works/pi-roam/v1/testing";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { waitFor } from "@testing-library/dom";
-import kitWeb from "../../kit/web.tsx";
+import primitivesWeb from "../../primitives/web.tsx";
 import { type PrRead, PullRequest, type PullRequestInfo, type Watch, type WatchAnswer } from "../contract.ts";
 import { detailsOf, pullRequestOf } from "../gh-parse.ts";
 import { PullRequestAt } from "../pr-pane.tsx";
@@ -58,7 +58,7 @@ async function open(answer: () => PrRead, viewport: Viewport = DESKTOP, watches:
 	let reads = 0;
 	const listed = settable<{ rows: Watch[]; moreAfter: boolean }>({ rows: [...watches], moreAfter: false });
 	const watching: Watching = { asked: [], refuse: null };
-	const page = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }], viewport });
+	const page = await componentPage({ facets: [{ name: "jalco.primitives", facet: primitivesWeb }], viewport });
 	await standInFor(page, [PullRequest], (host) =>
 		host.serve(
 			PullRequest,
