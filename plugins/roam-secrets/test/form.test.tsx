@@ -2,42 +2,46 @@
 // choices (default this conversation and once used), and Save calling SecretAnswer.submit with the typed value and
 // choices; Decline calls the request's decline. In its compact card form the full dialog opens as it mounts.
 
+// roam-test: plugins ../kit
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
-import { allow, constant, BACKGROUND_CONTEXT as context, type Static } from "@earendil-works/pi-roam/v1";
+import { it } from "node:test";
+import { allow, constant, type Static } from "@earendil-works/pi-roam/v1";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
-import { type PageStandIns, pageStandIns, type StandIn } from "@earendil-works/pi-roam/v1/testing/page";
+import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import type { RequestFormProps } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { SecretAnswer, type SecretAsk } from "../contract.ts";
 import { SecretForm } from "../web.tsx";
 import kitWeb from "../../kit/web.tsx";
+import { standInFor } from "./stand-ins.ts";
 
 const WORKSPACE = ids.workspace("w1");
 const REQUEST = "req-1" as RequestFormProps<never, never>["request"];
 
 type Props = RequestFormProps<Static<typeof SecretAsk.input>, Static<typeof SecretAsk.answer>>;
 
-let page: PageStandIns;
-let submitted: unknown[];
-let declined: boolean;
-let answered: unknown[];
+const submitted: unknown[] = [];
+const answered: unknown[] = [];
+let declined = false;
 
 /** The server's stand-in for `SecretAnswer`: records each submit. */
-const answerStandIn: StandIn = {
-	serve: (host) => {
+/** The page, whose `SecretAnswer` only writes down what it is told. */
+async function opened() {
+	const page = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	await standInFor(page, [SecretAnswer], (host) =>
 		host.serve(
 			SecretAnswer,
-			(_params, _principal, _admitted) => ({
-				submit: async (args: unknown) => {
+			() => ({
+				submit: async (args) => {
 					submitted.push(args);
 					return null;
 				},
 			}),
 			{ admit: () => constant(allow({})) },
-		);
-	},
-};
+		),
+	);
+	return page;
+}
 
 function props(overrides: Partial<Props> = {}): Props {
 	return {
@@ -68,15 +72,8 @@ function props(overrides: Partial<Props> = {}): Props {
 	};
 }
 
-beforeEach(async () => {
-	submitted = [];
-	answered = [];
-	declined = false;
-	page = await pageStandIns({ facets: [{ name: "jalco.kit", facet: kitWeb }], serve: [answerStandIn] }, context);
-});
-afterEach(() => page.close(context));
-
 it("submits the typed value with the chosen scope and lifetime, never calling the request's own answer", async () => {
+	const page = await opened();
 	page.render(<SecretForm {...props()} />);
 	const value = (await page.screen.findByLabelText("Secret value")) as HTMLInputElement;
 	assert.equal(value.type, "password");
@@ -101,6 +98,7 @@ it("submits the typed value with the chosen scope and lifetime, never calling th
 });
 
 it("defaults to this conversation and once used, and declines on Decline", async () => {
+	const page = await opened();
 	page.render(<SecretForm {...props()} />);
 	await page.screen.findByLabelText("Secret value");
 	const checked = [...document.querySelectorAll('[role="radio"][aria-checked="true"]')].map(
@@ -112,18 +110,19 @@ it("defaults to this conversation and once used, and declines on Decline", async
 });
 
 it("opens its full dialog from the compact card", async () => {
-	let opened = 0;
+	const page = await opened();
+	let sheets = 0;
 	page.render(
 		<SecretForm
 			{...props({
 				compact: true,
 				openSheet: () => {
-					opened += 1;
+					sheets += 1;
 				},
 			})}
 		/>,
 	);
 	await page.screen.findByRole("button", { name: "Enter secret…" });
-	await waitFor(() => assert.ok(opened >= 1));
+	await waitFor(() => assert.ok(sheets >= 1));
 	assert.equal(page.screen.queryByLabelText("Secret value"), null, "no fields in the compact card");
 });

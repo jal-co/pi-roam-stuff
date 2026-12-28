@@ -16,6 +16,7 @@ const COPIES = {
 	"test/tabs.tsx": ["office", "powertoys"],
 	"test/stage.ts": ["powertoys", "systemmap"],
 	"test/close-request.tsx": ["powertoys"],
+	"test/stand-ins.ts": ["jalco-roam-git", "office", "powertoys", "roam-secrets", "subscriptions"],
 };
 
 const check = process.argv.includes("--check");

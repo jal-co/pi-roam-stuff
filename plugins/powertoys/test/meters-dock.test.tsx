@@ -1,47 +1,24 @@
+// roam-test: plugins ../kit
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
-import { allow, constant, BACKGROUND_CONTEXT as context, deny } from "@earendil-works/pi-roam/v1";
-import { PiKeys } from "@earendil-works/pi-roam/v1/commands";
-import { ControlPlugins } from "@earendil-works/pi-roam/v1/control";
-import { ids } from "@earendil-works/pi-roam/v1/testing";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { it } from "node:test";
+import { allow, constant } from "@earendil-works/pi-roam/v1";
+import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { MeModalRoute } from "@earendil-works/pi-roam/v1/web/chrome";
 import { openModalRoute, PageRoot } from "@earendil-works/pi-roam/v1/web/kit";
 import { waitFor } from "@testing-library/dom";
 import { createPortal } from "react-dom";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-	PowertoysSystemMetrics,
-	PowertoysTerminalUpload,
-	SystemMetersPreference,
-	type SystemMetricsSnapshot,
-} from "../contract.ts";
+import { PowertoysSystemMetrics, SystemMetersPreference, type SystemMetricsSnapshot } from "../contract.ts";
 import { SystemMetersPopoverContent } from "../meters-dock.tsx";
 import { useRailSlots } from "../rail-slot.ts";
-import powertoysWeb from "../web.tsx";
 import kitWeb from "../../kit/web.tsx";
-
-const pi = ids.workspace("pi");
+import { prefer, standInFor } from "./stand-ins.ts";
 
 function Root() {
 	const Page = useRegistry(PageRoot);
 	return Page === undefined ? null : <Page />;
 }
-
-let page: PageStandIns | undefined;
-
-beforeEach(() => {
-	page = undefined;
-	window.localStorage.clear();
-});
-
-afterEach(async () => {
-	if (page !== undefined) {
-		await page.close(context);
-		page = undefined;
-	}
-});
 
 async function startPage() {
 	const fakeSnapshot: SystemMetricsSnapshot = {
@@ -195,64 +172,17 @@ async function startPage() {
 		],
 	};
 
-	const ownerPerson = ids.person("owner");
-	page = await pageStandIns(
-		{
-			as: { person: ownerPerson, name: "Alex", owner: true },
-			tree: {
-				workspace: pi,
-				kind: ids.kind("pi.things.pi"),
-				name: "Root",
-			},
-			preferences: [[SystemMetersPreference, true]],
-			serve: [
-				{
-					serve: (host) => {
-						host.serve(PiKeys, () => ({ keys: constant({}), admin: constant({}) }), {
-							admit: (_params, principal) =>
-								constant(
-									principal.kind === "person" ? allow({ person: principal.person }) : deny("Signed out"),
-								),
-						});
-						host.serve(
-							ControlPlugins,
-							() => {
-								throw new Error("Plugin management is outside this fixture");
-							},
-							{ admit: () => constant(deny("Plugin management is outside this fixture")) },
-						);
-						host.serve(
-							PowertoysTerminalUpload,
-							() => {
-								throw new Error("Terminal upload is outside this fixture");
-							},
-							{ admit: () => constant(deny("Terminal upload is outside this fixture")) },
-						);
-						host.serve(
-							PowertoysSystemMetrics,
-							() => ({
-								read: async () => fakeSnapshot,
-							}),
-							{ admit: () => constant(allow({})) },
-						);
-					},
-				},
-			],
-			builtIns: [
-				"things",
-				"chrome",
-				"commands",
-				"preferences",
-				"sessions",
-				"transcript",
-				"mentions",
-				"layout",
-				"coding",
-			],
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.powertoys", facet: powertoysWeb }],
-			address: "/",
-		},
-		context,
+	const page = await componentPage({
+		as: "owner",
+		// Without the welcome of a new Pi, which would cover the page.
+		builtIns: ["things", "chrome", "commands", "preferences", "sessions", "transcript", "mentions", "layout", "coding"],
+		facets: [{ name: "jalco.kit", facet: kitWeb }],
+	});
+	await prefer(page, SystemMetersPreference, true);
+	await standInFor(page, [PowertoysSystemMetrics], (host) =>
+		host.serve(PowertoysSystemMetrics, () => ({ read: async () => fakeSnapshot }), {
+			admit: () => constant(allow({})),
+		}),
 	);
 	page.render(<Root />);
 	return { activePage: page, fakeSnapshot };
@@ -346,18 +276,18 @@ it("docks System resource meters on their own, renders I/O and runtime details, 
 	assert.match(bunHtml, /JSC, mimalloc 3\.6/);
 	assert.match(bunHtml, /48,250 objs, 64M committed/);
 
-	openModalRoute(MeModalRoute, ["powertoys"]);
+	openModalRoute(MeModalRoute, ["preferences"]);
 	await activePage.user.click(await waitFor(metersPreference));
 	await waitFor(() => {
 		assert.ok(document.querySelector(METERS_SLOT) === null);
 		assert.ok(document.querySelector(DOCK) === null, "the last owner removes the empty dock");
 	});
-	assert.deepEqual(activePage.errors, []);
 });
 
 // A fresh module instance stands in for the copy compiled into a separate plugin web bundle.
+// SAFETY: the query only makes the module load again.
 const { useRailSlots: useIndependentSlots } = (await import(
-	new URL("../rail-slot.ts?independent", import.meta.url).href
+	"../rail-slot.ts?independent" as string
 )) as typeof import("../rail-slot.ts");
 const SUB_NAME = "subscriptions";
 const METERS_NAME = "powertoys-meters";
@@ -399,12 +329,10 @@ for (const [first, second] of [
 	[METERS_NAME, SUB_NAME],
 ] as const) {
 	it(`mounts and releases ${first} before ${second} across separate bundles and rails`, async () => {
-		page = await pageStandIns({ facets: [{ name: "jalco.kit", facet: kitWeb }] }, context);
-		const activePage = page;
+		const activePage = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
 		const sidebar = addRail("data-coding-sidebar");
 		const drawer = addRail("data-coding-drawer-kept");
-		const draw = (...names: SlotName[]) =>
-			activePage.render(names.map((name) => <SlotProbe key={name} name={name} />));
+		const draw = (...names: SlotName[]) => activePage.render(names.map((name) => <SlotProbe key={name} name={name} />));
 
 		draw(first);
 		const initial = await waitFor(() => {
@@ -458,13 +386,11 @@ for (const [first, second] of [
 		await waitFor(() => expectDock(drawer.host, []));
 		draw();
 		await waitFor(() => expectDock(sidebar.host, []));
-		assert.deepEqual(activePage.errors, []);
 	});
 }
 
 it("does not borrow a live name or let a stale observer recreate its slot after cleanup", async () => {
-	page = await pageStandIns({ facets: [{ name: "jalco.kit", facet: kitWeb }] }, context);
-	const activePage = page;
+	const activePage = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
 	const { host } = addRail("data-coding-sidebar");
 	const observers: { deliver: () => void; disconnected: boolean }[] = [];
 	const Original = window.MutationObserver;
@@ -517,7 +443,6 @@ it("does not borrow a live name or let a stale observer recreate its slot after 
 		assert.ok(observers.every((entry) => entry.disconnected));
 		for (const entry of observers) entry.deliver();
 		expectDock(host, []);
-		assert.deepEqual(activePage.errors, []);
 	} finally {
 		window.MutationObserver = Original;
 	}

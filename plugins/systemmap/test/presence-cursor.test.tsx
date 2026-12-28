@@ -1,5 +1,7 @@
+// roam-test: plugins ../kit
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import "@earendil-works/pi-roam/v1/testing/component";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
 	createCursorMemory,
@@ -12,9 +14,7 @@ import { cursorColor, PresenceCursor } from "../presence-cursor.tsx";
 
 test("presence cursor uses sender colours, escapes names and clips to the view", () => {
 	const render = (x: number) =>
-		renderToStaticMarkup(
-			<PresenceCursor identity="a" name="<Pi>" x={x} y={42} bounds={{ width: 300, height: 180 }} />,
-		);
+		renderToStaticMarkup(<PresenceCursor identity="a" name="<Pi>" x={x} y={42} bounds={{ width: 300, height: 180 }} />);
 	assert.equal(cursorColor("a"), "var(--semantic-color-text-message-sender-2)");
 	assert.match(render(288), /data-left="true"/);
 	assert.match(render(24), /aria-hidden="true"/);

@@ -46,6 +46,11 @@ node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts
 Set `COMMAND_LINEAR_CONFIG=/nonexistent` so no test reads a real Linear account; browser tests also need
 `PI_ROAM_BROWSER_TESTS=1` and `CHROMIUM_BIN`. After an apply, check that each plugin says `loaded`, and look at the page.
 
+Component tests (`test/*.test.tsx`) run in a browser with the same command and `CHROMIUM_BIN`, and need
+`@testing-library/dom` beside the packages: install Pi Roam's version and it in a scratch folder and link that. A plugin
+drawn with the kit starts the file with `// roam-test: plugins ../kit`. What a real server can't be made to answer is served
+with `shared/test/stand-ins.ts`.
+
 The tests run without checking types, so check those too before every commit and push: `tsc -p .` in the plugin, with Pi
 Roam's `tsconfig.plugin.json`. It must print nothing. An error that was on main already gets fixed or reported, never
 filtered out.

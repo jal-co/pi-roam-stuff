@@ -1,22 +1,15 @@
+// roam-test: plugins ../kit
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
+import { it } from "node:test";
 import * as XLSX from "@e965/xlsx";
-import {
-	allow,
-	constant,
-	BACKGROUND_CONTEXT as context,
-	deny,
-	type EpochMs,
-	type FolderPath,
-} from "@earendil-works/pi-roam/v1";
-import { PiKeys } from "@earendil-works/pi-roam/v1/commands";
+import { allow, constant, deny, type EpochMs, type FolderPath } from "@earendil-works/pi-roam/v1";
 import { Machine } from "@earendil-works/pi-roam/v1/environments";
 import { Files, type FilesReach, type HomeRead } from "@earendil-works/pi-roam/v1/files";
 import { ids, ROOT_CONVERSATION } from "@earendil-works/pi-roam/v1/testing";
-import { type PageStandIns, pageStandIns, type StandIn } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { useHostedRoute, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { FileViewers, type ViewedFile, type ViewerStatus } from "@earendil-works/pi-roam/v1/web/files";
-import { fireEvent, getByRole, waitFor, within } from "@testing-library/dom";
+import { findByRole, fireEvent, getByRole, waitFor, within } from "@testing-library/dom";
 import { strToU8, unzipSync, zipSync } from "fflate";
 import { encodeOfficeShowSpot, OfficePaneClose } from "../contract.ts";
 import { OfficePane, officePaneRoute } from "../contract.web.ts";
@@ -27,38 +20,20 @@ import { OfficePresentationViewer } from "../presentation-viewer.tsx";
 import { OfficeSidePane } from "../side-pane.tsx";
 import { computeFittedSlideSize } from "../slides.ts";
 import { OfficeSpreadsheetViewer } from "../spreadsheet-viewer.tsx";
-import officeWeb from "../web.tsx";
+import { standInFor, standInForSession } from "./stand-ins.ts";
 import { sidePaneId, TabNameReporters, tabArea } from "./tabs.tsx";
 import kitWeb from "../../kit/web.tsx";
 
-const pi = ids.workspace("pi");
 const testSession = ids.session("office-demo");
 const testMachine = ids.thing("dev-host", Machine);
 const NOOP = () => {};
-const PAGE_BUILT_INS = [
-	"things",
-	"chrome",
-	"commands",
-	"preferences",
-	"sessions",
-	"transcript",
-	"mentions",
-	"layout",
-	"coding",
-	"files",
-] as const;
 
-const PI_KEYS: StandIn = {
-	serve: (host) => {
-		host.serve(PiKeys, () => ({ keys: constant({}), admin: constant({}) }), {
-			admit: (_params, principal) =>
-				constant(principal.kind === "person" ? allow({ person: principal.person }) : deny("Signed out")),
-		});
-	},
-};
+function opened(): Promise<ComponentPage> {
+	return componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+}
 
 function toDataUrl(bytes: Uint8Array, mime: string): string {
-	return `data:${mime};base64,${Buffer.from(bytes).toString("base64")}`;
+	return `data:${mime};base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""))}`;
 }
 
 function makeBytesViewedFile(name: string, bytes: Uint8Array, mime: string): ViewedFile {
@@ -77,7 +52,7 @@ function makeTextViewedFile(name: string, content: string): ViewedFile {
 	return {
 		name,
 		path: `/workspace/${name}`,
-		size: Buffer.byteLength(content),
+		size: new TextEncoder().encode(content).byteLength,
 		text: async () => content,
 		url: async () => toDataUrl(new TextEncoder().encode(content), "text/plain"),
 		page: async () => "",
@@ -96,47 +71,54 @@ function RegistryProbe() {
 	);
 }
 
-let page: PageStandIns | undefined;
+// SAFETY: the test names only whole folder paths.
+const folderAt = (path: string) => path as FolderPath;
+// SAFETY: a time in milliseconds.
+const MODIFIED = 1000 as EpochMs;
 
-/** Presses an entry of a viewer's menu and leaves the menu closed. */
-async function choose(viewer: string, role: "menuitem" | "menuitemcheckbox", name: string) {
-	assert.ok(page);
-	const root = document.querySelector<HTMLElement>(`[data-office-viewer="${viewer}"]`);
-	assert.ok(root);
-	// An open menu listens through the global EventTarget, which is Node's here and refuses jsdom's elements.
-	const node = globalThis.EventTarget;
-	globalThis.EventTarget = window.EventTarget;
-	try {
-		await page.user.click(getByRole(root, "button", { name: "More" }));
-		await page.user.click(getByRole(document.body, role, { name }));
-		await waitFor(() => assert.equal(document.querySelectorAll('[role="menu"]').length, 0));
-	} finally {
-		globalThis.EventTarget = node;
-	}
-}
-
-beforeEach(() => {
-	page = undefined;
-});
-
-afterEach(async () => {
-	if (page !== undefined) {
-		// The kit keeps one element for its popups, and jsdom keeps a closed window's elements connected.
-		for (const root of document.querySelectorAll('body > [data-ui="kit"]')) root.remove();
-		await page.close(context);
-		page = undefined;
-	}
-});
-
-it("attaches resize listener after async PPTX load and auto-fits the slide when compressed horizontally", async () => {
-	const pptxBytes = zipSync({
-		"ppt/presentation.xml": strToU8(
-			'<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldSz cx="12192000" cy="6858000"/></p:presentation>',
+/** A 16:9 deck with a line of text per slide, whole enough for the browser's renderer. */
+function deckBytes(...slides: readonly string[]): Uint8Array {
+	const main = "application/vnd.openxmlformats-officedocument.presentationml";
+	const rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+	const rels = (rows: string) =>
+		strToU8(
+			`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rows}</Relationships>`,
+		);
+	const each = (row: (n: number) => string) => slides.map((_, index) => row(index + 1)).join("");
+	const names = `xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${rel}"`;
+	return zipSync({
+		"[Content_Types].xml": strToU8(
+			`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/ppt/presentation.xml" ContentType="${main}.presentation.main+xml"/>${each((n) => `<Override PartName="/ppt/slides/slide${n}.xml" ContentType="${main}.slide+xml"/>`)}</Types>`,
 		),
-		"ppt/slides/slide1.xml": strToU8(
-			'<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>AutoFit Slide</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>',
+		"_rels/.rels": rels(`<Relationship Id="rId1" Type="${rel}/officeDocument" Target="ppt/presentation.xml"/>`),
+		"ppt/presentation.xml": strToU8(
+			`<p:presentation ${names}><p:sldIdLst>${each((n) => `<p:sldId id="${255 + n}" r:id="rId${n}"/>`)}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/></p:presentation>`,
+		),
+		"ppt/_rels/presentation.xml.rels": rels(
+			each((n) => `<Relationship Id="rId${n}" Type="${rel}/slide" Target="slides/slide${n}.xml"/>`),
+		),
+		...Object.fromEntries(
+			slides.map((text, index) => [
+				`ppt/slides/slide${index + 1}.xml`,
+				strToU8(
+					`<p:sld ${names}><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>`,
+				),
+			]),
 		),
 	});
+}
+
+/** Presses an entry of a viewer's menu and leaves the menu closed. */
+async function choose(page: ComponentPage, viewer: string, role: "menuitem" | "menuitemcheckbox", name: string) {
+	const root = document.querySelector<HTMLElement>(`[data-office-viewer="${viewer}"]`);
+	assert.ok(root);
+	await page.user.click(getByRole(root, "button", { name: "More" }));
+	await page.user.click(await findByRole(document.body, role, { name }));
+	await waitFor(() => assert.equal(document.querySelectorAll('[role="menu"]').length, 0));
+}
+
+it("attaches resize listener after async PPTX load and auto-fits the slide when compressed horizontally", async () => {
+	const pptxBytes = deckBytes("AutoFit Slide");
 	const pptxFile = makeBytesViewedFile(
 		"autofit.pptx",
 		pptxBytes,
@@ -144,16 +126,7 @@ it("attaches resize listener after async PPTX load and auto-fits the slide when 
 	);
 
 	let status: ViewerStatus = { kind: "loading" };
-	page = await pageStandIns(
-		{
-			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			serve: [PI_KEYS],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+	const page = await opened();
 
 	page.render(
 		<OfficePresentationViewer
@@ -183,7 +156,6 @@ it("attaches resize listener after async PPTX load and auto-fits the slide when 
 	stageW = 360;
 	window.dispatchEvent(new window.Event("resize"));
 	assert.equal(stage.dataset.fittedSize, "328x185");
-	assert.deepEqual(page.errors, []);
 });
 
 it("preserves exact PPTX slide aspect ratios across extreme horizontal compression and stretch", () => {
@@ -209,23 +181,9 @@ it("registers all four FileViewers and renders sortable/filterable CSV/TSV grids
 		["Service,LatencyMs,Owner", "Auth,45,Alice", "Billing,12,Bob", "Search,180,Carol"].join("\n"),
 	);
 
-	page = await pageStandIns(
-		{
-			tree: {
-				workspace: pi,
-				kind: ids.kind("pi.things.pi"),
-				name: "Root",
-				children: [{ workspace: testSession, kind: ids.kind("pi.sessions.session"), name: "Office demo" }],
-			},
-			serve: [PI_KEYS],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+	const page = await opened();
 	const render = (hidden = false) =>
-		page!.render(
+		page.render(
 			<div style={{ width: "640px", height: "440px", display: "flex", flexDirection: "column" }}>
 				<RegistryProbe />
 				<div hidden={hidden}>
@@ -297,7 +255,6 @@ it("registers all four FileViewers and renders sortable/filterable CSV/TSV grids
 	});
 	render();
 	await waitFor(() => assert.equal(document.querySelectorAll("[data-office-viewer] [data-selectable] tr").length, 3));
-	assert.deepEqual(page.errors, []);
 });
 
 it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanitized links and client exports", async (test) => {
@@ -324,16 +281,7 @@ it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanit
 	);
 
 	let status: ViewerStatus = { kind: "loading" };
-	page = await pageStandIns(
-		{
-			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			serve: [PI_KEYS],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+	const page = await opened();
 	page.render(
 		<OfficeSpreadsheetViewer
 			file={xlsxFile}
@@ -363,7 +311,7 @@ it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanit
 	await waitFor(() => assert.match(getByRole(document.body, "dialog").textContent ?? "", /Fixture: Review this link/));
 	await page.user.keyboard("{Escape}");
 	await waitFor(() => assert.equal(document.querySelectorAll('[role="dialog"]').length, 0));
-	await choose("spreadsheet", "menuitemcheckbox", "Comments");
+	await choose(page, "spreadsheet", "menuitemcheckbox", "Comments");
 	assert.equal(document.querySelectorAll('[aria-label="Comment"]').length, 0);
 
 	const sortB = getByRole(document.body, "button", { name: "Sort by B" });
@@ -376,7 +324,7 @@ it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanit
 	assert.equal(columnB?.getAttribute("aria-sort"), "descending");
 	assert.match(firstRow(), /Item A/);
 
-	await choose("spreadsheet", "menuitemcheckbox", "Formulas");
+	await choose(page, "spreadsheet", "menuitemcheckbox", "Formulas");
 	assert.match(document.body.textContent ?? "", /=SUM\(B2:B2\)/);
 	const find = getByRole<HTMLInputElement>(document.body, "searchbox", { name: "Search" });
 	await page.user.type(find, "SUM");
@@ -393,14 +341,14 @@ it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanit
 	await page.user.tab();
 	assert.ok(document.activeElement === summary);
 	await page.user.keyboard("{ArrowRight}");
-	assert.ok(document.activeElement === details);
+	await waitFor(() => assert.ok(document.activeElement === details));
 	assert.equal(details.getAttribute("aria-selected"), "true");
 	assert.equal(find.value, "SUM", "same query applies to the newly selected sheet");
 	assert.equal(document.querySelectorAll("tbody tr").length, 0);
 	assert.equal(document.querySelectorAll("th[aria-sort]").length, 0);
 
 	await page.user.keyboard("{End}");
-	assert.match(getByRole(document.body, "tabpanel").textContent ?? "", /This sheet has no cells/);
+	await waitFor(() => assert.match(getByRole(document.body, "tabpanel").textContent ?? "", /This sheet has no cells/));
 	await page.user.keyboard("{ArrowLeft}");
 	await page.user.click(getByRole(document.body, "button", { name: "Clear search" }));
 	const detailsPanel = getByRole(document.body, "tabpanel");
@@ -423,8 +371,8 @@ it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanit
 		return `blob:office-export-${blobs.length}`;
 	});
 	const revoke = test.mock.method(URL, "revokeObjectURL", () => {});
-	await choose("spreadsheet", "menuitem", "Save sheet as CSV");
-	await choose("spreadsheet", "menuitem", "Save sheet as JSON");
+	await choose(page, "spreadsheet", "menuitem", "Save sheet as CSV");
+	await choose(page, "spreadsheet", "menuitem", "Save sheet as JSON");
 	assert.deepEqual(exports, [
 		{ filename: "Details.csv", href: "blob:office-export-1" },
 		{ filename: "Details.json", href: "blob:office-export-2" },
@@ -432,21 +380,10 @@ it("renders multi-sheet XLSX workbooks with formulae toggle, merged cells, sanit
 	assert.equal(await blobs[0]?.text(), "SecondTabCell\nFixture value");
 	assert.deepEqual(JSON.parse((await blobs[1]?.text()) ?? ""), [{ SecondTabCell: "Fixture value" }]);
 	await waitFor(() => assert.equal(revoke.mock.callCount(), 2));
-
-	assert.deepEqual(page.errors, []);
 });
 
 it("says a cut-off file is damaged", async () => {
-	page = await pageStandIns(
-		{
-			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			serve: [PI_KEYS],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+	const page = await opened();
 	const whole = generateDocxBytes({ title: "Plan", markdown: "# Plan" });
 	const file = makeBytesViewedFile("plan.docx", whole.slice(0, whole.length / 2), "application/octet-stream");
 	let status: ViewerStatus = { kind: "loading" };
@@ -464,16 +401,7 @@ it("says a cut-off file is damaged", async () => {
 });
 
 it("shows the empty CSV state without sortable headers or paging", async () => {
-	page = await pageStandIns(
-		{
-			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			serve: [PI_KEYS],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+	const page = await opened();
 	page.render(<OfficeGridViewer file={makeTextViewedFile("empty.csv", "\n")} onStatus={NOOP} />);
 	await waitFor(() => assert.match(document.body.textContent ?? "", /This file has no rows/));
 	assert.equal(document.querySelectorAll("table, [aria-sort]").length, 0);
@@ -498,16 +426,7 @@ for (const format of ["CSV", "XLSX"] as const) {
 						"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 					);
 		const Grid = format === "CSV" ? OfficeGridViewer : OfficeSpreadsheetViewer;
-		page = await pageStandIns(
-			{
-				tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-				serve: [PI_KEYS],
-				builtIns: PAGE_BUILT_INS,
-				facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-				address: "/",
-			},
-			context,
-		);
+		const page = await opened();
 		page.render(<Grid file={file} onStatus={NOOP} />);
 		const countRows = () => document.querySelectorAll("tbody tr").length;
 		const countCopyRows = () => document.querySelectorAll("tbody[data-selectable] tr").length;
@@ -548,14 +467,13 @@ for (const format of ["CSV", "XLSX"] as const) {
 			await page.user.click(getByRole(document.body, "button", { name: "Show more rows (120 left)" }));
 			await page.user.click(getByRole(document.body, "tab", { name: "Other tab" }));
 			assert.equal(countRows(), 1);
-			await page.user.keyboard("{ArrowLeft}{Enter}");
-			assert.equal(countRows(), 500);
+			await page.user.keyboard("{ArrowLeft}");
+			await waitFor(() => assert.equal(countRows(), 500));
 		}
-		assert.deepEqual(page.errors, []);
 	});
 }
 
-it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserves bounded PPTX navigation", async () => {
+it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserves bounded PPTX navigation", async (test) => {
 	const cleanDocx = generateDocxBytes({
 		title: "Security Audit",
 		markdown: "# Security Audit\n\nVerified ShadowRoot isolation and search term alpha.",
@@ -587,14 +505,7 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 		"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 	);
 
-	const pptxBytes = zipSync({
-		"ppt/slides/slide1.xml": strToU8(
-			'<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Opening Slide</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>',
-		),
-		"ppt/slides/slide2.xml": strToU8(
-			'<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Architecture Diagram</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>',
-		),
-	});
+	const pptxBytes = deckBytes("Opening Slide", "Architecture Diagram");
 	const pptxFile = makeBytesViewedFile(
 		"deck.pptx",
 		pptxBytes,
@@ -604,16 +515,9 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 	let docStatus: ViewerStatus = { kind: "loading" };
 	let pptxStatus: ViewerStatus = { kind: "loading" };
 
-	page = await pageStandIns(
-		{
-			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			serve: [PI_KEYS],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+	// The slides' text stands in for the picture where a browser has no canvas.
+	test.mock.method(HTMLCanvasElement.prototype, "getContext", () => null);
+	const page = await opened();
 	page.render(
 		<div>
 			<OfficeDocumentViewer
@@ -632,8 +536,7 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 	);
 
 	await waitFor(() => {
-		assert.equal(docStatus.kind, "shown");
-		assert.equal(pptxStatus.kind, "shown");
+		assert.deepEqual([docStatus, pptxStatus], [{ kind: "shown" }, { kind: "shown" }]);
 		const host = document.querySelector("[data-office-docx-host]");
 		assert.ok(host?.shadowRoot);
 		assert.match(host.shadowRoot.textContent ?? "", /Security Audit/);
@@ -650,12 +553,12 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 
 	const doc = within(document.querySelector('[data-office-viewer="document"]')!);
 	assert.doesNotMatch(shadow.textContent ?? "", /Fixture reviewer comment|Deleted wording/);
-	await choose("document", "menuitemcheckbox", "Comments");
+	await choose(page, "document", "menuitemcheckbox", "Comments");
 	await waitFor(() => assert.match(shadow.textContent ?? "", /Fixture reviewer comment/));
-	await choose("document", "menuitemcheckbox", "Tracked changes");
+	await choose(page, "document", "menuitemcheckbox", "Tracked changes");
 	await waitFor(() => assert.match(shadow.querySelector("del")?.textContent ?? "", /Deleted wording/));
-	await choose("document", "menuitemcheckbox", "Comments");
-	await choose("document", "menuitemcheckbox", "Tracked changes");
+	await choose(page, "document", "menuitemcheckbox", "Comments");
+	await choose(page, "document", "menuitemcheckbox", "Tracked changes");
 	await waitFor(() => assert.doesNotMatch(shadow.textContent ?? "", /Fixture reviewer comment|Deleted wording/));
 
 	const docFind = doc.getByRole("searchbox", { name: "Search" });
@@ -671,18 +574,19 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 	assert.ok(paper);
 	Object.defineProperty(document.querySelector("[data-office-docx-host]"), "clientWidth", { value: 432 });
 	Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, value: 800 });
-	await choose("document", "menuitemcheckbox", "Without page breaks");
+	await choose(page, "document", "menuitemcheckbox", "Without page breaks");
 	await waitFor(() => assert.equal(zoomBox?.isConnected, false));
 	const fitted = shadow.querySelector<HTMLElement>(".office-docx-zoom");
 	await waitFor(() => assert.equal(fitted?.style.zoom, "0.5", "a page wider than the pane opens fitted to it"));
 	await page.user.click(doc.getByRole("button", { name: /back to 100%/ }));
 	assert.equal(fitted?.style.zoom, "1");
-	for (let i = 0; i < 10; i += 1) await page.user.click(doc.getByRole("button", { name: "Zoom out" }));
+	const docZoomOut = doc.getByRole<HTMLButtonElement>("button", { name: "Zoom out" });
+	while (!docZoomOut.disabled) await page.user.click(docZoomOut);
 	assert.equal(fitted?.style.zoom, "0.35");
 	await page.user.click(doc.getByRole("button", { name: "Fit" }));
 	assert.equal(fitted?.style.zoom, "0.5");
 
-	// PPTX outline navigation in headless DOM.
+	// PPTX outline navigation, without a canvas.
 	const deck = within(document.querySelector('[data-office-viewer="presentation"]')!);
 	const outline = document.querySelector("[data-office-pptx-outline]");
 	const prev = deck.getByRole<HTMLButtonElement>("button", { name: "Previous slide" });
@@ -700,7 +604,8 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 	assert.equal(number.value, "1");
 	fireEvent.change(number, { target: { value: "42" } });
 	assert.equal(number.value, "2");
-	for (let i = 0; i < 10; i += 1) await page.user.click(deck.getByRole("button", { name: "Zoom out" }));
+	const zoomOut = deck.getByRole<HTMLButtonElement>("button", { name: "Zoom out" });
+	while (!zoomOut.disabled) await page.user.click(zoomOut);
 	assert.ok(deck.getByText("40%"));
 	await page.user.click(deck.getByRole("button", { name: /back to 100%/ }));
 	assert.ok(deck.getByText("100%"));
@@ -721,8 +626,6 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 	await page.user.keyboard("{ArrowRight}");
 	assert.equal(number.value, "1", "an arrow in the search box does not turn the slide");
 	assert.equal(outline?.querySelectorAll("mark").length, 0);
-
-	assert.deepEqual(page.errors, []);
 });
 
 it("displays refusal state in OfficeSidePane when machine Files access is denied", async () => {
@@ -733,42 +636,22 @@ it("displays refusal state in OfficeSidePane when machine Files access is denied
 		return <OfficeSidePane conversation={ROOT_CONVERSATION} route={route} session={testSession} />;
 	}
 
-	page = await pageStandIns(
-		{
-			tree: {
-				workspace: pi,
-				kind: ids.kind("pi.things.pi"),
-				name: "Root",
-				children: [{ workspace: testSession, kind: ids.kind("pi.sessions.session"), name: "Office demo" }],
+	const page = await opened();
+	await standInFor(page, [Files], (host) => {
+		host.serve(
+			Files,
+			() => {
+				throw new Error("unreachable when denied");
 			},
-			serve: [
-				PI_KEYS,
-				{
-					serve: (host) => {
-						host.serve(
-							Files,
-							() => {
-								throw new Error("unreachable when denied");
-							},
-							{ admit: () => constant(deny("Machine access withheld for this session.")) },
-						);
-					},
-				},
-			],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+			{ admit: () => constant(deny("Machine access withheld for this session.")) },
+		);
+	});
 	page.render(<DeniedPaneHarness />);
 
 	await waitFor(() => {
 		assert.match(document.querySelector('[role="alert"]')?.textContent ?? "", /can't be reached/);
 		assert.equal(document.querySelectorAll("[data-office-viewer], [data-selectable]").length, 0);
 	});
-
-	assert.deepEqual(page.errors, []);
 });
 
 it("renders allowed TSV files inside OfficeSidePane when Files access is granted", async () => {
@@ -780,78 +663,58 @@ it("renders allowed TSV files inside OfficeSidePane when Files access is granted
 		return <OfficeSidePane conversation={ROOT_CONVERSATION} route={route} session={testSession} />;
 	}
 
-	page = await pageStandIns(
-		{
-			tree: {
-				workspace: pi,
-				kind: ids.kind("pi.things.pi"),
-				name: "Root",
-				children: [{ workspace: testSession, kind: ids.kind("pi.sessions.session"), name: "Office demo" }],
+	const page = await opened();
+	await standInFor(page, [Files], (host) => {
+		host.serve(
+			Files,
+			() => {
+				const homeValue: HomeRead = {
+					kind: "found",
+					home: homeFolder,
+					scratch: "/tmp",
+				};
+				const accessValue: FilesReach = { kind: "use" };
+				return {
+					home: constant(homeValue),
+					access: constant(accessValue),
+					refresh: async () => null,
+					folder: async ({ path }) => folderAt(path),
+					makeFolder: async ({ path }) => folderAt(path),
+					nearestFolder: async () => ({ missing: [] }),
+					info: async ({ path }) => ({
+						name: "team.tsv",
+						path,
+						kind: "file" as const,
+						size: 25,
+						modified: MODIFIED,
+					}),
+					search: async () => ({ files: [], partial: false }),
+					complete: async ({ folder }) => ({
+						folder: folderAt(folder),
+						entries: [],
+						partial: false,
+					}),
+					read: async () => ({
+						kind: "text" as const,
+						text: "Name\tRole\nGrace\tCompiler\n",
+						size: 25,
+					}),
+					download: async () => ({ url: "" }),
+					page: async () => ({ url: "" }),
+					upload: async () => ({ url: "" }),
+					attach: async ({ name }) => ({ url: "", path: `/workspace/${name}` }),
+					entry: async () => ({ kind: "absent" as const }),
+				};
 			},
-			serve: [
-				PI_KEYS,
-				{
-					serve: (host) => {
-						host.serve(
-							Files,
-							() => {
-								const homeValue: HomeRead = {
-									kind: "found",
-									home: homeFolder,
-									scratch: "/tmp",
-								};
-								const accessValue: FilesReach = { kind: "use" };
-								return {
-									home: constant(homeValue),
-									access: constant(accessValue),
-									refresh: async () => null,
-									folder: async ({ path }) => path as FolderPath,
-									makeFolder: async ({ path }) => path as FolderPath,
-									nearestFolder: async () => ({ missing: [] }),
-									info: async ({ path }) => ({
-										name: "team.tsv",
-										path,
-										kind: "file" as const,
-										size: 25,
-										modified: 1000 as EpochMs,
-									}),
-									search: async () => ({ files: [], partial: false }),
-									complete: async ({ folder }) => ({
-										folder: folder as FolderPath,
-										entries: [],
-										partial: false,
-									}),
-									read: async () => ({
-										kind: "text" as const,
-										text: "Name\tRole\nGrace\tCompiler\n",
-										size: 25,
-									}),
-									download: async () => ({ url: "" }),
-									page: async () => ({ url: "" }),
-									upload: async () => ({ url: "" }),
-									attach: async ({ name }) => ({ url: "", path: `/workspace/${name}` }),
-									entry: async () => ({ kind: "absent" as const }),
-								};
-							},
-							{ admit: () => constant(allow({ access: "use" as const })) },
-						);
-					},
-				},
-			],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-			address: "/",
-		},
-		context,
-	);
+			{ admit: () => constant(allow({ access: "use" as const })) },
+		);
+	});
 	page.render(<AllowedPaneHarness />);
 
 	await waitFor(() => {
 		assert.match(document.body.textContent ?? "", /Grace/);
 		assert.match(document.body.textContent ?? "", /Compiler/);
 	});
-
-	assert.deepEqual(page.errors, []);
 });
 
 it("closes both Office route forms for the exact path", async () => {
@@ -865,46 +728,22 @@ it("closes both Office route forms for the exact path", async () => {
 	const { tabs, closed } = tabArea(sidePaneId(part, similar), selectedIds);
 
 	let emit: ((value: { id: number; target: string }) => void) | undefined;
-	const closePage = await pageStandIns(
-		{
-			tree: {
-				workspace: pi,
-				kind: ids.kind("pi.things.pi"),
-				name: "Root",
-				children: [{ workspace: testSession, kind: ids.kind("pi.sessions.session"), name: "Close Office" }],
+	const page = await opened();
+	await standInForSession(page, testSession, [OfficePaneClose], (host) =>
+		host.serve(
+			OfficePaneClose,
+			(_params, _principal, _admitted, self) => {
+				const event = self.events<{ id: number; target?: string }>();
+				emit = (value) => event.emit(value);
+				return { requested: () => event };
 			},
-			serve: [
-				PI_KEYS,
-				{
-					session: testSession,
-					serve: (host) =>
-						host.serve(
-							OfficePaneClose,
-							(_params, _principal, _admitted, self) => {
-								const event = self.events<{ id: number; target?: string }>();
-								emit = (value) => event.emit(value);
-								return { requested: () => event };
-							},
-							{ admit: () => constant(allow({ granted: ["read"] })) },
-						),
-				},
-			],
-			builtIns: PAGE_BUILT_INS,
-			facets: [{ name: "jalco.kit", facet: kitWeb }, { name: "jalco.office", facet: officeWeb }],
-		},
-		context,
+			{ admit: () => constant(allow({ granted: ["read"] })) },
+		),
 	);
-	try {
-		closePage.render(
-			<TabNameReporters part={part} pieces={[similar, selected, encoded]} session={testSession} tabs={tabs} />,
-		);
-		await waitFor(() => {
-			assert.ok(emit);
-			if (closed.length === 0) emit({ id: 1, target });
-			assert.deepEqual(closed, [selectedIds]);
-		});
-		assert.deepEqual(closePage.errors, []);
-	} finally {
-		await closePage.close(context);
-	}
+	page.render(<TabNameReporters part={part} pieces={[similar, selected, encoded]} session={testSession} tabs={tabs} />);
+	await waitFor(() => {
+		assert.ok(emit);
+		if (closed.length === 0) emit({ id: 1, target });
+		assert.deepEqual(closed, [selectedIds]);
+	});
 });

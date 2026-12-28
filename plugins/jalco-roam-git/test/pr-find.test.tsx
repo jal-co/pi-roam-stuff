@@ -1,21 +1,20 @@
-// The command menu's pull request rows on page stand-ins (`/v1/testing/page`), with the commands plugin's real page
-// facet and this plugin's: typing a number in Cmd+K asks a stand-in `PullRequestFinder` and lists a row per pull
+// The command menu's pull request rows on a real page: typing a number in Cmd+K asks a stand-in `PullRequestFinder` and lists a row per pull
 // request it answers (`#123 Title`, the session's name, the repository and a state other than open as its hint, the
 // checks' mark as its icon); a pick opens the session. A failed find says so in its place. The composer's `@` list gets
 // nothing from the source.
 
+// roam-test: plugins ../kit
 import assert from "node:assert/strict";
-import { afterEach, describe, it } from "node:test";
-import { allow, constant, BACKGROUND_CONTEXT as context, invalid, PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
+import { describe, it } from "node:test";
+import { allow, constant, invalid, PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
-import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import type { Found } from "@earendil-works/pi-roam/v1/web/mentions";
 import { waitFor } from "@testing-library/dom";
 import kitWeb from "../../kit/web.tsx";
 import { type FoundPullRequest, PullRequestFinder } from "../contract.ts";
 import { PullRequestSource, type PullRequestSubject } from "../pr-find-source.tsx";
-import githubWeb from "../web.tsx";
-import { mentionTypesFacet, piKeysStandIn } from "./page-registries.ts";
+import { standInFor } from "./stand-ins.ts";
 
 const session = ids.session("s-fix");
 
@@ -37,54 +36,32 @@ function foundOf(over: Partial<FoundPullRequest> = {}): FoundPullRequest {
 	};
 }
 
-let page: PageStandIns | undefined;
-afterEach(async () => {
-	const errors = page?.errors ?? [];
-	await page?.close(context);
-	page = undefined;
-	assert.deepEqual(errors, [], "the page reported nothing");
-});
-
 /** The page with the command menu and this plugin, its finder answering `answer(query)`; the queries asked. */
-async function opened(answer: (query: string) => FoundPullRequest[]): Promise<{ readonly asked: string[] }> {
+async function opened(answer: (query: string) => FoundPullRequest[]) {
 	const asked: string[] = [];
-	page = await pageStandIns(
-		{
-			serve: [
-				piKeysStandIn,
-				{
-					serve: (host) =>
-						host.serve(
-							PullRequestFinder,
-							() => ({
-								find: async ({ query }) => {
-									asked.push(query);
-									return answer(query);
-								},
-							}),
-							{ admit: () => constant(allow({ person: ids.person("ann") })) },
-						),
+	const page = await componentPage({ facets: [{ name: "jalco.kit", facet: kitWeb }] });
+	await standInFor(page, [PullRequestFinder], (host) =>
+		host.serve(
+			PullRequestFinder,
+			() => ({
+				find: async ({ query }) => {
+					asked.push(query);
+					return answer(query);
 				},
-			],
-			builtIns: ["things", "transcript", "preferences", "commands"],
-			facets: [
-				{ name: "jalco.kit", facet: kitWeb },
-				mentionTypesFacet,
-				{ name: "jalco.roam-git", facet: githubWeb },
-			],
-		},
-		context,
+			}),
+			{ admit: () => constant(allow({ person: page.person })) },
+		),
 	);
 	page.render(
 		<button data-start="" type="button">
 			start
 		</button>,
 	);
-	return { asked };
+	return { asked, page };
 }
 
 /** Opens the menu from the page's button and types `query`. */
-async function typeInMenu(at: PageStandIns, query: string): Promise<void> {
+async function typeInMenu(at: ComponentPage, query: string): Promise<void> {
 	document.querySelector<HTMLElement>("[data-start]")?.focus();
 	await waitFor(async () => {
 		if (document.querySelector("[data-command-menu]") === null) await at.user.keyboard("{Control>}k{/Control}");
@@ -104,12 +81,11 @@ function row(title: string): Promise<HTMLElement> {
 
 describe("the command menu's pull request rows", () => {
 	it("lists the pull requests found for a typed number; a pick opens the session", async () => {
-		const { asked } = await opened((query) =>
+		const { asked, page: at } = await opened((query) =>
 			query === "#123"
 				? [foundOf(), foundOf({ session: ids.session("s-old"), sessionName: "", state: "merged", score: 80 })]
 				: [],
 		);
-		const at = page!;
 		await typeInMenu(at, "#123");
 		const first = await row("#123 Add the pull request pane");
 		assert.ok(first.textContent?.includes("Fix login · acme/shop"), first.textContent ?? "");
@@ -121,14 +97,14 @@ describe("the command menu's pull request rows", () => {
 		assert.equal(asked.at(-1), "#123");
 		assert.equal(first.getAttribute("href"), "/at/w/s-fix", "a link to the session");
 		await at.user.click(first);
-		await waitFor(() => assert.deepEqual(at.log.moves.at(-1), { kind: "push", to: "/at/w/s-fix" }));
+		await waitFor(() => assert.deepEqual(at.moves.at(-1), { kind: "push", to: "/at/w/s-fix" }));
 	});
 
 	it("says why a find failed in its place", async () => {
-		await opened(() => {
+		const { page } = await opened(() => {
 			throw invalid("args", "github: down");
 		});
-		await typeInMenu(page!, "123");
+		await typeInMenu(page, "123");
 		await waitFor(() =>
 			assert.ok(document.querySelector("[data-command-group] [data-error-line]")?.textContent?.includes("down")),
 		);
@@ -137,9 +113,9 @@ describe("the command menu's pull request rows", () => {
 
 describe("the source in the composer", () => {
 	it("suggests nothing to the `@` list and asks nothing", async () => {
-		const { asked } = await opened(() => [foundOf()]);
+		const { asked, page } = await opened(() => [foundOf()]);
 		const reports: Found<PullRequestSubject>[] = [];
-		page!.render(
+		page.render(
 			<PullRequestSource
 				base
 				purpose="insert"

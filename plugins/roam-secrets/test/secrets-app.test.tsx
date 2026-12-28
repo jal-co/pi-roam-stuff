@@ -1,17 +1,19 @@
 // The saved-secrets page's presentational screen and rail entry: metadata rows, removal confirmation,
 // loading/empty/error states, and the coding-rail entry opening the app.
 
+// roam-test: plugins ../kit
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, it } from "node:test";
-import { allow, constant, BACKGROUND_CONTEXT as context, epochOf } from "@earendil-works/pi-roam/v1";
+import { it } from "node:test";
+import { allow, constant, epochOf } from "@earendil-works/pi-roam/v1";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
-import { type PageStandIns, pageStandIns, type StandIn } from "@earendil-works/pi-roam/v1/testing/page";
+import { type ComponentPage, componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import type { AppProps } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { type SavedSecret, SecretsApp, SecretsBoard } from "../contract.ts";
 import { SavedSecretsScreen, SecretsAppView } from "../secrets-app.tsx";
 import { SecretsRailEntry } from "../secrets-rail-entry.tsx";
 import kitWeb from "../../kit/web.tsx";
+import { standInFor } from "./stand-ins.ts";
 
 const NOW = Date.parse("2026-12-22T02:12:00Z");
 const ROWS: readonly SavedSecret[] = [
@@ -44,17 +46,14 @@ const ROWS: readonly SavedSecret[] = [
 	},
 ];
 
-const PAGE_OPTIONS = { builtIns: ["things"], facets: [{ name: "jalco.kit", facet: kitWeb }] };
-// Radix listens through `EventTarget.prototype`, which is Node's here and refuses the page's elements.
-globalThis.EventTarget = document.defaultView!.EventTarget;
+const opened = (as: "owner" | "editor" = "editor") =>
+	componentPage({ as, facets: [{ name: "jalco.kit", facet: kitWeb }] });
 
-let page: PageStandIns;
-beforeEach(async () => {
-	page = await pageStandIns(PAGE_OPTIONS, context);
-});
-afterEach(() => page.close(context));
-
-function screenWith(overrides: Partial<Parameters<typeof SavedSecretsScreen>[0]> = {}, removed: SavedSecret[] = []) {
+function screenWith(
+	page: ComponentPage,
+	overrides: Partial<Parameters<typeof SavedSecretsScreen>[0]> = {},
+	removed: SavedSecret[] = [],
+) {
 	page.render(
 		<SavedSecretsScreen
 			actionError={undefined}
@@ -74,8 +73,9 @@ function screenWith(overrides: Partial<Parameters<typeof SavedSecretsScreen>[0]>
 }
 
 it("lists saved secrets with scope, place, lifetime and expiry, and confirms removal", async () => {
+	const page = await opened();
 	const removed: SavedSecret[] = [];
-	screenWith({}, removed);
+	screenWith(page, {}, removed);
 	await page.screen.findByText("root_pw");
 	assert.equal(document.querySelector("[data-secrets-count]")?.getAttribute("data-secrets-count"), "3");
 	const rows = [...document.querySelectorAll("[data-secret-row]")];
@@ -109,7 +109,7 @@ it("lists saved secrets with scope, place, lifetime and expiry, and confirms rem
 
 	await page.user.click(document.querySelector("[data-secret-row] [data-secret-remove]")!);
 	await waitFor(() => assert.ok(document.querySelector("[data-secret-confirm]") !== null));
-	page.back();
+	history.back();
 	await waitFor(() => assert.ok(document.querySelector("[data-secret-confirm]") === null, "Back closes the question"));
 	assert.equal(removed.length, 0);
 
@@ -125,20 +125,17 @@ it("lists saved secrets with scope, place, lifetime and expiry, and confirms rem
 });
 
 it("shows loading, empty and error states with retry", async () => {
-	screenWith({ rows: undefined, loading: true });
+	const page = await opened();
+	screenWith(page, { rows: undefined, loading: true });
 	await page.screen.findByText("Loading saved secrets…");
 	assert.ok(document.querySelector("[data-secrets-loading]") !== null);
 
-	await page.close(context);
-	page = await pageStandIns(PAGE_OPTIONS, context);
-	screenWith({ rows: [] });
+	screenWith(page, { rows: [] });
 	await page.screen.findByText("No secrets are saved.");
 	assert.ok(document.querySelector("[data-secrets-empty]") !== null);
 
-	await page.close(context);
-	page = await pageStandIns(PAGE_OPTIONS, context);
 	let retried = 0;
-	screenWith({
+	screenWith(page, {
 		rows: undefined,
 		loading: false,
 		error: "boom",
@@ -154,41 +151,31 @@ it("shows loading, empty and error states with retry", async () => {
 });
 
 it("opens the saved-secrets app from the coding rail entry", async () => {
+	const page = await opened();
 	page.render(<SecretsRailEntry root={ids.workspace("pi")} />);
 	const entry = await page.screen.findByRole("button", { name: "Saved secrets" });
 	await page.user.click(entry);
-	await waitFor(() => assert.ok(page.log.moves.some((move) => move.to.includes(`app=${SecretsApp}`))));
+	await waitFor(() => assert.ok(page.moves.some((move) => move.to.includes(`app=${SecretsApp}`))));
 });
 
 it("loads saved secrets once, without reloading when the pending state settles", async () => {
 	let listCalls = 0;
-	const board: StandIn = {
-		serve: (host) => {
-			host.serve(
-				SecretsBoard,
-				() => ({
-					list: async () => {
-						listCalls += 1;
-						return [...ROWS];
-					},
-					remove: async () => true,
-				}),
-				{ admit: () => constant(allow({})) },
-			);
-		},
-	};
-	await page.close(context);
-	page = await pageStandIns(
-		{
-			as: { person: ids.person("owner"), name: "Owner", owner: true },
-			facets: PAGE_OPTIONS.facets,
-			serve: [board],
-		},
-		context,
+	const page = await opened("owner");
+	await standInFor(page, [SecretsBoard], (host) =>
+		host.serve(
+			SecretsBoard,
+			() => ({
+				list: async () => {
+					listCalls += 1;
+					return [...ROWS];
+				},
+				remove: async () => true,
+			}),
+			{ admit: () => constant(allow({})) },
+		),
 	);
 	page.render(<SecretsAppView {...({} as AppProps)} />);
 	await page.screen.findByText("root_pw");
 	await new Promise((resolve) => setTimeout(resolve, 50));
 	assert.equal(listCalls, 1);
-	assert.deepEqual(page.warnings, []);
 });
