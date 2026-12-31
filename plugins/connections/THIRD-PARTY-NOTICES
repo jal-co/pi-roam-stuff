@@ -1,0 +1,17 @@
+This plugin contains parts by others. "MIT" below means the text in LICENSE, with the copyright line named here.
+
+- howaboua-agent-stuff (https://github.com/IgorWarzocha/howaboua-agent-stuff, commit a18740f, roam/plugins/mcp and
+  shared/mcp): requests.ts, worker.ts, worker/tools.ts and web/question-form.tsx are adapted from it.
+  MIT, Copyright (c) 2026 Igor Warzocha
+- Edgardo Yoliani's copy of this plugin (https://github.com/Yoliani/pi-roam-stack, commit 50fb12b): parts are adapted from it.
+  MIT, Copyright (c) 2026 Edgardo Yoliani
+- theSVG (https://github.com/glincker/thesvg, npm @thesvg/icons): logos in web/logos.
+  MIT, Copyright (c) 2025 thesvg.org
+- gilbarbara/logos (https://github.com/gilbarbara/logos): logos in web/logos. CC0-1.0
+- Executor (https://github.com/UsefulSoftwareCo/executor): web/logos/executor.svg is traced from its logo.
+  MIT, Copyright (c) 2026 Rhys Sullivan
+- Google's Material Symbols (https://github.com/google/material-design-icons): the icon in web/cable-icon.tsx is "cable",
+  drawn as a component. Apache License 2.0, text in web/cable-icon.LICENSE
+
+web/logos/SOURCES.md names the license and source of each logo. All logos and names belong to their owners. Showing them
+doesn't mean their owners have anything to do with this plugin.

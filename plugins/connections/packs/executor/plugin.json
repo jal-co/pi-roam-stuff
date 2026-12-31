@@ -1,0 +1,51 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "executor",
+	"version": "1.0.0",
+	"description": "Uses the apps connected at Executor through its own MCP server, each action under its own rule where the person chose All tools.",
+	"license": "MIT",
+	"keywords": ["executor", "apps", "integrations", "mcp"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Executor",
+			"line": { "en": "All the apps you connected there", "de": "Alle Apps, die du dort verbunden hast" },
+			"links": ["executor.sh", "app.executor.sh"],
+			"scopes": ["mcp", "offline_access"],
+			"signUp": {
+				"page": "https://app.executor.sh",
+				"line": {
+					"en": "Sign in there, create your team and add an app under Apps. Then come back here. Without a team, Executor's sign-in page doesn't let you go on.",
+					"de": "Melde dich dort an, leg dein Team an und füg unter Apps eine App hinzu. Dann komm hierher zurück. Ohne Team geht es auf der Anmeldeseite von Executor nicht weiter."
+				}
+			},
+			"notes": [
+				{
+					"en": "On Executor's page, set Tools to All tools. Then each action of your apps gets a rule of its own in Pi. Otherwise agents get general tools only, and those always ask.",
+					"de": "Stell auf der Seite von Executor bei Tools All tools ein. Dann hat jede Aktion deiner Apps in Pi eine eigene Regel. Sonst bekommen Agenten nur allgemeine Werkzeuge, und die fragen immer."
+				},
+				{
+					"en": "Leave Approvals on In your client: questions from Executor then come up here in Pi.",
+					"de": "Lass Approvals auf In your client: Fragen von Executor kommen dann hier in Pi."
+				},
+				{
+					"en": "Under Access, New connection lets you pick the apps and tools. With All apps, agents could also change the apps at Executor once you say yes.",
+					"de": "Unter Access wählst du mit New connection Apps und Werkzeuge aus. Mit All apps könnten Agenten nach deinem Ja auch die Apps bei Executor ändern."
+				},
+				{
+					"en": "Pi takes up to 300 tools. If your apps have more, pick the ones you need.",
+					"de": "Pi übernimmt bis zu 300 Werkzeuge. Haben deine Apps mehr, wähl die nötigen aus."
+				}
+			],
+			"prompts": [
+				{
+					"en": "Look at which apps I have at Executor and suggest three pieces of work you could take off me with them. Change nothing.",
+					"de": "Schau nach, welche Apps ich bei Executor habe, und schlag drei Arbeiten vor, die du mir damit abnehmen könntest. Ändere nichts."
+				},
+				{
+					"en": "Go through my apps at Executor and collect what is open for a client: tasks, messages, invoices. Ask me which client first.",
+					"de": "Geh meine Apps bei Executor durch und sammle, was bei einem Kunden offen ist: Aufgaben, Nachrichten, Rechnungen. Frag mich zuerst, welcher Kunde."
+				}
+			]
+		}
+	}
+}

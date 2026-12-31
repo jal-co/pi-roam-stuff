@@ -1,0 +1,71 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "figma",
+	"version": "1.0.0",
+	"description": "Reads files, comments and versions in Figma through its REST API, makes pictures of frames, and writes comments after a person has said yes.",
+	"license": "MIT",
+	"keywords": ["figma", "design", "comments"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Figma",
+			"line": {
+				"en": "Read designs, write comments",
+				"de": "Designs lesen, kommentieren"
+			},
+			"links": ["www.figma.com"],
+			"notes": [
+				{
+					"en": "Pi reads designs and writes comments. It can't change a design: Figma's own server for that only lets in apps on its list, and Pi isn't on it.",
+					"de": "Pi liest Designs und schreibt Kommentare, ändert aber keine: Figmas Server dafür lässt nur Apps von seiner Liste herein, und Pi steht nicht darauf."
+				},
+				{
+					"en": "With a View or Collab seat, Figma allows only up to 20 reads of file contents a month. With a Dev or Full seat it is at least 10 a minute.",
+					"de": "Mit einem View- oder Collab-Platz erlaubt Figma nur bis zu 20 Lesezugriffe auf Dateiinhalte im Monat. Mit einem Dev- oder Full-Platz sind es mindestens 10 pro Minute."
+				},
+				{
+					"en": "Figma's keys last 90 days at most. Then you make a new one and connect again.",
+					"de": "Schlüssel von Figma gelten höchstens 90 Tage. Danach machst du einen neuen und verbindest dich noch einmal."
+				}
+			],
+			"prompts": [
+				{
+					"en": "Read the open comments in this Figma file and make a list of what the client wants changed, by screen.",
+					"de": "Lies die offenen Kommentare in dieser Figma-Datei und mach eine Liste, was der Kunde geändert haben will, nach Screens."
+				},
+				{
+					"en": "Check all texts in this Figma file for typos and for terms we don't use, and tell me where each one is.",
+					"de": "Prüf alle Texte in dieser Figma-Datei auf Tippfehler und auf Begriffe, die wir nicht verwenden, und sag mir, wo sie stehen."
+				},
+				{
+					"en": "Compare this screen in Figma with our offer: what is designed but not in the offer, and what is missing?",
+					"de": "Vergleich diesen Screen in Figma mit unserem Angebot: Was ist gestaltet, steht aber nicht im Angebot, und was fehlt?"
+				}
+			],
+			"key": {
+				"console": "https://www.figma.com/settings",
+				"steps": [
+					{
+						"en": "On the page that opens, choose Security. If it isn't there, click your own picture at the top left on Figma's start page, then Settings. The team's settings are the wrong place",
+						"de": "Wähl auf der Seite, die aufgeht, Security. Fehlt das, klick auf Figmas Startseite links oben auf dein eigenes Bild, dann auf Settings. Die Einstellungen des Teams sind falsch"
+					},
+					{
+						"en": "Under Personal access tokens, press Generate new token, name it Pi and choose how long it lasts",
+						"de": "Drück unter Personal access tokens auf Generate new token, nenn ihn Pi und wähl, wie lange er gilt"
+					},
+					{
+						"en": "Allow reading of: current_user, file_content, file_metadata, file_comments, file_versions and folders",
+						"de": "Erlaub das Lesen von: current_user, file_content, file_metadata, file_comments, file_versions und folders"
+					},
+					{
+						"en": "If Pi should be able to comment, also allow file_comments:write",
+						"de": "Soll Pi kommentieren können, erlaub auch file_comments:write"
+					},
+					{
+						"en": "Copy the token. Figma shows it only once",
+						"de": "Kopier den Token. Figma zeigt ihn nur einmal"
+					}
+				]
+			}
+		}
+	}
+}

@@ -1,0 +1,954 @@
+{
+	"version": 1,
+	"actions": {
+		"save_work_item": {
+			"title": {
+				"en": "Create or change an issue or task on GitLab",
+				"de": "Issue oder Aufgabe auf GitLab anlegen oder ändern"
+			},
+			"names": ["title"],
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "group_id",
+					"label": {
+						"en": "Group",
+						"de": "Gruppe"
+					}
+				},
+				{
+					"path": "work_item_iid",
+					"label": {
+						"en": "Issue or task",
+						"de": "Issue oder Aufgabe"
+					}
+				},
+				{
+					"path": "type_name",
+					"label": {
+						"en": "Kind",
+						"de": "Art"
+					}
+				},
+				{
+					"path": "title",
+					"label": {
+						"en": "Title",
+						"de": "Titel"
+					}
+				},
+				{
+					"path": "description",
+					"label": {
+						"en": "Description",
+						"de": "Beschreibung"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "state",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"opened": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"closed": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"merged": {
+							"en": "Merged",
+							"de": "Gemergt"
+						},
+						"all": {
+							"en": "All",
+							"de": "Alle"
+						}
+					}
+				},
+				{
+					"path": "labels",
+					"label": {
+						"en": "Labels",
+						"de": "Labels"
+					}
+				},
+				{
+					"path": "add_labels",
+					"label": {
+						"en": "Add labels",
+						"de": "Labels dazu"
+					}
+				},
+				{
+					"path": "remove_labels",
+					"label": {
+						"en": "Remove labels",
+						"de": "Labels weg"
+					}
+				},
+				{
+					"path": "milestone",
+					"label": {
+						"en": "Milestone",
+						"de": "Meilenstein"
+					}
+				},
+				{
+					"path": "start_date",
+					"label": {
+						"en": "Starts",
+						"de": "Beginnt"
+					},
+					"as": "date"
+				},
+				{
+					"path": "due_date",
+					"label": {
+						"en": "Due",
+						"de": "Fällig"
+					},
+					"as": "date"
+				},
+				{
+					"path": "confidential",
+					"label": {
+						"en": "Confidential",
+						"de": "Vertraulich"
+					}
+				}
+			]
+		},
+		"link_work_items": {
+			"title": {
+				"en": "Link issues on GitLab",
+				"de": "Issues auf GitLab verknüpfen"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "group_id",
+					"label": {
+						"en": "Group",
+						"de": "Gruppe"
+					}
+				},
+				{
+					"path": "work_item_iid",
+					"label": {
+						"en": "Issue or task",
+						"de": "Issue oder Aufgabe"
+					}
+				},
+				{
+					"path": "work_items_ids",
+					"label": {
+						"en": "With",
+						"de": "Mit"
+					}
+				},
+				{
+					"path": "link_type",
+					"label": {
+						"en": "How",
+						"de": "Wie"
+					},
+					"values": {
+						"relates_to": {
+							"en": "Related",
+							"de": "Hängt zusammen"
+						},
+						"blocks": {
+							"en": "Blocks",
+							"de": "Blockiert"
+						},
+						"blocked_by": {
+							"en": "Blocked by",
+							"de": "Blockiert von"
+						}
+					}
+				}
+			]
+		},
+		"save_note": {
+			"title": {
+				"en": "Comment on GitLab",
+				"de": "Auf GitLab kommentieren"
+			},
+			"names": ["body"],
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "group_id",
+					"label": {
+						"en": "Group",
+						"de": "Gruppe"
+					}
+				},
+				{
+					"path": "merge_request_iid",
+					"label": {
+						"en": "Merge request",
+						"de": "Merge Request"
+					}
+				},
+				{
+					"path": "work_item_iid",
+					"label": {
+						"en": "Issue or task",
+						"de": "Issue oder Aufgabe"
+					}
+				},
+				{
+					"path": "method",
+					"label": {
+						"en": "What",
+						"de": "Was"
+					},
+					"values": {
+						"create_note": {
+							"en": "Write a comment",
+							"de": "Kommentar schreiben"
+						},
+						"reply_discussion": {
+							"en": "Answer in a discussion",
+							"de": "In einer Diskussion antworten"
+						},
+						"resolve_discussion": {
+							"en": "Mark a discussion as resolved or open",
+							"de": "Diskussion als erledigt oder offen markieren"
+						}
+					}
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "internal",
+					"label": {
+						"en": "Only for the team",
+						"de": "Nur für das Team"
+					}
+				}
+			]
+		},
+		"save_merge_request": {
+			"title": {
+				"en": "Create or change a merge request on GitLab",
+				"de": "Merge Request auf GitLab anlegen oder ändern"
+			},
+			"names": ["title"],
+			"fields": [
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "merge_request_iid",
+					"label": {
+						"en": "Merge request",
+						"de": "Merge Request"
+					}
+				},
+				{
+					"path": "title",
+					"label": {
+						"en": "Title",
+						"de": "Titel"
+					}
+				},
+				{
+					"path": "description",
+					"label": {
+						"en": "Description",
+						"de": "Beschreibung"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "source_branch",
+					"label": {
+						"en": "From branch",
+						"de": "Von Branch"
+					}
+				},
+				{
+					"path": "target_branch",
+					"label": {
+						"en": "Into branch",
+						"de": "In Branch"
+					}
+				},
+				{
+					"path": "reviewers",
+					"label": {
+						"en": "Reviewers",
+						"de": "Reviewer"
+					}
+				},
+				{
+					"path": "assignees",
+					"label": {
+						"en": "Assigned to",
+						"de": "Zugewiesen an"
+					}
+				},
+				{
+					"path": "labels",
+					"label": {
+						"en": "Labels",
+						"de": "Labels"
+					}
+				},
+				{
+					"path": "state_event",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"close": {
+							"en": "Close",
+							"de": "Schließen"
+						},
+						"reopen": {
+							"en": "Open again",
+							"de": "Wieder öffnen"
+						}
+					}
+				}
+			]
+		},
+		"save_merge_request_review": {
+			"title": {
+				"en": "Review a merge request on GitLab",
+				"de": "Merge Request auf GitLab reviewen"
+			},
+			"names": ["summary", "body"],
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "merge_request_iid",
+					"label": {
+						"en": "Merge request",
+						"de": "Merge Request"
+					}
+				},
+				{
+					"path": "verdict",
+					"label": {
+						"en": "Verdict",
+						"de": "Urteil"
+					}
+				},
+				{
+					"path": "summary",
+					"label": {
+						"en": "Summary",
+						"de": "Zusammenfassung"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "comments",
+					"label": {
+						"en": "Comments",
+						"de": "Kommentare"
+					}
+				}
+			]
+		},
+		"accept_merge_request": {
+			"title": {
+				"en": "Merge a merge request on GitLab",
+				"de": "Merge Request auf GitLab mergen"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "merge_request_iid",
+					"label": {
+						"en": "Merge request",
+						"de": "Merge Request"
+					}
+				},
+				{
+					"path": "strategy",
+					"label": {
+						"en": "When",
+						"de": "Wann"
+					}
+				},
+				{
+					"path": "squash",
+					"label": {
+						"en": "As one commit",
+						"de": "Als ein Commit"
+					}
+				},
+				{
+					"path": "commit_message",
+					"label": {
+						"en": "Commit message",
+						"de": "Commit-Nachricht"
+					}
+				},
+				{
+					"path": "should_remove_source_branch",
+					"label": {
+						"en": "Delete the branch afterwards",
+						"de": "Branch danach löschen"
+					}
+				}
+			]
+		},
+		"apply_suggestion": {
+			"title": {
+				"en": "Apply a suggested change on GitLab",
+				"de": "Vorgeschlagene Änderung auf GitLab übernehmen"
+			}
+		},
+		"add_commit": {
+			"title": {
+				"en": "Commit files on GitLab",
+				"de": "Dateien auf GitLab committen"
+			}
+		},
+		"add_branch": {
+			"title": {
+				"en": "Create a branch on GitLab",
+				"de": "Branch auf GitLab anlegen"
+			}
+		},
+		"fork_repository": {
+			"title": {
+				"en": "Fork a project on GitLab",
+				"de": "Projekt auf GitLab forken"
+			}
+		},
+		"save_project": {
+			"title": {
+				"en": "Create a project on GitLab",
+				"de": "Projekt auf GitLab anlegen"
+			},
+			"names": ["name"],
+			"fields": [
+				{
+					"path": "name",
+					"label": {
+						"en": "Name",
+						"de": "Name"
+					}
+				},
+				{
+					"path": "namespace_path",
+					"label": {
+						"en": "Group or user",
+						"de": "Gruppe oder Person"
+					}
+				},
+				{
+					"path": "description",
+					"label": {
+						"en": "Description",
+						"de": "Beschreibung"
+					}
+				},
+				{
+					"path": "visibility",
+					"label": {
+						"en": "Who sees it",
+						"de": "Wer es sieht"
+					},
+					"values": {
+						"private": {
+							"en": "Only members",
+							"de": "Nur Mitglieder"
+						},
+						"internal": {
+							"en": "Everyone signed in",
+							"de": "Alle Angemeldeten"
+						},
+						"public": {
+							"en": "Everyone",
+							"de": "Alle"
+						}
+					}
+				}
+			]
+		},
+		"save_pipeline": {
+			"title": {
+				"en": "Run or change a pipeline on GitLab",
+				"de": "Pipeline auf GitLab starten oder ändern"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "merge_request_iid",
+					"label": {
+						"en": "Merge request",
+						"de": "Merge Request"
+					}
+				},
+				{
+					"path": "pipeline_id",
+					"label": {
+						"en": "Pipeline",
+						"de": "Pipeline"
+					}
+				},
+				{
+					"path": "action",
+					"label": {
+						"en": "What",
+						"de": "Was"
+					},
+					"values": {
+						"retry": {
+							"en": "Run failed jobs again",
+							"de": "Fehlgeschlagene Jobs wiederholen"
+						},
+						"cancel": {
+							"en": "Cancel",
+							"de": "Abbrechen"
+						},
+						"update": {
+							"en": "Rename",
+							"de": "Umbenennen"
+						}
+					}
+				},
+				{
+					"path": "ref",
+					"label": {
+						"en": "Branch or tag",
+						"de": "Branch oder Tag"
+					}
+				},
+				{
+					"path": "variables",
+					"label": {
+						"en": "Variables",
+						"de": "Variablen"
+					}
+				},
+				{
+					"path": "inputs",
+					"label": {
+						"en": "Inputs",
+						"de": "Eingaben"
+					}
+				}
+			]
+		},
+		"save_pipeline_job": {
+			"title": {
+				"en": "Start a manual job on GitLab",
+				"de": "Manuellen Job auf GitLab starten"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "job_id",
+					"label": {
+						"en": "Job",
+						"de": "Job"
+					}
+				},
+				{
+					"path": "variables",
+					"label": {
+						"en": "Variables",
+						"de": "Variablen"
+					}
+				}
+			]
+		},
+		"delete_pipeline": {
+			"rule": "never"
+		},
+		"delete_project_memory": {
+			"rule": "never"
+		},
+		"search": {
+			"title": {
+				"en": "Search GitLab",
+				"de": "In GitLab suchen"
+			},
+			"names": ["search"],
+			"fields": [
+				{
+					"path": "search",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				},
+				{
+					"path": "scope",
+					"label": {
+						"en": "Looks in",
+						"de": "Sucht in"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "group_id",
+					"label": {
+						"en": "Group",
+						"de": "Gruppe"
+					}
+				}
+			]
+		},
+		"list_work_items": {
+			"title": {
+				"en": "List issues and tasks on GitLab",
+				"de": "Issues und Aufgaben auf GitLab auflisten"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "group_id",
+					"label": {
+						"en": "Group",
+						"de": "Gruppe"
+					}
+				},
+				{
+					"path": "search",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				},
+				{
+					"path": "state",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"opened": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"closed": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"merged": {
+							"en": "Merged",
+							"de": "Gemergt"
+						},
+						"all": {
+							"en": "All",
+							"de": "Alle"
+						}
+					}
+				}
+			]
+		},
+		"get_work_item": {
+			"title": {
+				"en": "Read an issue or task on GitLab",
+				"de": "Issue oder Aufgabe auf GitLab lesen"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "group_id",
+					"label": {
+						"en": "Group",
+						"de": "Gruppe"
+					}
+				},
+				{
+					"path": "work_item_iid",
+					"label": {
+						"en": "Issue or task",
+						"de": "Issue oder Aufgabe"
+					}
+				}
+			]
+		},
+		"list_merge_requests": {
+			"title": {
+				"en": "List merge requests on GitLab",
+				"de": "Merge Requests auf GitLab auflisten"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "group_id",
+					"label": {
+						"en": "Group",
+						"de": "Gruppe"
+					}
+				},
+				{
+					"path": "search",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				},
+				{
+					"path": "state",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"opened": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"closed": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"merged": {
+							"en": "Merged",
+							"de": "Gemergt"
+						},
+						"all": {
+							"en": "All",
+							"de": "Alle"
+						}
+					}
+				}
+			]
+		},
+		"get_merge_request": {
+			"title": {
+				"en": "Read a merge request on GitLab",
+				"de": "Merge Request auf GitLab lesen"
+			},
+			"fields": [
+				{
+					"path": "url",
+					"label": {
+						"en": "Address",
+						"de": "Adresse"
+					}
+				},
+				{
+					"path": "project_id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "merge_request_iid",
+					"label": {
+						"en": "Merge request",
+						"de": "Merge Request"
+					}
+				}
+			]
+		},
+		"get_pipeline": {
+			"title": {
+				"en": "Read a pipeline on GitLab",
+				"de": "Pipeline auf GitLab lesen"
+			},
+			"fields": [
+				{
+					"path": "id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "pipeline_id",
+					"label": {
+						"en": "Pipeline",
+						"de": "Pipeline"
+					}
+				}
+			]
+		},
+		"get_job": {
+			"title": {
+				"en": "Read a job on GitLab",
+				"de": "Job auf GitLab lesen"
+			},
+			"fields": [
+				{
+					"path": "id",
+					"label": {
+						"en": "Project",
+						"de": "Projekt"
+					}
+				},
+				{
+					"path": "job_id",
+					"label": {
+						"en": "Job",
+						"de": "Job"
+					}
+				}
+			]
+		}
+	}
+}

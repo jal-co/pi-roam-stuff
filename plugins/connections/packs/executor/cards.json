@@ -1,0 +1,80 @@
+{
+	"version": 1,
+	"actions": {
+		"executor_*": { "rule": "ask" },
+		"call": {
+			"rule": "ask",
+			"title": { "en": "Use tools of your apps at Executor", "de": "Werkzeuge deiner Apps bei Executor benutzen" },
+			"names": ["calls.path", "path"],
+			"fields": [
+				{ "path": "calls.path", "label": { "en": "Tool", "de": "Werkzeug" } },
+				{ "path": "calls.input", "label": { "en": "It gets", "de": "Es bekommt" } }
+			],
+			"facts": [
+				{
+					"path": "calls.path",
+					"words": {
+						"en": "This reaches every tool your sign-in at Executor allows, also those you set to Never in Pi.",
+						"de": "Das erreicht jedes Werkzeug, das deine Anmeldung bei Executor erlaubt, auch die, die in Pi auf Nie stehen."
+					}
+				}
+			]
+		},
+		"execute": {
+			"rule": "ask",
+			"title": { "en": "Run code on your apps at Executor", "de": "Code mit deinen Apps bei Executor ausführen" },
+			"fields": [{ "path": "code", "label": { "en": "This code runs", "de": "Dieser Code läuft" }, "as": "code" }],
+			"facts": [
+				{
+					"path": "code",
+					"words": {
+						"en": "It can use every tool your sign-in at Executor allows, also those you set to Never in Pi. If you don't understand it, don't allow it.",
+						"de": "Er kann jedes Werkzeug benutzen, das deine Anmeldung bei Executor erlaubt, auch die auf Nie. Verstehst du ihn nicht, erlaub ihn nicht."
+					}
+				},
+				{ "path": "code", "count": "characters" }
+			]
+		},
+		"resume": {
+			"rule": "ask",
+			"title": { "en": "Go on with what waits at Executor", "de": "Bei Executor weitermachen, was dort wartet" },
+			"fields": [{ "path": "requestId", "label": { "en": "What waits", "de": "Was wartet" } }],
+			"facts": [
+				{
+					"path": "requestId",
+					"words": {
+						"en": "This can answer a question that Executor has for you.",
+						"de": "Das kann eine Frage beantworten, die Executor an dich hat."
+					}
+				}
+			]
+		},
+		"search": {
+			"title": { "en": "Look for tools at Executor", "de": "Werkzeuge bei Executor suchen" },
+			"names": ["query", "namespace"],
+			"fields": [
+				{ "path": "query", "label": { "en": "Search for", "de": "Suche nach" } },
+				{ "path": "namespace", "label": { "en": "In the app", "de": "In der App" } },
+				{ "path": "limit", "label": { "en": "At most", "de": "Höchstens" }, "minor": true },
+				{ "path": "offset", "label": { "en": "Starting after", "de": "Beginnt nach" }, "minor": true }
+			]
+		},
+		"describe": {
+			"title": {
+				"en": "Read what a tool at Executor needs",
+				"de": "Nachlesen, was ein Werkzeug bei Executor braucht"
+			},
+			"names": ["paths"],
+			"fields": [{ "path": "paths", "label": { "en": "Tools", "de": "Werkzeuge" } }]
+		},
+		"skills": {
+			"title": { "en": "Read instructions from Executor", "de": "Anleitungen von Executor lesen" },
+			"names": ["name", "app"],
+			"fields": [
+				{ "path": "app", "label": { "en": "App", "de": "App" } },
+				{ "path": "name", "label": { "en": "Instructions", "de": "Anleitung" } },
+				{ "path": "file", "label": { "en": "File", "de": "Datei" } }
+			]
+		}
+	}
+}

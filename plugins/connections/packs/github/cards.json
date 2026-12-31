@@ -1,0 +1,1226 @@
+{
+	"version": 1,
+	"actions": {
+		"issue_write": {
+			"title": {
+				"en": "Create or change an issue on GitHub",
+				"de": "Issue auf GitHub anlegen oder ändern"
+			},
+			"names": ["title"],
+			"fields": [
+				{
+					"path": "method",
+					"label": {
+						"en": "What",
+						"de": "Was"
+					},
+					"values": {
+						"create": {
+							"en": "Create a new one",
+							"de": "Neu anlegen"
+						},
+						"update": {
+							"en": "Change this one",
+							"de": "Dieses ändern"
+						}
+					}
+				},
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "issue_number",
+					"label": {
+						"en": "Issue",
+						"de": "Issue"
+					}
+				},
+				{
+					"path": "title",
+					"label": {
+						"en": "Title",
+						"de": "Titel"
+					}
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "state",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"open": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"closed": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"OPEN": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"CLOSED": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"all": {
+							"en": "Open and closed",
+							"de": "Offen und geschlossen"
+						}
+					}
+				},
+				{
+					"path": "labels",
+					"label": {
+						"en": "Labels",
+						"de": "Labels"
+					}
+				},
+				{
+					"path": "assignees",
+					"label": {
+						"en": "Assigned to",
+						"de": "Zugewiesen an"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "Saved on GitHub",
+					"de": "Auf GitHub gespeichert"
+				},
+				"link": "url"
+			}
+		},
+		"add_issue_comment": {
+			"title": {
+				"en": "Comment on GitHub",
+				"de": "Auf GitHub kommentieren"
+			},
+			"names": ["body"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "issue_number",
+					"label": {
+						"en": "Issue or pull request",
+						"de": "Issue oder Pull Request"
+					}
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "reaction",
+					"label": {
+						"en": "Reaction",
+						"de": "Reaktion"
+					}
+				}
+			]
+		},
+		"update_issue_comment": {
+			"title": {
+				"en": "Change a comment on GitHub",
+				"de": "Kommentar auf GitHub ändern"
+			},
+			"names": ["body"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				}
+			]
+		},
+		"create_pull_request": {
+			"title": {
+				"en": "Open a pull request on GitHub",
+				"de": "Pull Request auf GitHub öffnen"
+			},
+			"names": ["title"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "title",
+					"label": {
+						"en": "Title",
+						"de": "Titel"
+					}
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "head",
+					"label": {
+						"en": "From branch",
+						"de": "Von Branch"
+					}
+				},
+				{
+					"path": "base",
+					"label": {
+						"en": "Into branch",
+						"de": "In Branch"
+					}
+				},
+				{
+					"path": "draft",
+					"label": {
+						"en": "As a draft",
+						"de": "Als Entwurf"
+					}
+				},
+				{
+					"path": "reviewers",
+					"label": {
+						"en": "Reviewers",
+						"de": "Reviewer"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "Opened on GitHub",
+					"de": "Auf GitHub geöffnet"
+				},
+				"link": "url"
+			}
+		},
+		"update_pull_request": {
+			"title": {
+				"en": "Change a pull request on GitHub",
+				"de": "Pull Request auf GitHub ändern"
+			},
+			"names": ["title"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "pullNumber",
+					"label": {
+						"en": "Pull request",
+						"de": "Pull Request"
+					}
+				},
+				{
+					"path": "title",
+					"label": {
+						"en": "Title",
+						"de": "Titel"
+					}
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				},
+				{
+					"path": "state",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"open": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"closed": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"OPEN": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"CLOSED": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"all": {
+							"en": "Open and closed",
+							"de": "Offen und geschlossen"
+						}
+					}
+				},
+				{
+					"path": "base",
+					"label": {
+						"en": "Into branch",
+						"de": "In Branch"
+					}
+				},
+				{
+					"path": "draft",
+					"label": {
+						"en": "As a draft",
+						"de": "Als Entwurf"
+					}
+				},
+				{
+					"path": "reviewers",
+					"label": {
+						"en": "Reviewers",
+						"de": "Reviewer"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "Changed on GitHub",
+					"de": "Auf GitHub geändert"
+				},
+				"link": "url"
+			}
+		},
+		"pull_request_review_write": {
+			"title": {
+				"en": "Review a pull request on GitHub",
+				"de": "Pull Request auf GitHub reviewen"
+			},
+			"names": ["body"],
+			"fields": [
+				{
+					"path": "method",
+					"label": {
+						"en": "What",
+						"de": "Was"
+					},
+					"values": {
+						"create": {
+							"en": "Write a review",
+							"de": "Review schreiben"
+						},
+						"submit_pending": {
+							"en": "Submit the review begun before",
+							"de": "Begonnenes Review abschicken"
+						},
+						"delete_pending": {
+							"en": "Discard the review begun before",
+							"de": "Begonnenes Review verwerfen"
+						},
+						"resolve_thread": {
+							"en": "Mark a thread as resolved",
+							"de": "Diskussion als erledigt markieren"
+						},
+						"unresolve_thread": {
+							"en": "Open a thread again",
+							"de": "Diskussion wieder öffnen"
+						}
+					}
+				},
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "pullNumber",
+					"label": {
+						"en": "Pull request",
+						"de": "Pull Request"
+					}
+				},
+				{
+					"path": "event",
+					"label": {
+						"en": "Verdict",
+						"de": "Urteil"
+					},
+					"values": {
+						"APPROVE": {
+							"en": "Approve",
+							"de": "Zustimmen"
+						},
+						"REQUEST_CHANGES": {
+							"en": "Ask for changes",
+							"de": "Änderungen verlangen"
+						},
+						"COMMENT": {
+							"en": "Comment only",
+							"de": "Nur kommentieren"
+						}
+					}
+				},
+				{
+					"path": "body",
+					"label": {
+						"en": "Text",
+						"de": "Text"
+					},
+					"as": "markdown"
+				}
+			]
+		},
+		"merge_pull_request": {
+			"title": {
+				"en": "Merge a pull request on GitHub",
+				"de": "Pull Request auf GitHub mergen"
+			},
+			"names": ["commit_title"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "pullNumber",
+					"label": {
+						"en": "Pull request",
+						"de": "Pull Request"
+					}
+				},
+				{
+					"path": "merge_method",
+					"label": {
+						"en": "How",
+						"de": "Wie"
+					},
+					"values": {
+						"merge": {
+							"en": "Merge commit",
+							"de": "Merge-Commit"
+						},
+						"squash": {
+							"en": "As one commit",
+							"de": "Als ein Commit"
+						},
+						"rebase": {
+							"en": "Rebase",
+							"de": "Rebase"
+						}
+					}
+				},
+				{
+					"path": "commit_title",
+					"label": {
+						"en": "Commit title",
+						"de": "Commit-Titel"
+					}
+				},
+				{
+					"path": "commit_message",
+					"label": {
+						"en": "Commit message",
+						"de": "Commit-Nachricht"
+					}
+				}
+			]
+		},
+		"create_or_update_file": {
+			"title": {
+				"en": "Write a file on GitHub",
+				"de": "Datei auf GitHub schreiben"
+			},
+			"names": ["path"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "branch",
+					"label": {
+						"en": "Branch",
+						"de": "Branch"
+					}
+				},
+				{
+					"path": "path",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				},
+				{
+					"path": "content",
+					"label": {
+						"en": "Content",
+						"de": "Inhalt"
+					},
+					"as": "code"
+				},
+				{
+					"path": "message",
+					"label": {
+						"en": "Commit message",
+						"de": "Commit-Nachricht"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "Written on GitHub",
+					"de": "Auf GitHub geschrieben"
+				},
+				"link": "content.html_url",
+				"title": "content.path"
+			}
+		},
+		"push_files": {
+			"title": {
+				"en": "Write files on GitHub",
+				"de": "Dateien auf GitHub schreiben"
+			},
+			"names": ["message"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "branch",
+					"label": {
+						"en": "Branch",
+						"de": "Branch"
+					}
+				},
+				{
+					"path": "message",
+					"label": {
+						"en": "Commit message",
+						"de": "Commit-Nachricht"
+					}
+				},
+				{
+					"path": "files",
+					"label": {
+						"en": "Files",
+						"de": "Dateien"
+					}
+				},
+				{
+					"path": "files.path",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				},
+				{
+					"path": "files.content",
+					"label": {
+						"en": "Content",
+						"de": "Inhalt"
+					},
+					"as": "code"
+				}
+			]
+		},
+		"create_branch": {
+			"title": {
+				"en": "Create a branch on GitHub",
+				"de": "Branch auf GitHub anlegen"
+			},
+			"names": ["branch"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "branch",
+					"label": {
+						"en": "Branch",
+						"de": "Branch"
+					}
+				},
+				{
+					"path": "from_branch",
+					"label": {
+						"en": "From branch",
+						"de": "Von Branch"
+					}
+				}
+			]
+		},
+		"create_repository": {
+			"title": {
+				"en": "Create a repository on GitHub",
+				"de": "Repository auf GitHub anlegen"
+			},
+			"names": ["name"],
+			"fields": [
+				{
+					"path": "name",
+					"label": {
+						"en": "Name",
+						"de": "Name"
+					}
+				},
+				{
+					"path": "organization",
+					"label": {
+						"en": "Organization",
+						"de": "Organisation"
+					}
+				},
+				{
+					"path": "description",
+					"label": {
+						"en": "Description",
+						"de": "Beschreibung"
+					}
+				},
+				{
+					"path": "private",
+					"label": {
+						"en": "Private",
+						"de": "Privat"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "Created on GitHub",
+					"de": "Auf GitHub angelegt"
+				},
+				"link": "url"
+			}
+		},
+		"delete_file": {
+			"rule": "never"
+		},
+		"delete_repository": {
+			"rule": "never"
+		},
+		"list_issues": {
+			"title": {
+				"en": "List issues on GitHub",
+				"de": "Issues auf GitHub auflisten"
+			},
+			"names": ["repo"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "state",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"open": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"closed": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"OPEN": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"CLOSED": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"all": {
+							"en": "Open and closed",
+							"de": "Offen und geschlossen"
+						}
+					}
+				},
+				{
+					"path": "labels",
+					"label": {
+						"en": "Labels",
+						"de": "Labels"
+					}
+				}
+			],
+			"result": {
+				"view": "list",
+				"heading": {
+					"en": "Issues on GitHub",
+					"de": "Issues auf GitHub"
+				},
+				"items": "issues",
+				"title": "title",
+				"fields": [
+					{
+						"path": "number",
+						"label": {
+							"en": "Number",
+							"de": "Nummer"
+						}
+					},
+					{
+						"path": "state",
+						"label": {
+							"en": "State",
+							"de": "Status"
+						},
+						"values": {
+							"open": {
+								"en": "Open",
+								"de": "Offen"
+							},
+							"closed": {
+								"en": "Closed",
+								"de": "Geschlossen"
+							},
+							"OPEN": {
+								"en": "Open",
+								"de": "Offen"
+							},
+							"CLOSED": {
+								"en": "Closed",
+								"de": "Geschlossen"
+							},
+							"all": {
+								"en": "Open and closed",
+								"de": "Offen und geschlossen"
+							}
+						}
+					},
+					{
+						"path": "user.login",
+						"label": {
+							"en": "By",
+							"de": "Von"
+						}
+					},
+					{
+						"path": "updated_at",
+						"label": {
+							"en": "Changed",
+							"de": "Geändert"
+						},
+						"as": "date"
+					}
+				]
+			}
+		},
+		"search_issues": {
+			"title": {
+				"en": "Search issues on GitHub",
+				"de": "Issues auf GitHub suchen"
+			},
+			"names": ["query"],
+			"fields": [
+				{
+					"path": "query",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				},
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				}
+			],
+			"result": {
+				"view": "list",
+				"heading": {
+					"en": "Found on GitHub",
+					"de": "Auf GitHub gefunden"
+				},
+				"items": "items",
+				"title": "title",
+				"link": "html_url",
+				"fields": [
+					{
+						"path": "state",
+						"label": {
+							"en": "State",
+							"de": "Status"
+						},
+						"values": {
+							"open": {
+								"en": "Open",
+								"de": "Offen"
+							},
+							"closed": {
+								"en": "Closed",
+								"de": "Geschlossen"
+							},
+							"OPEN": {
+								"en": "Open",
+								"de": "Offen"
+							},
+							"CLOSED": {
+								"en": "Closed",
+								"de": "Geschlossen"
+							},
+							"all": {
+								"en": "Open and closed",
+								"de": "Offen und geschlossen"
+							}
+						}
+					},
+					{
+						"path": "user.login",
+						"label": {
+							"en": "By",
+							"de": "Von"
+						}
+					},
+					{
+						"path": "updated_at",
+						"label": {
+							"en": "Changed",
+							"de": "Geändert"
+						},
+						"as": "date"
+					}
+				]
+			}
+		},
+		"search_pull_requests": {
+			"title": {
+				"en": "Search pull requests on GitHub",
+				"de": "Pull Requests auf GitHub suchen"
+			},
+			"names": ["query"],
+			"fields": [
+				{
+					"path": "query",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				},
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				}
+			],
+			"result": {
+				"view": "list",
+				"heading": {
+					"en": "Found on GitHub",
+					"de": "Auf GitHub gefunden"
+				},
+				"items": "items",
+				"title": "title",
+				"link": "html_url",
+				"fields": [
+					{
+						"path": "state",
+						"label": {
+							"en": "State",
+							"de": "Status"
+						},
+						"values": {
+							"open": {
+								"en": "Open",
+								"de": "Offen"
+							},
+							"closed": {
+								"en": "Closed",
+								"de": "Geschlossen"
+							},
+							"OPEN": {
+								"en": "Open",
+								"de": "Offen"
+							},
+							"CLOSED": {
+								"en": "Closed",
+								"de": "Geschlossen"
+							},
+							"all": {
+								"en": "Open and closed",
+								"de": "Offen und geschlossen"
+							}
+						}
+					},
+					{
+						"path": "user.login",
+						"label": {
+							"en": "By",
+							"de": "Von"
+						}
+					},
+					{
+						"path": "updated_at",
+						"label": {
+							"en": "Changed",
+							"de": "Geändert"
+						},
+						"as": "date"
+					}
+				]
+			}
+		},
+		"search_code": {
+			"title": {
+				"en": "Search code on GitHub",
+				"de": "Code auf GitHub suchen"
+			},
+			"names": ["query"],
+			"fields": [
+				{
+					"path": "query",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				}
+			]
+		},
+		"search_repositories": {
+			"title": {
+				"en": "Search repositories on GitHub",
+				"de": "Repositories auf GitHub suchen"
+			},
+			"names": ["query"],
+			"fields": [
+				{
+					"path": "query",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				}
+			],
+			"result": {
+				"view": "list",
+				"heading": {
+					"en": "Found on GitHub",
+					"de": "Auf GitHub gefunden"
+				},
+				"items": "items",
+				"title": "full_name",
+				"link": "html_url",
+				"fields": [
+					{
+						"path": "description",
+						"label": {
+							"en": "About",
+							"de": "Worum es geht"
+						}
+					},
+					{
+						"path": "updated_at",
+						"label": {
+							"en": "Changed",
+							"de": "Geändert"
+						},
+						"as": "date"
+					}
+				]
+			}
+		},
+		"list_pull_requests": {
+			"title": {
+				"en": "List pull requests on GitHub",
+				"de": "Pull Requests auf GitHub auflisten"
+			},
+			"names": ["repo"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "state",
+					"label": {
+						"en": "State",
+						"de": "Status"
+					},
+					"values": {
+						"open": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"closed": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"OPEN": {
+							"en": "Open",
+							"de": "Offen"
+						},
+						"CLOSED": {
+							"en": "Closed",
+							"de": "Geschlossen"
+						},
+						"all": {
+							"en": "Open and closed",
+							"de": "Offen und geschlossen"
+						}
+					}
+				}
+			]
+		},
+		"issue_read": {
+			"title": {
+				"en": "Read an issue on GitHub",
+				"de": "Issue auf GitHub lesen"
+			},
+			"names": ["issue_number"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "issue_number",
+					"label": {
+						"en": "Issue",
+						"de": "Issue"
+					}
+				}
+			]
+		},
+		"pull_request_read": {
+			"title": {
+				"en": "Read a pull request on GitHub",
+				"de": "Pull Request auf GitHub lesen"
+			},
+			"names": ["pullNumber"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "pullNumber",
+					"label": {
+						"en": "Pull request",
+						"de": "Pull Request"
+					}
+				}
+			]
+		},
+		"get_file_contents": {
+			"title": {
+				"en": "Read a file on GitHub",
+				"de": "Datei auf GitHub lesen"
+			},
+			"names": ["path"],
+			"fields": [
+				{
+					"path": "owner",
+					"label": {
+						"en": "Owner",
+						"de": "Besitzer"
+					}
+				},
+				{
+					"path": "repo",
+					"label": {
+						"en": "Repository",
+						"de": "Repository"
+					}
+				},
+				{
+					"path": "path",
+					"label": {
+						"en": "File or folder",
+						"de": "Datei oder Ordner"
+					}
+				}
+			]
+		}
+	}
+}

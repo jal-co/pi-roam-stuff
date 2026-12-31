@@ -1,0 +1,79 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "slack",
+	"version": "1.0.0",
+	"description": "Searches and reads messages, files and canvases in Slack through its official MCP server, and writes there after a person has said yes.",
+	"license": "MIT",
+	"keywords": ["slack", "messages", "channels", "canvases"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Slack",
+			"line": {
+				"en": "Search and read messages, write messages and canvases",
+				"de": "Nachrichten suchen und lesen, Nachrichten und Canvases schreiben"
+			},
+			"notes": [
+				{
+					"en": "Agents see what you see in Slack, private channels and direct messages too. What they send goes out in your name.",
+					"de": "Agenten sehen, was du in Slack siehst, auch private Channels und Direktnachrichten. Was sie senden, geht in deinem Namen hinaus."
+				},
+				{
+					"en": "The app is for one workspace. An admin there may have to approve it first.",
+					"de": "Die App gilt für einen Workspace. Ein Admin muss sie dort vielleicht erst freigeben."
+				}
+			],
+			"prompts": [
+				{
+					"en": "What was decided in our Slack channels this week? List each decision with who made it and a link to the message.",
+					"de": "Was wurde diese Woche in unseren Slack-Channels entschieden? Nenn jede Entscheidung mit der Person und einem Link zur Nachricht."
+				},
+				{
+					"en": "Which questions to me in Slack haven't I answered yet? Draft an answer to each, and send none before I agree.",
+					"de": "Welche Fragen an mich in Slack habe ich noch nicht beantwortet? Entwirf je eine Antwort und sende keine, bevor ich zustimme."
+				}
+			],
+			"app": {
+				"console": "https://api.slack.com/apps?new_app=1&manifest_yaml=display_information%3A%0A%20%20name%3A%20Pi%0Aoauth_config%3A%0A%20%20redirect_urls%3A%0A%20%20%20%20-%20http%3A%2F%2F127.0.0.1%3A21847%2Fcallback%0A%20%20scopes%3A%0A%20%20%20%20user%3A%0A%20%20%20%20%20%20-%20search%3Aread.public%0A%20%20%20%20%20%20-%20search%3Aread.private%0A%20%20%20%20%20%20-%20search%3Aread.mpim%0A%20%20%20%20%20%20-%20search%3Aread.im%0A%20%20%20%20%20%20-%20search%3Aread.files%0A%20%20%20%20%20%20-%20search%3Aread.users%0A%20%20%20%20%20%20-%20channels%3Ahistory%0A%20%20%20%20%20%20-%20groups%3Ahistory%0A%20%20%20%20%20%20-%20mpim%3Ahistory%0A%20%20%20%20%20%20-%20im%3Ahistory%0A%20%20%20%20%20%20-%20channels%3Aread%0A%20%20%20%20%20%20-%20groups%3Aread%0A%20%20%20%20%20%20-%20mpim%3Aread%0A%20%20%20%20%20%20-%20im%3Aread%0A%20%20%20%20%20%20-%20files%3Aread%0A%20%20%20%20%20%20-%20users%3Aread%0A%20%20%20%20%20%20-%20users%3Aread.email%0A%20%20%20%20%20%20-%20canvases%3Aread%0A%20%20%20%20%20%20-%20canvases%3Awrite%0A%20%20%20%20%20%20-%20reactions%3Aread%0A%20%20%20%20%20%20-%20reactions%3Awrite%0A%20%20%20%20%20%20-%20chat%3Awrite%0Asettings%3A%0A%20%20is_mcp_enabled%3A%20true%0A",
+				"steps": [
+					{
+						"en": "Pick your workspace and create the app. The permissions and the return address below are filled in already",
+						"de": "Wähl deinen Workspace und leg die App an. Die Berechtigungen und die Rücksprung-Adresse von unten sind schon eingetragen"
+					},
+					{
+						"en": "Under Agents, check that Slack Model Context Protocol (MCP) Server is on",
+						"de": "Prüf unter Agents, dass Slack Model Context Protocol (MCP) Server eingeschaltet ist"
+					},
+					{
+						"en": "Copy the Client ID and the Client Secret from Basic Information",
+						"de": "Kopier unter Basic Information die Client ID und das Client Secret"
+					}
+				],
+				"secret": "needed",
+				"scopes": [
+					"search:read.public",
+					"search:read.private",
+					"search:read.mpim",
+					"search:read.im",
+					"search:read.files",
+					"search:read.users",
+					"channels:history",
+					"groups:history",
+					"mpim:history",
+					"im:history",
+					"channels:read",
+					"groups:read",
+					"mpim:read",
+					"im:read",
+					"files:read",
+					"users:read",
+					"users:read.email",
+					"canvases:read",
+					"canvases:write",
+					"reactions:read",
+					"reactions:write",
+					"chat:write"
+				]
+			}
+		}
+	}
+}

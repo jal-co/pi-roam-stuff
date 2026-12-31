@@ -5,7 +5,7 @@
 // `npm run build -- <scope> <folder>` instead builds the older kit into a plugin elsewhere that draws with a copy of it:
 // `kit/kit.js` (the components it imports, with Radix in them; React stays the page's), `kit/kit.d.ts` and `kit/kit.css`.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
@@ -18,6 +18,7 @@ const DRAWN = {
 	autocompact: "autocompact",
 	checklist: "checklist",
 	command: "command",
+	connections: "connections",
 	controls: "pi-controls",
 	guardrails: "guardrails",
 	"hide-things": "hide-things",
@@ -56,12 +57,14 @@ const host = {
 		onResolve({ filter: /^@earendil-works\// }, ({ path }) => ({ path, external: true, sideEffects: false }));
 	},
 };
+/** What a plugin draws may be in a `web` folder of its own. */
+const pagesIn = (folder) => (existsSync(new URL("web/", folder)) ? readdirSync(new URL("web/", folder)).map((file) => `web/${file}`) : []);
 /** The names a plugin's own files import from `built`: only those are built in. */
 function usedBy(folder, built = "kit/kit.js") {
 	const names = new Set();
-	for (const file of readdirSync(folder)) {
+	for (const file of [...readdirSync(folder), ...pagesIn(folder)]) {
 		if (!/\.tsx?$/.test(file)) continue;
-		for (const [, list] of readFileSync(new URL(file, folder), "utf8").matchAll(new RegExp(`import \\{([^}]*)\\} from "\\./${built.replace(".", "\\.")}"`, "g")))
+		for (const [, list] of readFileSync(new URL(file, folder), "utf8").matchAll(new RegExp(`import \\{([^}]*)\\} from "\\.{1,2}/${built.replace(".", "\\.")}"`, "g")))
 			for (const each of list.split(",")) if (each.trim() !== "" && !each.trim().startsWith("type ")) names.add(each.trim().split(" as ")[0]);
 	}
 	return [...names].sort();
@@ -155,7 +158,7 @@ async function buildDrawn() {
 		// What another plugin draws in there, or a guest, keeps its own look, up to what this plugin draws in that again.
 		const theirs = `${own} :is([data-ui]:not(${own}), [data-guest-of="${scope}"] > :not(${own}))`;
 		const reach = `:is(${own}, ${own} *):where(:not(:is(${theirs}, ${theirs} *):not(${theirs} ${own}, ${theirs} ${own} *)))`;
-		const css = tailwind("layout.css", [`@source "${folder.pathname}*.tsx";`], new URL("layout.css", out))
+		const css = tailwind("layout.css", [`@source "${folder.pathname}*.tsx";`, `@source "${folder.pathname}web/*.tsx";`], new URL("layout.css", out))
 			.replaceAll(":root, :host", own)
 			.replaceAll('data-ui="scope"', `data-ui="${scope}"`)
 			.replaceAll(".own-reach", reach)

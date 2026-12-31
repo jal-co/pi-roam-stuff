@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "google-contacts",
+	"version": "1.0.0",
+	"description": "How to look up people in Google Contacts.",
+	"license": "MIT",
+	"keywords": ["google contacts", "people"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Google Contacts",
+			"links": ["contacts.google.com"],
+			"prompts": [
+				{
+					"en": "Find the address and phone number of my contact at Brook & Sons.",
+					"de": "Such mir Adresse und Telefonnummer von meinem Kontakt bei Müller Bau heraus."
+				},
+				{
+					"en": "Who are the people I need for the kickoff? Look up their addresses and write the invitation as a draft.",
+					"de": "Wen brauche ich für das Kickoff? Such die Adressen heraus und schreib die Einladung als Entwurf."
+				}
+			]
+		}
+	}
+}

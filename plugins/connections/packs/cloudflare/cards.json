@@ -1,0 +1,132 @@
+{
+	"version": 1,
+	"actions": {
+		"execute": {
+			"rule": "ask",
+			"title": {
+				"en": "Run code on your Cloudflare account",
+				"de": "Code in deinem Cloudflare-Konto ausführen"
+			},
+			"fields": [
+				{
+					"path": "account_id",
+					"label": {
+						"en": "Cloudflare account",
+						"de": "Cloudflare-Konto"
+					}
+				},
+				{
+					"path": "code",
+					"label": {
+						"en": "This code runs",
+						"de": "Dieser Code läuft"
+					},
+					"as": "code"
+				},
+				{
+					"path": "truncate",
+					"label": {
+						"en": "Shorten the answer",
+						"de": "Antwort kürzen"
+					},
+					"minor": true
+				}
+			],
+			"facts": [
+				{
+					"path": "code",
+					"words": {
+						"en": "It can read, change or delete anything your sign-in at Cloudflare allows. If you don't understand it, don't allow it.",
+						"de": "Er kann alles lesen, ändern oder löschen, was deine Anmeldung bei Cloudflare erlaubt. Verstehst du ihn nicht, erlaub ihn nicht."
+					}
+				},
+				{
+					"path": "code",
+					"count": "characters"
+				}
+			]
+		},
+		"search": {
+			"title": {
+				"en": "Look something up in Cloudflare's API description",
+				"de": "In der API-Beschreibung von Cloudflare nachsehen"
+			},
+			"fields": [
+				{
+					"path": "code",
+					"label": {
+						"en": "Searches with this code",
+						"de": "Sucht mit diesem Code"
+					},
+					"as": "code"
+				},
+				{
+					"path": "truncate",
+					"label": {
+						"en": "Shorten the answer",
+						"de": "Antwort kürzen"
+					},
+					"minor": true
+				}
+			],
+			"facts": [
+				{
+					"path": "code",
+					"words": {
+						"en": "Cloudflare says this doesn't reach your account.",
+						"de": "Laut Cloudflare kommt das nicht an dein Konto."
+					}
+				}
+			]
+		},
+		"docs": {
+			"title": {
+				"en": "Search Cloudflare's documentation",
+				"de": "In der Dokumentation von Cloudflare suchen"
+			},
+			"names": ["query"],
+			"fields": [
+				{
+					"path": "query",
+					"label": {
+						"en": "Search for",
+						"de": "Suche nach"
+					}
+				}
+			],
+			"result": {
+				"view": "list",
+				"heading": {
+					"en": "Found in Cloudflare's documentation",
+					"de": "In der Dokumentation von Cloudflare gefunden"
+				},
+				"items": "results",
+				"title": "title",
+				"link": "url"
+			}
+		},
+		"whoami": {
+			"title": {
+				"en": "See who is signed in at Cloudflare",
+				"de": "Nachsehen, wer bei Cloudflare angemeldet ist"
+			}
+		},
+		"submit_feedback": {
+			"rule": "ask",
+			"title": {
+				"en": "Send feedback to Cloudflare",
+				"de": "Feedback an Cloudflare senden"
+			},
+			"fields": [
+				{
+					"path": "message",
+					"label": {
+						"en": "Cloudflare gets",
+						"de": "Cloudflare bekommt"
+					},
+					"as": "text"
+				}
+			]
+		}
+	}
+}

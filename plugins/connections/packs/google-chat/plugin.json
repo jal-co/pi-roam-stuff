@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "google-chat",
+	"version": "1.0.0",
+	"description": "How to find and answer messages in Google Chat.",
+	"license": "MIT",
+	"keywords": ["google chat", "messages"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Google Chat",
+			"links": ["chat.google.com"],
+			"prompts": [
+				{
+					"en": "What did I miss in the project spaces since yesterday? Only decisions and questions to me.",
+					"de": "Was habe ich seit gestern in den Projekt-Spaces verpasst? Nur Entscheidungen und Fragen an mich."
+				},
+				{
+					"en": "Collect what we decided about the Brook & Sons website in Chat, with who and when.",
+					"de": "Sammle, was wir im Chat zur Website von Müller Bau entschieden haben, mit wem und wann."
+				}
+			]
+		}
+	}
+}

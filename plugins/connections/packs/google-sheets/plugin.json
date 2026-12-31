@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "google-sheets",
+	"version": "1.0.0",
+	"description": "How to read and edit spreadsheets in Google Sheets.",
+	"license": "MIT",
+	"keywords": ["google sheets", "spreadsheets"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Google Sheets",
+			"links": ["docs.google.com"],
+			"prompts": [
+				{
+					"en": "Take the hours from our project sheet, add them up per client for November and tell me which projects are over budget.",
+					"de": "Nimm die Stunden aus unserer Projekttabelle, rechne sie für November pro Kunde zusammen und sag mir, welche Projekte über dem Budget liegen."
+				},
+				{
+					"en": "Add this month's costs to the budget sheet as new rows, in the same form as the rows above.",
+					"de": "Trag die Kosten von diesem Monat als neue Zeilen in die Budgettabelle ein, in derselben Form wie die Zeilen darüber."
+				}
+			]
+		}
+	}
+}

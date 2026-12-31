@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | jalco-sidebar | `plugins/jalco-sidebar` | Based on [Threads](https://github.com/dbachelder/pi-roam-threads) by Dan Bachelder, changed and renamed | MIT (`LICENSE` in the folder) |
 | Roam Git | `plugins/jalco-roam-git` | A fork of GitHub in [PepijnSenders/pi-roam-plugins](https://github.com/PepijnSenders/pi-roam-plugins) by Pepijn Senders; its pull request view follows [T3 Code](https://github.com/pingdotgg/t3code)'s, © T3 Tools Inc. | MIT (`LICENSE` in the folder) |
+| Connections | `plugins/connections` | A fork of [Connections](https://github.com/matthias/pi-roam-connections) by Matthias Platzer, redrawn. What it has from others is in its `THIRD-PARTY-NOTICES` | MIT (`LICENSE` in the folder) |
 | Roam Secrets | `plugins/roam-secrets` | [haytham818/pi-roam-plugins](https://github.com/haytham818/pi-roam-plugins) by haytham, changed | MIT (`LICENSE` in the folder) |
 | Autocompact | `plugins/autocompact` | [andornaut/pi-roam-context-autocompact](https://github.com/andornaut/pi-roam-context-autocompact) by andornaut, changed | MIT (`LICENSE` in the folder) |
 | Checklist | `plugins/checklist` | [utsengar/pi-roam-checklist](https://github.com/utsengar/pi-roam-checklist) by Utkarsh Sengar, changed and renamed | MIT (`LICENSE` in the folder) |
@@ -44,8 +45,7 @@
 ## Beside these
 
 I also run [Device Link](https://github.com/rolandkakonyi/pi-roam-device-link) and
-[Inline images](https://github.com/rolandkakonyi/pi-roam-inline-image) by Roland Kakonyi, and
-[Connections](https://github.com/matthias/pi-roam-connections) by Matthias Platzer (MIT), as they are. None of them is in
-this repository.
+[Inline images](https://github.com/rolandkakonyi/pi-roam-inline-image) by Roland Kakonyi, as they are. Neither is in this
+repository.
 
 Pi Roam is [Earendil](https://earendil.com)'s. This isn't an official project of theirs, nor of anyone named here.

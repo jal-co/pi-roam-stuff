@@ -1,0 +1,4 @@
+/* The tree adds a row for the page while it shows; the entry above it carries the selection. */
+[data-coding-item]:has(.treeRow) {
+	display: none;
+}
