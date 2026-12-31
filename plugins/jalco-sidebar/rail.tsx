@@ -10,7 +10,7 @@ import { SnoozeSheet } from "./snooze-sheet.tsx";
 import styles from "./threads.module.css";
 import { Threads } from "./threads.tsx";
 
-/** The coding app's own body sections (its pins, its project tree): this list stands for both. */
+/** The coding app's own body sections (its pins, its project tree): this list stands for both, but for a guest. */
 const REPLACED: ReadonlySet<string> = new Set(["pi.coding.pinned-section", "pi.coding.places"]);
 
 /** The pins' place among the body's sections: what orders itself before them stands above the sessions. */
@@ -22,6 +22,12 @@ export function ThreadsRail({ model: given }: { readonly model: RailModel }) {
 	const { root, sections } = model;
 	const places = sections.filter((section) => section.slot === "body" && section.order < PINS);
 	useMarksForMenus();
+	const bodies = (own: boolean) =>
+		sections.map((section) =>
+			section.slot === "body" && section.order >= PINS && REPLACED.has(section.part) === own ? (
+				<Body key={section.part} model={model} section={section} />
+			) : null,
+		);
 	return (
 		<nav aria-label={t("rail")} className={styles.rail} data-coding-rail={root} data-ui="threads">
 			<Tooltip.Group>
@@ -51,12 +57,8 @@ export function ThreadsRail({ model: given }: { readonly model: RailModel }) {
 								</div>
 							</>
 						)}
-						<Threads model={model}>
-							{sections.map((section) =>
-								section.slot === "body" && section.order >= PINS && !REPLACED.has(section.part) ? (
-									<Body key={section.part} model={model} section={section} />
-								) : null,
-							)}
+						<Threads instead={bodies(true)} model={model}>
+							{bodies(false)}
 						</Threads>
 					</div>
 				</div>

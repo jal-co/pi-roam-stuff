@@ -10,7 +10,6 @@ import {
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import {
-	NotAvailable,
 	type PagedHold,
 	useAction,
 	useHeld,
@@ -74,8 +73,19 @@ function moreOf(...lists: readonly List<unknown>[]): More | undefined {
 	return left.length === 0 ? undefined : (ctx) => Promise.all(left.map((more) => more(ctx)));
 }
 
-/** `children`: what other plugins put in the rail, Command's search for past chats among them, below the stashed sessions. */
-export function Threads({ model, children }: { readonly model: RailModel; readonly children?: ReactNode }) {
+/**
+ * `children`: what other plugins put in the rail, Command's search for past chats among them, below the stashed sessions.
+ * `instead`: the list for a guest, who may see a chat or a project here but not the place they are all in.
+ */
+export function Threads({
+	model,
+	children,
+	instead,
+}: {
+	readonly model: RailModel;
+	readonly children?: ReactNode;
+	readonly instead: ReactNode;
+}) {
 	const { t } = useWords();
 	const { root } = model;
 	const machines = useMachineNames(root);
@@ -99,7 +109,6 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	const now = useNow(nextWake(rowsOf(snoozed), Date.now()));
 	useReturns(rowsOf(snoozed), waiting, now);
 	const groups = grouped(rows, waiting, now);
-	if (unfiled.kind === "unavailable") return <NotAvailable />;
 	const failed = lists.find((list) => list.kind === "failed");
 	const shared = { model, now, waiting, reported, machines };
 	const groupShared = { ...shared, mayStart, known: unfiled.kind === "ready" };
@@ -117,6 +126,13 @@ export function Threads({ model, children }: { readonly model: RailModel; readon
 	const entries = [...inPlay, ...far].sort((a, b) => bySession(placed(a), placed(b)));
 	const { repos, loose } = byRepo(projects, entries, (each) => (isFar(each) ? (each.far.repo ?? undefined) : repoOf(each)));
 	const moreThreads = moreOf(unfiled, returned, working);
+	if (unfiled.kind === "unavailable")
+		return (
+			<>
+				{instead}
+				{children}
+			</>
+		);
 	return (
 		<>
 			{watching}

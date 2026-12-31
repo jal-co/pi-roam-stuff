@@ -3,6 +3,8 @@
 One model provider over the Anthropic sign-ins your Pi already has. You put your Claude subscriptions in an order. Chats use
 the first one that is ready, and when it reaches its plan's limit the next one takes over until it resets.
 
+<img src="screenshot.webp" alt="Three accounts in order: the first at its limit, the second active, the third ready" width="432">
+
 The relay holds no credentials. For each request it asks the Anthropic provider whose turn it is for its own sign-in, so
 tokens stay where Pi keeps them and are refreshed there.
 

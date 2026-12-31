@@ -2,6 +2,8 @@
 
 An agent asks you for a password or a token in a dialog and uses it in a command without ever seeing it.
 
+<img src="screenshot.webp" alt="The dialog that asks for a secret, where to remember it and for how long" width="656">
+
 > A changed copy of [Roam Secrets](https://github.com/haytham818/pi-roam-plugins) by haytham (MIT, see `LICENSE`), for Pi Roam 1.10 and drawn with shadcn/ui. 
 
 The request waits until you answer or its time runs out. You choose where the value is remembered (this conversation, or

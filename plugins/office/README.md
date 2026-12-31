@@ -2,6 +2,8 @@
 
 Opens Word documents, spreadsheets, slides and CSV files in Files, and lets agents read and write them.
 
+![A spreadsheet open beside the chat that made it](screenshot.webp)
+
 | File | What you can do |
 | --- | --- |
 | `.docx` | Zoom, find words, show tracked changes and comments, read without page breaks. A page wider than the pane opens fitted to it |

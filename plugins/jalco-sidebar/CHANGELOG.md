@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Coding opens again for somebody invited to one chat or project. It stopped with an error for them. They get Pi Roam's own
+  list of what is shared with them.
 - Details has the session's name as its title, clear of the Close.
 - Where a session stands is a dot: amber needs you, red failed or is stuck, green is ready, blue has an answer you haven't
   seen. Resting on the row, or Details in its menu, says it in words. Update Command too, for ready and stuck.

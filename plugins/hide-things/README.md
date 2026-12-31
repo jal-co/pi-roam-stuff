@@ -2,6 +2,8 @@
 
 Choose what shows in the **Things** list of Global's Settings, which grows with every plugin you install.
 
+<img src="screenshot.webp" alt="Every entry of the Things list with a switch, five of them off" width="412">
+
 **Choose what shows here** at the end of the list opens every entry with a switch. Turn one off and it leaves the list. Turn
 it on, or press **Show all**, and it is back.
 

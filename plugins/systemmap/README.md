@@ -2,6 +2,8 @@
 
 Maps of how services connect, which people and agents read and change together.
 
+![A map of a billing system with one path followed through it](screenshot.webp)
+
 In a session, **+**, **New…**, **System Map**. Start from one of five examples, or paste a map as JSON.
 
 - Press a card to see what it touches, or a path above the map to follow it.

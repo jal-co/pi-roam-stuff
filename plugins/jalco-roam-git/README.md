@@ -3,6 +3,8 @@
 Your GitHub pull requests, on a page of their own and beside the chat that works on one. Read the checks, reviews,
 threads and diffs; comment, review and merge there. Watch one, and the agent gets a message when something changes.
 
+![The list of pull requests, and one of them with its reviewers, checks and comments](screenshot.webp)
+
 > A fork of [GitHub](https://github.com/PepijnSenders/pi-roam-plugins/tree/main/github) by Pepijn Senders, with a pull
 > request view after [T3 Code](https://github.com/pingdotgg/t3code)'s. Both are MIT, see `LICENSE`.
 

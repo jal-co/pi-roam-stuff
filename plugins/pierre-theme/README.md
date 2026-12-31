@@ -4,6 +4,8 @@ Pi Roam's dark scheme in Pierre Dark, the palette of Justin's Rex terminal: a `#
 Rex's cursor blue (`#009fff`) as the accent, its ANSI red, green and yellow for status, its selection colour, and
 Geist with Geist Mono for type.
 
+![A chat with a code block in Pierre Dark](screenshot.webp)
+
 ## Use it
 
 Choose **Dark** (or System on a device in dark mode) under your account, Preferences, Appearance. The light scheme is
