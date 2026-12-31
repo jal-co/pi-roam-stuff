@@ -27,7 +27,7 @@ import { COMMAND_MAX, RunCommand } from "./contract.ts";
 import { guardrailsPlugin } from "./plugin.ts";
 import { answerOf, type Evidence, evidenceOf, fitting, standing, type Verdict } from "./review.ts";
 import { reviewerOf } from "./reviewer.ts";
-import { type Config, commandOf, readConfig, ruleFor } from "./rules.ts";
+import { type Config, commandOf, folderFor, readConfig, repeats, ruleFor } from "./rules.ts";
 import { timeLimit } from "./time-limit.ts";
 
 type Asked = { readonly request: RequestId; readonly command: string };
@@ -77,16 +77,21 @@ export default defineFacet((host) => {
 							const rule = ruleFor(command, config.rules);
 							if (rule?.level === "convention") return { block: `${rule.label}: ${rule.message}` };
 							const open = harness.value;
-							const folder = open?.locations.value[conversationKey(api.conversationId)]?.folder ?? "";
+							const folder = folderFor(call.arguments, open?.locations.value[conversationKey(api.conversationId)]?.folder ?? "");
 							const slop = await slopIn(command, folder).catch(() => undefined);
 							if (slop !== undefined) return { block: slop };
 							if (rule === undefined) return undefined;
 							if (command.length > COMMAND_MAX) return { block: `${rule.label}: this command is too long to show a person whole. Put its long text in a file first.` };
 
+							// A wish for one push is none for a push every 30 seconds, so nobody but a person allows that.
+							const again = repeats(call.name, call.arguments);
 							let verdict: Verdict;
 							try {
-								const evidence = [...standing(folder), ...fitting(await said(api, open, context)), ...(answers.get(api.conversationId) ?? [])];
-								verdict = await review(config, evidence, { tool: call.name, command, folder, gate: rule.label }, api, context);
+								if (again !== undefined) verdict = { decision: "ask_user", reason: `It would run ${again}, until the monitor ends.` };
+								else {
+									const evidence = [...standing(folder), ...fitting(await said(api, open, context)), ...(answers.get(api.conversationId) ?? [])];
+									verdict = await review(config, evidence, { tool: call.name, command, folder, gate: rule.label }, api, context);
+								}
 							} catch (error) {
 								context.abortSignal?.throwIfAborted();
 								verdict = { decision: "ask_user", reason: `The check didn't work, so it's yours to decide (${textOf(error)}).` };
@@ -95,7 +100,7 @@ export default defineFacet((host) => {
 							if (verdict.decision === "revise") return { block: `${rule.label}: ${verdict.reason} Change the command and try again.` };
 
 							const gated = { conversationId: api.conversationId, callId: call.id, taskId: api.taskId };
-							const input = { command, gate: rule.label, folder };
+							const input = { command, gate: again === undefined ? rule.label : `${rule.label}, ${again}`, folder };
 							const receipt = await raiseAsAgents(RunCommand, { input, why: verdict.reason.slice(0, WHY_MAX) }, withRequestInvocation(gated, context));
 							await api.memo<Asked>(ASKED, { request: receipt.request, command }, context);
 							if (receipt.status !== "open" && receipt.status !== "resolved") return { block: refusal(receipt.status) };

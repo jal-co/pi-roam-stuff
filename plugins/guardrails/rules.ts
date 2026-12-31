@@ -6,6 +6,7 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { resolvedPath } from "@earendil-works/pi-roam/v1";
 
 /** `guarded`: checked against what the person asked for. `convention`: refused, with what to do instead. */
 export type Rule = { readonly pattern: RegExp; readonly level: "guarded" | "convention"; readonly label: string; readonly message?: string };
@@ -122,9 +123,27 @@ export function ruleFor(command: string, rules: readonly Rule[]): Rule | undefin
 	return matching.find(({ level }) => level === "convention") ?? matching[0];
 }
 
+type Args = Readonly<Record<string, unknown>>;
+
+/** The tools of Monitor (github.com/noahsaso/pi-roam-monitor) that run a command, in the background. */
+const FOLLOW = "noahsaso__monitor__tools__follow";
+const CHECK = "noahsaso__monitor__tools__check";
+const RUNS = ["bash", "powershell", "pi__terminals__tools__open", "roam__secrets__secret__run", FOLLOW, CHECK];
+
 /** The command line a tool call would run, for the tools that run one. */
-export function commandOf(tool: string, args: Readonly<Record<string, unknown>>): string | undefined {
+export function commandOf(tool: string, args: Args): string | undefined {
 	if (tool === "pi__terminals__tools__send") return Array.isArray(args.keys) ? args.keys.join("") : undefined;
-	if (!["bash", "powershell", "pi__terminals__tools__open", "roam__secrets__secret__run"].includes(tool)) return undefined;
+	if (!RUNS.includes(tool)) return undefined;
 	return typeof args.command === "string" ? args.command : undefined;
+}
+
+/** Where a tool call would run its command: its own `cwd`, from the chat's `folder`. */
+export function folderFor(args: Args, folder: string): string {
+	return (typeof args.cwd === "string" ? resolvedPath(folder, args.cwd) : undefined) ?? folder;
+}
+
+/** When a tool call would run its command again by itself, in words; `undefined` for one that runs once. */
+export function repeats(tool: string, args: Args): string | undefined {
+	if (tool === CHECK) return typeof args.every === "number" ? `again every ${args.every} seconds` : "again and again";
+	return tool === FOLLOW && args.restart === true ? "again whenever it is lost" : undefined;
 }

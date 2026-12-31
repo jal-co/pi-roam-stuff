@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Commands that [Monitor](https://github.com/noahsaso/pi-roam-monitor) runs in the background are checked too. One that
+  would run again and again always waits for your yes.
+- A command started in another folder than the chat's, in a terminal or a monitor, is checked against that folder. Before,
+  a task's permission to commit in its worktree counted there too.
 - A shell command an agent runs without a time limit stops after 2 minutes, so a hung test can't hold a chat. A command
   that sets its own `timeout` keeps it.
 - A task may commit without asking in `~/worktrees` too, where Command now makes its worktrees, and still in

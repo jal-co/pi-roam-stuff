@@ -8,7 +8,7 @@ import { it } from "node:test";
 import type { EntryRecord } from "@earendil-works/pi-roam/v1/worker";
 import { folderOf, slopIn } from "../anti-slop.ts";
 import { answerOf, type Evidence, evidenceOf, fitting, readVerdict, standing } from "../review.ts";
-import { commandOf, parseConfig, readConfig, ruleFor } from "../rules.ts";
+import { commandOf, folderFor, parseConfig, readConfig, repeats, ruleFor } from "../rules.ts";
 
 const { rules } = parseConfig({});
 const label = (command: string) => ruleFor(command, rules)?.label;
@@ -32,6 +32,20 @@ it("knows which tools run commands", () => {
 	assert.equal(commandOf("bash", { command: "ls" }), "ls");
 	assert.equal(commandOf("pi__terminals__tools__send", { window: 1, keys: ["git ", "push", "Enter"] }), "git pushEnter");
 	assert.equal(commandOf("read", { path: "git push" }), undefined);
+	for (const verb of ["follow", "check"]) assert.equal(commandOf(`noahsaso__monitor__tools__${verb}`, { command: "git push" }), "git push");
+	assert.equal(commandOf("noahsaso__monitor__tools__pr", { pr: "acme/app#1" }), undefined);
+});
+
+it("knows where a command runs, and whether it runs again", () => {
+	assert.equal(folderFor({}, "/a/b"), "/a/b");
+	assert.equal(folderFor({ cwd: "../c" }, "/a/b"), "/a/c");
+	assert.equal(folderFor({ cwd: "/x" }, "/a/b"), "/x");
+	const [follow, check] = ["noahsaso__monitor__tools__follow", "noahsaso__monitor__tools__check"];
+	assert.equal(repeats(check, { every: 45 }), "again every 45 seconds");
+	assert.equal(repeats(check, {}), "again and again");
+	assert.equal(repeats(follow, { restart: true }), "again whenever it is lost");
+	assert.equal(repeats(follow, {}), undefined);
+	assert.equal(repeats("bash", { every: 45 }), undefined);
 });
 
 it("reads a config, and says what is wrong with one", async () => {

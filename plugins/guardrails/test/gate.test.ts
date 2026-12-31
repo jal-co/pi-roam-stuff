@@ -61,7 +61,7 @@ beforeEach(async () => {
 	process.env.PI_AUTO_PERMISSIONS_CONFIG = config;
 	process.env.GUARDRAILS_TIME_LIMIT = "2";
 	await writeFile(config, JSON.stringify(RULES));
-	t = await testServer({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER] }, context);
+	t = await testServer({ plugins: [fileURLToPath(new URL("../../primitives/", import.meta.url)), ROOT, TEST_MODEL_PROVIDER, ...(MONITOR === undefined ? [] : [MONITOR])] }, context);
 	owner = await machineOwner(t, context);
 	home = await asServer(async (ctx) => {
 		const things = await ctx.get(Things, {});
@@ -78,6 +78,8 @@ afterEach(async () => {
 	await rm(folder, { recursive: true, force: true });
 });
 
+/** Monitor's checkout; its tests are left out without one. */
+const MONITOR = process.env.GUARDRAILS_MONITOR;
 const made = (name: string) => existsSync(join(folder, name));
 const answer = (request: string, allow: boolean) =>
 	as(owner, async (ctx) => (await ctx.get(Request, { request: request as never })).answer!({ answer: { allow } }, ctx));
@@ -169,6 +171,23 @@ it("leaves a command the time it asked for, and doesn't count the wait for a yes
 	await answer(request, true);
 	await done;
 	assert.ok(made("waited.txt"));
+});
+
+it("checks what a monitor runs, and asks about one that repeats", { skip: MONITOR === undefined && "GUARDRAILS_MONITOR names no checkout of Monitor" }, async () => {
+	const monitor = (verb: string, args: Record<string, string | number>) => ({ tool: "codemode", args: { code: `return JSON.stringify(await tools.noahsaso__monitor__tools__${verb}(${JSON.stringify({ name: "It", ...args })}))` } });
+	const view = await send(await session(monitor("follow", { command: "touch no.txt" }), says("revise", "They wanted another name.")));
+	assert.match(lastToolResult(view), /They wanted another name/);
+	assert.ok(!made("no.txt"));
+
+	const refused = send(await session(monitor("check", { command: "touch no.txt", every: 45 }), says("approve")));
+	await answer(await asked(), false);
+	assert.match(lastToolResult(await refused), /said not to run/);
+	assert.ok(!made("no.txt"));
+
+	const allowed = send(await session(monitor("check", { command: "touch yes.txt", every: 45 }), says("approve")));
+	await answer(await asked(), true);
+	await allowed;
+	assert.ok(made("yes.txt"));
 });
 
 /** A session whose model runs the command `call` (or makes the call given), then says "Done.". The session's own provider gives the

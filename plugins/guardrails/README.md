@@ -13,8 +13,11 @@ before. An agent saying "they approved it" doesn't.
 ## Which commands
 
 Commits, pushes, rebases, hard resets, merged pull requests, `npm publish`, recursive deletes and `sudo`. Force pushes
-without a lease and `--no-verify` are refused outright. It looks at `bash`, commands inside scripts, terminals, and Roam
-Secrets' `run`.
+without a lease and `--no-verify` are refused outright. It looks at `bash`, commands inside scripts, terminals, Roam
+Secrets' `run`, and what [Monitor](https://github.com/noahsaso/pi-roam-monitor) runs in the background.
+
+A monitor that would run one of these again and again always asks you, whatever you asked for: a wish for one push is none
+for a push every 30 seconds. Your yes holds until that monitor ends.
 
 The rules come from `~/.pi/agent/pi-auto-permissions/config.json` when it is there, the file pi's own
 [pi-auto-permissions](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-auto-permissions) reads, so one
