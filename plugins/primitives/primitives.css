@@ -198,8 +198,8 @@
 		padding: 0 var(--semantic-dimension-space-padding-xx-large) var(--semantic-dimension-space-padding-xx-large);
 	}
 
-	/* Without a header the body starts the dialog. */
-	[data-primitive="dialog-body"]:not([data-primitive="dialog-header"] ~ *, [data-primitive="dialog-header"] ~ * *) {
+	/* Without a header. On the dialog, so that a theme's padding for the body leaves it. */
+	[data-primitive="dialog-content"]:has(> [data-primitive="dialog-body"]):not(:has([data-primitive="dialog-header"])) {
 		padding-block-start: var(--semantic-dimension-space-padding-xx-large);
 	}
 

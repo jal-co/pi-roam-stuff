@@ -8,6 +8,10 @@
   Primitives gallery**.
 - A guide to writing a theme, for people and agents.
 
+### Fixed
+
+- A dialog without a header keeps the space above its first line under any theme.
+
 ## [0.1.0]
 
 ### Added

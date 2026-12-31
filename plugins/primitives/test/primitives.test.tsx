@@ -11,7 +11,7 @@ import { Button, Dialog, Menu, Tabs } from "../primitives.web.ts";
 async function drawn(what: ReactElement) {
 	const page = await componentPage({ builtIns: ["things"] });
 	page.render(what);
-	await waitFor(() => assert.ok(document.querySelector("#root button")));
+	await waitFor(() => assert.ok(document.querySelector("#root button, [role=dialog] button")));
 	return page;
 }
 
@@ -231,6 +231,24 @@ it("lets a plugin's own layout win over the theme", async () => {
 	await drawn(<Button className="wide">Save</Button>);
 	assert.equal(styleOf("Save").width, "300px");
 	assert.equal(styleOf("Save").borderRadius, "9px");
+});
+
+it("keeps the first line of a dialog without a header off its edge, whatever a theme gives the body", async () => {
+	theme('[data-primitive="dialog-body"] { padding: 0 16px 16px; }');
+	await drawn(
+		<Dialog.Root onClose={() => {}}>
+			<Dialog.Content aria-describedby={undefined} closeLabel="Close">
+				<Dialog.Title style={{ position: "absolute" }}>Request</Dialog.Title>
+				<Dialog.Body>
+					<p style={{ margin: 0 }}>Asked just now</p>
+					<button type="button">Yes</button>
+				</Dialog.Body>
+			</Dialog.Content>
+		</Dialog.Root>,
+	);
+	const line = (await screen.findByText("Asked just now")).getBoundingClientRect();
+	const dialog = screen.getByRole("dialog").getBoundingClientRect();
+	assert.ok(line.top - dialog.top >= 12, `${line.top - dialog.top}px`);
 });
 
 it("keeps targets big enough for a finger under a theme's smaller sizes", async () => {

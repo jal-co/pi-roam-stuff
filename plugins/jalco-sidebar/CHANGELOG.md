@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- Details has the session's name as its title, clear of the Close.
 - Where a session stands is a dot: amber needs you, red failed or is stuck, green is ready, blue has an answer you haven't
   seen. Resting on the row, or Details in its menu, says it in words. Update Command too, for ready and stuck.
 - A line sets Search and the pages under it apart from Pull requests and Board.

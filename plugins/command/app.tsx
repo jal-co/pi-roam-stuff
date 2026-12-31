@@ -5,7 +5,6 @@
 
 import {
 	idOf,
-	type RequestId,
 	type SelectionRow,
 	type SessionId,
 	sessionOf,
@@ -62,7 +61,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 	const [past, setPast] = useState(false);
 	const inbox = useRequests(false);
 	const history = useRequests(true, past);
-	const [answering, setAnswering] = useState<{ readonly request: RequestId; readonly href: string | undefined }>();
+	const [answering, setAnswering] = useState<{ readonly row: Requests[number]; readonly href: string | undefined }>();
 	const action = useAction();
 	const links = useLinks();
 	const model = useStartModel(rootId);
@@ -312,7 +311,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 			title: request.description,
 			end: [session === undefined ? undefined : all.find((row) => row.row === session)?.name],
 			facts: request.outcome ? [endOf(request), ago(request.outcome.at)] : [request.why, ago(request.raisedAt)],
-			open: { label: request.outcome ? "read" : "answer", button: request.outcome ? "Read" : "Answer", run: () => setAnswering({ request: request.request, href }) },
+			open: { label: request.outcome ? "read" : "answer", button: request.outcome ? "Read" : "Answer", run: () => setAnswering({ row: request, href }) },
 			acts: href === undefined ? [] : [{ key: "o", label: "Open session", run: () => window.location.assign(href) }],
 		};
 	};
@@ -625,7 +624,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 					onClose={() => setLaunching(undefined)}
 				/>
 			)}
-			{answering && <Answer key={answering.request} {...answering} onClose={closeAnswer} />}
+			{answering && <Answer key={answering.row.request} {...answering} onClose={closeAnswer} />}
 			{asking === "task" && (
 				<Prompt title="New task" placeholder="What should it do?" verb="Continue" onSubmit={(goal) => setLaunching({ draft: goalDraft(goal) })} onClose={() => setAsking(undefined)} />
 			)}

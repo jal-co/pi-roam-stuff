@@ -10,9 +10,11 @@ import "./fonts.css";
 import { PierreModelPicker } from "./model-picker.tsx";
 import { pierrePlugin } from "./plugin.ts";
 import { SessionShare } from "./share.tsx";
+import { renewSheet } from "./sheet.ts";
 import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
+	renewSheet();
 	self.contribute(Components, [
 		componentOf(SessionHere, SessionShare, { replaces: true }),
 		componentOf(ModelPicker, PierreModelPicker, { replaces: true }),

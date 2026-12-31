@@ -13,6 +13,16 @@ const MENU_ROWS = `:is([data-primitive="menu-item"], [data-primitive="menu-check
 const FIELDS = `:is([data-primitive="input"], [data-primitive="textarea"], [data-primitive="select"], [data-primitive="input-group"])`;
 const DARK = `:root[data-color-scheme="dark"]`;
 
+/** A rule for dark, chosen in Your settings or by the device: a page that follows the device has no attribute. */
+const dark = (selector: string, declarations: string) => `${DARK} ${selector} {
+${declarations}
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-color-scheme]) ${selector} {
+${declarations}
+		}
+	}`;
+
 const RAIL_ROW = text(9, "var(--semantic-color-background-canvas)");
 
 /** A badge or a notice says its tone in its words; the fill is a breath of the same colour. */
@@ -31,9 +41,7 @@ const TONES = Object.entries({
 	[data-primitive="alert"][data-tone="${tone}"] {
 		--tone: color-mix(in oklab, ${own} 90%, transparent);
 	}
-	${DARK} [data-primitive="badge"][data-tone="${tone}"] {
-		--tone-fill: color-mix(in oklab, ${own} 20%, transparent);
-	}`;
+	${dark(`[data-primitive="badge"][data-tone="${tone}"]`, `		--tone-fill: color-mix(in oklab, ${own} 20%, transparent);`)}`;
 	})
 	.join("\n\t");
 
@@ -130,18 +138,18 @@ export function primitivesSheet(): string {
 		--fill-active: var(--fill-hover);
 		color: var(--semantic-color-text-negative);
 	}
-	${DARK} [data-primitive="button"][data-variant="outline"] {
-		--fill: ${text(4.5)};
+	${dark(
+		`[data-primitive="button"][data-variant="outline"]`,
+		`		--fill: ${text(4.5)};
 		--fill-hover: ${text(7.5)};
-		border-color: ${text(15)};
-	}
-	${DARK} [data-primitive="button"][data-variant="ghost"] {
-		--fill-hover: color-mix(in oklab, ${QUIET} 50%, transparent);
-	}
-	${DARK} [data-primitive="button"][data-variant="danger"] {
-		--fill: color-mix(in oklab, var(--semantic-color-text-negative) 20%, transparent);
-		--fill-hover: color-mix(in oklab, var(--semantic-color-text-negative) 30%, transparent);
-	}
+		border-color: ${text(15)};`,
+	)}
+	${dark(`[data-primitive="button"][data-variant="ghost"]`, `		--fill-hover: color-mix(in oklab, ${QUIET} 50%, transparent);`)}
+	${dark(
+		`[data-primitive="button"][data-variant="danger"]`,
+		`		--fill: color-mix(in oklab, var(--semantic-color-text-negative) 20%, transparent);
+		--fill-hover: color-mix(in oklab, var(--semantic-color-text-negative) 30%, transparent);`,
+	)}
 	[data-primitive]:is(:disabled, [data-disabled=""], [data-disabled="true"]):not([data-primitive="radio-group"], [data-primitive="collapsible"]) {
 		opacity: 0.5;
 	}
@@ -186,7 +194,7 @@ export function primitivesSheet(): string {
 		gap: 16px;
 		padding: 0 16px 16px;
 	}
-	[data-primitive="dialog-body"]:not([data-primitive="dialog-header"] ~ *, [data-primitive="dialog-header"] ~ * *) {
+	[data-primitive="dialog-content"]:has(> [data-primitive="dialog-body"]):not(:has([data-primitive="dialog-header"])) {
 		padding-block-start: 16px;
 	}
 	[data-primitive="dialog-corner"] {
@@ -237,9 +245,7 @@ export function primitivesSheet(): string {
 		background: color-mix(in oklab, ${SURFACE} 20%, transparent);
 		color: ${SURFACE};
 	}
-	${DARK} :is([data-primitive="menu-content"], [data-primitive="menu-sub-content"], [data-primitive="popover-content"], [data-primitive="hover-card-content"]) {
-		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px -12px rgb(0 0 0 / 0.7);
-	}
+	${dark(`:is([data-primitive="menu-content"], [data-primitive="menu-sub-content"], [data-primitive="popover-content"], [data-primitive="hover-card-content"])`, `		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px -12px rgb(0 0 0 / 0.7);`)}
 	${MENU_ROWS} {
 		border-radius: 6px;
 		padding: 4px 8px 4px 6px;
@@ -313,9 +319,7 @@ export function primitivesSheet(): string {
 		min-block-size: 64px;
 		padding-block: 8px;
 	}
-	${DARK} :is(${FIELDS}, [data-primitive="checkbox"], [data-primitive="radio"]) {
-		background-color: ${text(4.5)};
-	}
+	${dark(`:is(${FIELDS}, [data-primitive="checkbox"], [data-primitive="radio"])`, `		background-color: ${text(4.5)};`)}
 	[data-primitive="input-group"] {
 		gap: 6px;
 		padding: 0 8px;
@@ -389,21 +393,15 @@ export function primitivesSheet(): string {
 		--switch-width: 24px;
 		--switch-height: 14px;
 	}
-	${DARK} [data-primitive="switch"] {
-		background: ${text(12)};
-	}
+	${dark(`[data-primitive="switch"]`, `		background: ${text(12)};`)}
 	:is([data-primitive="switch"], ${DARK} [data-primitive="switch"])[data-state="checked"] {
 		background: var(--semantic-color-background-fill-primary);
 	}
 	[data-primitive="switch-thumb"] {
 		background: ${SURFACE};
 	}
-	${DARK} [data-primitive="switch-thumb"] {
-		background: var(--semantic-color-text-primary);
-	}
-	${DARK} [data-primitive="switch-thumb"][data-state="checked"] {
-		background: var(--semantic-color-text-on-primary-fill);
-	}
+	${dark(`[data-primitive="switch-thumb"]`, `		background: var(--semantic-color-text-primary);`)}
+	${dark(`[data-primitive="switch-thumb"][data-state="checked"]`, `		background: var(--semantic-color-text-on-primary-fill);`)}
 
 	[data-primitive="command"] {
 		padding: 4px;
@@ -535,6 +533,13 @@ export function primitivesSheet(): string {
 	[data-primitive="request-body"] {
 		gap: 12px;
 		font: 400 ${UI};
+	}
+	/* In a dialog the answers stand in the bar every other dialog ends with. */
+	[data-primitive="dialog-body"] [data-primitive="request-footer"] {
+		margin: 4px -16px -16px;
+		border-block-start: 1px solid ${text(9)};
+		background: color-mix(in oklab, ${QUIET} 50%, transparent);
+		padding: 16px;
 	}
 	[data-primitive="request-quote"] {
 		border-color: ${text(9)};
@@ -723,9 +728,7 @@ export function primitivesSheet(): string {
 	[data-primitive="tabs-list"][data-orientation="horizontal"] > [data-primitive="tabs-trigger"] {
 		block-size: calc(100% - 1px);
 	}
-	${DARK} [data-primitive="tabs-trigger"] {
-		color: var(--semantic-color-text-secondary);
-	}
+	${dark(`[data-primitive="tabs-trigger"]`, `		color: var(--semantic-color-text-secondary);`)}
 	:is([data-primitive="tabs-trigger"], ${DARK} [data-primitive="tabs-trigger"]):is(:hover, [data-state="active"]) {
 		color: var(--semantic-color-text-primary);
 	}
@@ -733,11 +736,12 @@ export function primitivesSheet(): string {
 		background: ${SURFACE};
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 	}
-	${DARK} [data-primitive="tabs-trigger"][data-state="active"] {
-		border-color: ${text(15)};
+	${dark(
+		`[data-primitive="tabs-trigger"][data-state="active"]`,
+		`		border-color: ${text(15)};
 		background: ${text(4.5)};
-		box-shadow: none;
-	}
+		box-shadow: none;`,
+	)}
 
 	@media (pointer: coarse) {
 		[data-primitive="dialog-corner"] {

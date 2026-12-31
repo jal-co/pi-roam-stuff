@@ -91,22 +91,23 @@ export function DetailsDialog({
 	readonly machines: Machines;
 	readonly stateIn: (session: WorkspaceId) => State | undefined;
 }) {
-	const { t } = useMessages(messages);
 	const asking = useAsking();
 	if (asking?.details !== true) return null;
 	return (
 		<Dialog.Root onClose={() => ask(undefined)}>
 			<Dialog.Content data-ui="threads" aria-describedby={undefined} className="font-sans" closeLabel="Close">
-				<Dialog.Title className="sr-only">{t("details")}</Dialog.Title>
+				<Dialog.Header>
+					<Dialog.Title className="line-clamp-2 pr-8 leading-5">{asking.name}</Dialog.Title>
+				</Dialog.Header>
 				<Dialog.Body>
-					<Card machines={machines} name={asking.name} session={asking.session} state={stateIn(asking.session)} />
+					<Card machines={machines} session={asking.session} state={stateIn(asking.session)} />
 				</Dialog.Body>
 			</Dialog.Content>
 		</Dialog.Root>
 	);
 }
 
-function Card({ session, name, machines, state }: CardProps) {
+function Card({ session, name, machines, state }: Omit<CardProps, "name"> & { readonly name?: string }) {
 	const { t } = useMessages(messages);
 	const where = useConversationLocation(sessionOf(session), undefined);
 	const location = where.kind === "ready" ? where.chosen : null;
@@ -119,7 +120,7 @@ function Card({ session, name, machines, state }: CardProps) {
 	const opens = here && ["localhost", "127.0.0.1"].includes(window.location.hostname);
 	return (
 		<div className="flex flex-col gap-2">
-			<p className="line-clamp-2 leading-5 font-medium">{name}</p>
+			{name === undefined ? null : <p className="line-clamp-2 leading-5 font-medium">{name}</p>}
 			{state === undefined || state === "idle" ? null : (
 				<p className="flex h-5 items-center gap-2 text-xs">
 					<span aria-hidden="true" className="-mx-px flex">

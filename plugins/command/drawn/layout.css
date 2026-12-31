@@ -212,6 +212,9 @@
   &.\@container {
     container-type: inline-size;
   }
+  &.invisible {
+    visibility: hidden;
+  }
   &.visible {
     visibility: visible;
   }
@@ -335,6 +338,9 @@
   }
   &.min-h-full {
     min-height: 100%;
+  }
+  &.w-0 {
+    width: 0px;
   }
   &.w-16 {
     width: calc(var(--spacing) * 16);
@@ -522,6 +528,9 @@
   &.bg-warning {
     background-color: var(--warning);
   }
+  &.px-0 {
+    padding-inline: 0px;
+  }
   &.px-1 {
     padding-inline: var(--spacing);
   }
@@ -666,9 +675,6 @@
   @media (hover: hover) {
     &.hover\:text-foreground:hover {
       color: var(--foreground);
-    }
-    &.hover\:underline:hover {
-      text-decoration-line: underline;
     }
   }
   &.focus-visible\:after\:ring-2:focus-visible::after {

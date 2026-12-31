@@ -3,19 +3,16 @@
 
 import { defineFacet } from "@earendil-works/pi-roam/v1";
 import { PageHeadScripts } from "@earendil-works/pi-roam/v1/server";
-import { COMPOSER_SCRIPT, composerSheet } from "./composer.ts";
-import { craftSheet } from "./craft.ts";
-import { pierreSheet } from "./palette.ts";
-import { primitivesSheet } from "./primitives.ts";
-import { SUGGESTIONS_SCRIPT, suggestionsSheet } from "./suggestions.ts";
-import { STEPS_FOLD_SCRIPT, stepsFoldSheet } from "./steps-fold.ts";
-import { surfacesSheet } from "./surfaces.ts";
+import { COMPOSER_SCRIPT } from "./composer.ts";
+import { themeSheet } from "./sheet.ts";
+import { SUGGESTIONS_SCRIPT } from "./suggestions.ts";
+import { STEPS_FOLD_SCRIPT } from "./steps-fold.ts";
 
 /** The head script: the sheet, adopted after the document's own (so it wins over the brand's dark tokens). */
 const SCRIPT = `(() => {
 	try {
 		const sheet = new CSSStyleSheet();
-		sheet.replaceSync(${JSON.stringify(pierreSheet() + craftSheet() + composerSheet() + suggestionsSheet() + surfacesSheet() + stepsFoldSheet() + primitivesSheet())});
+		sheet.replaceSync(${JSON.stringify(themeSheet())});
 		document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 	} catch {}
 })();`;

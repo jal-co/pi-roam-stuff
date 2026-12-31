@@ -1,9 +1,9 @@
 // A request answered on the board itself: `RequestSheet`, the same as in the chat. A closed
 // one, from the history, shows how it ended.
-import { type RequestId, RequestInbox, type RequestInboxPage, type Static } from "@earendil-works/pi-roam/v1";
+import { RequestInbox, type RequestInboxPage, type Static } from "@earendil-works/pi-roam/v1";
 import { RequestSheet, useAction, useHeld, useRequest } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useState } from "react";
-import { Button, Dialog, ErrorLine } from "./primitives.web.ts";
+import { type ReactNode, useEffect, useState } from "react";
+import { Button, Dialog, ErrorLine, Request, Spinner } from "./primitives.web.ts";
 import { ago } from "./list.tsx";
 
 export type Requests = Static<typeof RequestInboxPage>["rows"];
@@ -42,17 +42,39 @@ export function endOf(view: Requests[number]): string {
 	return kind === undefined ? "Waiting" : ENDS[kind];
 }
 
+/** What the board knows of a request already, where the whole of it will stand; its answers are on their way. */
+function Arriving({ row, from }: { readonly row: Requests[number]; readonly from: ReactNode }) {
+	return (
+		<div aria-busy className="flex flex-col gap-4" data-ui="command" data-request-arriving="">
+			<header className="flex flex-col gap-3">
+				{from}
+				<div className="flex flex-col gap-1.5">
+					<Request.Title asChild><h2>{row.description}</h2></Request.Title>
+					{row.why && <Request.Description asChild><p className="whitespace-pre-wrap">{row.why}</p></Request.Description>}
+				</div>
+			</header>
+			{row.outcome === null && (
+				<Request.Footer>
+					<Spinner aria-label="Loading the answers" className="size-4 text-muted-foreground" role="status" />
+					{/* As tall as the answers, so that the bar stays as it is. */}
+					<Button aria-hidden className="invisible w-0 px-0" disabled>.</Button>
+				</Request.Footer>
+			)}
+		</div>
+	);
+}
+
 export function Answer({
-	request,
+	row,
 	href,
 	onClose,
 }: {
-	readonly request: RequestId;
+	readonly row: Requests[number];
 	/** Where it was asked. */
 	readonly href: string | undefined;
 	readonly onClose: () => void;
 }) {
-	const state = useRequest(request);
+	const state = useRequest(row.request);
 	const { shown } = state;
 	const over = shown !== undefined && (shown.outcome !== null || shown.youAnswered || shown.youDeclined === true);
 	const [openAtFirst, setOpenAtFirst] = useState<boolean>();
@@ -61,6 +83,15 @@ export function Answer({
 	useEffect(() => {
 		if (openAtFirst && over) onClose();
 	}, [openAtFirst, over, onClose]);
+	const from = (
+		<div data-ui="command">
+			<p data-request-from="" className="flex items-center gap-x-3 pr-8 font-sans text-xs text-muted-foreground">
+				<span className="min-w-0 truncate" title={(shown ?? row).asker}>{(shown ?? row).asker}</span>
+				<span className="shrink-0">{ago((shown ?? row).raisedAt)}</span>
+				{href && <a className="shrink-0 underline underline-offset-4 hover:text-foreground" href={href}>Open session</a>}
+			</p>
+		</div>
+	);
 	return (
 		<Dialog.Root onClose={onClose}>
 			<Dialog.Content
@@ -81,23 +112,12 @@ export function Answer({
 							<div className="flex-1"><ErrorLine text="Couldn't read this request." /></div>
 							<Button size="small" variant="outline" onClick={state.retry}>Try again</Button>
 						</div>
+					) : shown === undefined && !state.unavailable ? (
+						<Arriving from={from} row={row} />
 					) : (
 						// Ask's, where it is installed; Pi Roam's own otherwise.
 						<div data-guest-of="command">
-							<RequestSheet
-								state={state}
-								requester={
-									shown && (
-										<div data-ui="command">
-											<p data-request-from="" className="flex items-center gap-x-3 pr-8 font-sans text-xs text-muted-foreground">
-												<span className="min-w-0 truncate" title={shown.asker}>{shown.asker}</span>
-												<span className="shrink-0">{ago(shown.raisedAt)}</span>
-												{href && <a className="shrink-0 text-foreground underline-offset-4 hover:underline" href={href}>Open session</a>}
-											</p>
-										</div>
-									)
-								}
-							/>
+							<RequestSheet requester={from} state={state} />
 						</div>
 					)}
 				</Dialog.Body>
