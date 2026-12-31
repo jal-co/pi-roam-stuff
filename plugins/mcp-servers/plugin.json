@@ -1,9 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "jalco.mcp",
-	"version": "0.1.0",
-	"title": "MCP page",
-	"description": "A page with every MCP server Pi uses, and the apps and tools behind Executor.",
-	"icon": "lan",
-	"requires": ["jalco.primitives", "pi.coding", "pi.mcp"]
-}

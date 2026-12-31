@@ -56,13 +56,18 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | Plugin | What it does | Original |
 | --- | --- | --- |
 | [PowerToys](plugins/powertoys) | How long each turn, tool and subagent took, meters of the machine in the sidebar, pane buttons, and files dropped into terminals | [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins) |
-| [MCP page](plugins/mcp-servers) | Every MCP server Pi uses on one page, with the apps, accounts and tools behind Executor, and one search through all their tools |  |
 | [Guardrails](plugins/guardrails) | A small model checks commits, pushes, deletes and the like against what you asked for. What you didn't ask for waits for your yes |  |
 | [Hide secrets](plugins/hide-secrets) | API keys, tokens and passwords are hidden before a chat stores them or a model reads them |  |
 | [1Password](plugins/onepassword) | Agents use what is in your 1Password without seeing it: they name an item, and you allow it once, for the chat or always |  |
 | [Roam Secrets](plugins/roam-secrets) | An agent asks for a password or token and uses it without seeing it | [haytham](https://github.com/haytham818/pi-roam-plugins) |
 
-They are all drawn with [Primitives](plugins/primitives). [`ui/`](ui) builds it and their layout classes, and
+**Not in this repository**
+
+| Plugin | What it does | From |
+| --- | --- | --- |
+| [Connections](https://github.com/matthias/pi-roam-connections) | Sign-ins to Executor, Gmail, GitHub and other services, with a rule for what agents may do with each. It needs Pi Roam 1.11. `bin/roam setup` installs it | [Matthias Platzer](https://github.com/matthias) |
+
+The plugins here are all drawn with [Primitives](plugins/primitives). [`ui/`](ui) builds it and their layout classes, and
 [`shared/`](shared) has the code several of them have a copy of. [`docs/plugin-spec.md`](docs/plugin-spec.md) is what a plugin here has to do to get along with the others, and
 [`skills/`](skills) has what I have agents read before they build a plugin or draw anything in one.
 
@@ -77,7 +82,7 @@ pi-roam plugin install "$PWD/plugins/primitives"    # the parts the others draw 
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: pi-controls, agent-messages, alerts, checklist, close-tab, guardrails, hide-secrets, home-page, mcp-servers, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
+# and any of: pi-controls, agent-messages, alerts, checklist, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach

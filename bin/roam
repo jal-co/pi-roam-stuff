@@ -25,6 +25,8 @@ KEEP=3
 # Not 8799, the port of a Pi on your own computer: the page takes visitors at its own port only, so `roam open` needs the
 # same one at both ends.
 PORT=8899
+# Matthias Platzer's plugin, at the version that was read: it reaches everything in the Pi. Read what changed before moving it.
+CONNECTIONS="git:github.com/matthias/pi-roam-connections@49a240a849c966e59988f53c67642df24c1ee1ae"
 MAC_FEED="https://dl.earendil.com/pi-roam-mac/stable/appcast.xml"
 
 command="${1:-status}"; [ $# -gt 0 ] && shift
@@ -165,6 +167,8 @@ update_roam() {
 install_primitives() {
 	pi_roam plugin install "$REPO/plugins/primitives" --yes >/dev/null || fail "primitives wasn't installed"
 	pi_roam plugin remove "$REPO/plugins/kit" >/dev/null 2>&1 || true
+	# Connections took the place of the MCP page.
+	pi_roam plugin remove "$REPO/plugins/mcp-servers" >/dev/null 2>&1 || true
 }
 
 install_plugins() {
@@ -172,6 +176,7 @@ install_plugins() {
 	for plugin in primitives pierre-theme ask command agent-messages alerts jalco-sidebar jalco-roam-git onepassword roam-secrets autocompact claude-relay hide-secrets guardrails; do
 		pi_roam plugin install "$REPO/plugins/$plugin" --yes >/dev/null || fail "$plugin wasn't installed"
 	done
+	pi_roam plugin install "$CONNECTIONS" --yes >/dev/null || fail "Connections wasn't installed"
 	check_plugins
 }
 

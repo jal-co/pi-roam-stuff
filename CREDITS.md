@@ -27,8 +27,6 @@
 | Geist, Geist Mono | `plugins/pierre-theme/fonts` | [Vercel](https://vercel.com/font), packed by [Fontsource](https://fontsource.org) | OFL 1.1 (`fonts/OFL.txt`) |
 | Claude relay's server and test set-up | parts of `plugins/claude-relay/server.ts` and `test/relay.test.ts` follow its `plugins/claude-code` | [HazAT/pi-roam-plugins](https://github.com/HazAT/pi-roam-plugins) by Daniel Griesser | MIT |
 | Claude's mark | `plugins/claude-relay/claude-mark.tsx`, `plugins/subscriptions/claude-mark.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0 |
-| MCP's mark | `plugins/mcp-servers/mcp-icon.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0; the mark is the Model Context Protocol's |
-| Executor's logo | `plugins/mcp-servers/executor-mark.tsx` | [Executor](https://github.com/RhysSullivan/executor) | MIT; the logo is Executor's |
 | GitHub's mark | `plugins/jalco-roam-git/github-mark.tsx` | [Simple Icons](https://simpleicons.org) | CC0 1.0; the mark is GitHub's |
 | Makers' logos | `plugins/pierre-theme/provider-logos.ts` | [models.dev](https://github.com/sst/models.dev) | MIT, text in the file; the marks are their owners' |
 
@@ -46,7 +44,8 @@
 ## Beside these
 
 I also run [Device Link](https://github.com/rolandkakonyi/pi-roam-device-link) and
-[Inline images](https://github.com/rolandkakonyi/pi-roam-inline-image) by Roland Kakonyi, as they are. Neither is in this
-repository.
+[Inline images](https://github.com/rolandkakonyi/pi-roam-inline-image) by Roland Kakonyi, and
+[Connections](https://github.com/matthias/pi-roam-connections) by Matthias Platzer (MIT), as they are. None of them is in
+this repository.
 
 Pi Roam is [Earendil](https://earendil.com)'s. This isn't an official project of theirs, nor of anyone named here.

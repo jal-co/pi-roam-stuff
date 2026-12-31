@@ -21,7 +21,6 @@ const DRAWN = {
 	controls: "pi-controls",
 	guardrails: "guardrails",
 	home: "home-page",
-	mcp: "mcp-servers",
 	messages: "agent-messages",
 	office: "office",
 	onepassword: "onepassword",
