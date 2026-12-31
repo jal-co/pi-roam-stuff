@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- Where dark comes from the device and not from Your settings, buttons, fields, switches, tabs and menus have their dark look
+  too. An outlined button was nearly black there.
+- What an agent asks ends in the same bar as other dialogs.
+- A page that is open takes a new version of the theme without a reload.
 - A dialog without a header, such as a request opened from the board, has space above its first line again.
 - Every part of the Primitives plugin has the look of the Components, in each plugin that draws with it.
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you

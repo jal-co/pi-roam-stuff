@@ -35,9 +35,28 @@ for (const theme of [[], [at("../../pierre-theme/")]])
 			await browser.evaluate(`${board}.click()`);
 			const answer = `[...document.querySelectorAll("[data-ui=command] button")].find((each) => each.textContent.trim() === "Answer")`;
 			await browser.wait(`${answer} !== undefined`);
-			await browser.evaluate(`${answer}.click()`);
+			// The dialog as it first shows, before the request itself was read.
+			await browser.evaluate(`(() => {
+				const seen = new MutationObserver(() => {
+					const dialog = document.querySelector("[data-primitive=dialog-content]");
+					if (!dialog) return;
+					seen.disconnect();
+					window.first = { words: dialog.textContent, height: dialog.getBoundingClientRect().height };
+					window.firstDialog = dialog.cloneNode(true);
+				});
+				seen.observe(document.body, { childList: true, subtree: true });
+				${answer}.click();
+			})()`);
 			const line = `document.querySelector("[data-primitive=dialog-content] [data-request-from]")`;
 			await browser.wait(`${line} !== null`);
+
+			await browser.settled("[data-primitive=dialog-content]");
+			// SAFETY: set above, before the dialog could show.
+			const first = (await browser.evaluate("window.first")) as { words: string; height: number };
+			assert.match(first.words, /Moving the shop.*just now.*Look for the old orders\?/s);
+			// SAFETY: a rectangle's height is a number.
+			const height = (await browser.evaluate(`document.querySelector("[data-primitive=dialog-content]").getBoundingClientRect().height`)) as number;
+			assert.ok(Math.abs(height - first.height) <= 8, `it opens at ${first.height}px and becomes ${height}px`);
 
 			for (const [width, height, phone] of [[DESKTOP.width, DESKTOP.height, false], [962, 676, true], [PHONE.width, PHONE.height, true], [320, 700, true]] as const) {
 				await browser.size({ width, height, phone });
@@ -52,6 +71,13 @@ for (const theme of [[], [at("../../pierre-theme/")]])
 				})()`)) as { above: number; lines: number; clear: boolean };
 				assert.ok(seen.above >= 12, `${width}: ${seen.above}px above`);
 				assert.deepEqual({ lines: seen.lines, clear: seen.clear }, { lines: 1, clear: true }, String(width));
+			}
+			// Dark from the device, without a choice in Your settings: the quiet answer is a tint, not a hole in the dialog.
+			if (theme.length > 0) {
+				const quiet = `[...document.querySelectorAll("[data-primitive=dialog-content] [data-variant=outline]")][0]`;
+				const surface = `(() => { const probe = document.body.appendChild(document.createElement("i")); probe.style.background = "var(--semantic-color-background-surface)"; const colour = getComputedStyle(probe).backgroundColor; probe.remove(); return colour; })()`;
+				assert.equal(await browser.evaluate(`document.documentElement.hasAttribute("data-color-scheme")`), false);
+				assert.equal(await browser.evaluate(`getComputedStyle(${quiet}).backgroundColor === ${surface}`), false);
 			}
 		} finally {
 			await page.close(context);
