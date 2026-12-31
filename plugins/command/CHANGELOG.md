@@ -2,6 +2,7 @@
 
 ### Changed
 
+- A request opened from the board keeps who asked, when and **Open session** on one line. A long session name is cut short.
 - The coordinator's state in the sidebar is a dot, as jalco-sidebar's are. Ready and stuck need the jalco-sidebar of the
   same day.
 - Its rows in the sidebar have no heading of their own, and stand right under Pull requests.

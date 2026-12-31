@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- A dialog without a header, such as a request opened from the board, has space above its first line again.
 - Every part of the Primitives plugin has the look of the Components, in each plugin that draws with it.
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.

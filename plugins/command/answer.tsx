@@ -89,14 +89,10 @@ export function Answer({
 								requester={
 									shown && (
 										<div data-ui="command">
-											<p className="flex flex-wrap items-center gap-x-1.5 pr-8 font-sans text-xs text-muted-foreground">
-												<span>{shown.asker} · {ago(shown.raisedAt)}</span>
-												{href && (
-													<>
-														<span aria-hidden>·</span>
-														<a className="underline-offset-4 hover:underline" href={href}>Open session</a>
-													</>
-												)}
+											<p data-request-from="" className="flex items-center gap-x-3 pr-8 font-sans text-xs text-muted-foreground">
+												<span className="min-w-0 truncate" title={shown.asker}>{shown.asker}</span>
+												<span className="shrink-0">{ago(shown.raisedAt)}</span>
+												{href && <a className="shrink-0 text-foreground underline-offset-4 hover:underline" href={href}>Open session</a>}
 											</p>
 										</div>
 									)

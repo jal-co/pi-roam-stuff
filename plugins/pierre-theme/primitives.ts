@@ -186,6 +186,9 @@ export function primitivesSheet(): string {
 		gap: 16px;
 		padding: 0 16px 16px;
 	}
+	[data-primitive="dialog-body"]:not([data-primitive="dialog-header"] ~ *, [data-primitive="dialog-header"] ~ * *) {
+		padding-block-start: 16px;
+	}
 	[data-primitive="dialog-corner"] {
 		inset-block-start: 8px;
 		inset-inline-end: 8px;

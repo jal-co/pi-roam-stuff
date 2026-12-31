@@ -147,6 +147,7 @@ Open the gallery to see every part with its name: Cmd+K, **Open the Primitives g
 - Give `card` and `request` one look unless you mean them to differ: people see them side by side in a chat. `request` with `data-docked` stands on the message box, so leave its lower corners square and take the upper ones from `--dock-radius`, which follows the box.
 - Set the hover, the open and the pressed look with the resting one. A button takes them from `--fill`, `--fill-hover` and `--fill-active`.
 - Write type in `rem` and line height as a ratio, such as `calc(1.25 / 0.875)`. People can make Pi's text bigger, which `px` ignores, and smaller words inside a part inherit a fixed line height and leave gaps.
+- Set a dialog body's `padding-inline` and `padding-block-end`, not `padding`. A dialog without a header has its top space there.
 - Leave `position`, `inset` and `z-index` of what floats alone. Primitives keeps menus and dialogs inside the window.
 
 ## Contrast
