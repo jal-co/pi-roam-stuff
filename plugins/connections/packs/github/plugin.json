@@ -1,0 +1,63 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "github",
+	"version": "1.0.0",
+	"description": "Reads code, issues and pull requests on GitHub through its official MCP server, and writes there after a person has said yes.",
+	"license": "MIT",
+	"keywords": ["github", "issues", "pull requests", "code"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "GitHub",
+			"line": {
+				"en": "Code, issues and pull requests",
+				"de": "Code, Issues und Pull Requests"
+			},
+			"links": ["github.com"],
+			"notes": [
+				{
+					"en": "The key works for the repositories you choose there, of one owner: yourself or one organization. For another owner, make another key and add a second account.",
+					"de": "Der Schlüssel gilt für die Repositories, die du dort auswählst, und für einen Besitzer: dich oder eine Organisation. Für einen weiteren machst du einen zweiten Schlüssel und ein zweites Konto."
+				},
+				{
+					"en": "An organization may have to approve the key first. Until then it reads only what is public.",
+					"de": "Eine Organisation muss den Schlüssel vielleicht erst freigeben. Bis dahin liest er nur, was öffentlich ist."
+				}
+			],
+			"prompts": [
+				{
+					"en": "Read the pull requests waiting for review and tell me which one to look at first, and what could go wrong in it.",
+					"de": "Lies die Pull Requests, die auf ein Review warten, und sag mir, welchen ich zuerst ansehen soll und was darin schiefgehen kann."
+				},
+				{
+					"en": "Go through our open issues, find those that mean the same thing, and suggest which to keep. Change nothing before I agree.",
+					"de": "Geh unsere offenen Issues durch, finde die, die dasselbe meinen, und schlag vor, welche bleiben. Ändere nichts, bevor ich zustimme."
+				},
+				{
+					"en": "Write release notes for our customers from what was merged since the last release.",
+					"de": "Schreib aus allem, was seit dem letzten Release gemergt wurde, Release Notes für unsere Kunden."
+				}
+			],
+			"key": {
+				"console": "https://github.com/settings/personal-access-tokens/new?name=Pi&description=Connections+in+Pi&expires_in=90&contents=write&issues=write&pull_requests=write&statuses=read",
+				"steps": [
+					{
+						"en": "Name, 90 days and permissions are already filled in there: contents, issues and pull requests",
+						"de": "Name, 90 Tage und Berechtigungen sind dort schon ausgefüllt: Contents, Issues und Pull Requests"
+					},
+					{
+						"en": "Choose the owner and, under Repository access, only the repositories Pi should work with",
+						"de": "Wähl den Besitzer und unter Repository access nur die Repositories, mit denen Pi arbeiten soll"
+					},
+					{
+						"en": "If Pi should only read, set the permissions to Read-only",
+						"de": "Soll Pi nur lesen, stell die Berechtigungen auf Read-only"
+					},
+					{
+						"en": "Press Generate token and copy it. GitHub shows it only once",
+						"de": "Drück Generate token und kopier ihn. GitHub zeigt ihn nur einmal"
+					}
+				]
+			}
+		}
+	}
+}

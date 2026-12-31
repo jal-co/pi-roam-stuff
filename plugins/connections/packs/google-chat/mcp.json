@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"google-chat": {
+			"type": "streamable-http",
+			"url": "https://chatmcp.googleapis.com/mcp/v1"
+		}
+	}
+}

@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "outlook-calendar",
+	"version": "1.0.0",
+	"description": "How to find events, free times and plan meetings in Outlook.",
+	"license": "MIT",
+	"keywords": ["microsoft", "outlook calendar"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"service": "outlook-calendar",
+			"title": "Outlook Calendar",
+			"prompts": [
+				{
+					"en": "Find an hour next week when Ada, Ben and I are all free, and invite them to the kickoff for Brook & Sons.",
+					"de": "Such nächste Woche eine Stunde, in der Ada, Ben und ich frei sind, und lade sie zum Kickoff für Müller Bau ein."
+				},
+				{
+					"en": "Prepare me for tomorrow: each meeting with who comes, what it is about and what I should have ready.",
+					"de": "Bereite mich auf morgen vor: jeder Termin mit wem, worum es geht und was ich bereit haben soll."
+				}
+			]
+		}
+	}
+}

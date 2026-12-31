@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "onedrive",
+	"version": "1.0.0",
+	"description": "How to find files in OneDrive and answer from them.",
+	"license": "MIT",
+	"keywords": ["microsoft", "onedrive"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"service": "onedrive",
+			"title": "OneDrive",
+			"prompts": [
+				{
+					"en": "Find our last three offers to Brook & Sons, compare scope and prices in a table and tell me what changed.",
+					"de": "Such unsere letzten drei Angebote an Müller Bau, vergleich Umfang und Preise in einer Tabelle und sag mir, was sich geändert hat."
+				},
+				{
+					"en": "Read the notes in the project folder and list what is still open, who does it and by when.",
+					"de": "Lies die Notizen im Projektordner und liste auf, was noch offen ist, wer es macht und bis wann."
+				}
+			]
+		}
+	}
+}

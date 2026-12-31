@@ -1,0 +1,338 @@
+/* What others' words and logos look like in here: a call's fields, a mail, a result. The rest is layout classes. */
+
+/* Files of logos: some of one dark color, drawn white on dark; some with dark parts, on a light ground there. */
+.tile > :is(svg, [data-logo]) {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+.tile[data-large] > :is(svg, [data-logo]) {
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+}
+.logo {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+.logo > * {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+img[data-logo] {
+	object-fit: contain;
+}
+.outline {
+	background: light-dark(#000, #fff);
+	mask: center / contain no-repeat;
+}
+.tile:has(> .mixed) {
+	background: light-dark(transparent, #fff);
+}
+.logo > .mixed {
+	padding: 2px;
+	border-radius: 4px;
+	background: light-dark(transparent, #fff);
+}
+
+/* Who a call goes to. */
+.whose {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+/* A short value stands beside its name, a long one under it. */
+.fields {
+	display: grid;
+	grid-template-columns: fit-content(40%) minmax(0, 1fr);
+	gap: 0.25rem 0.75rem;
+	margin: 0;
+	min-inline-size: 0;
+}
+.fields > div {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: baseline;
+}
+.fields > .long {
+	display: block;
+}
+.fields dt {
+	color: var(--semantic-color-text-secondary);
+}
+.fields dd {
+	margin: 0;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.fields dd > .fields {
+	padding-inline-start: 0.75rem;
+	border-inline-start: 2px solid var(--semantic-color-border-secondary);
+}
+.main {
+	font-weight: 500;
+	white-space: pre-wrap;
+}
+.several {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 0.875rem;
+	white-space: pre-wrap;
+}
+.minor {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.875rem;
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+}
+.minor > div {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.minor :is(dt, dd) {
+	display: inline;
+	margin: 0;
+}
+.minor dt::after {
+	content: ": ";
+}
+.minor dd > * {
+	display: inline;
+}
+.none {
+	color: var(--semantic-color-text-secondary);
+}
+.values {
+	display: grid;
+	gap: 0.125rem;
+	margin: 0;
+	padding-inline-start: 1.125rem;
+	list-style: disc;
+}
+.concerns {
+	display: grid;
+	gap: 0.125rem;
+	overflow-wrap: anywhere;
+}
+.cells {
+	overflow-x: auto;
+}
+.cells table {
+	border-collapse: collapse;
+}
+.cells td {
+	padding: 0.1875rem 0.5rem;
+	border: 1px solid var(--semantic-color-border-secondary);
+	white-space: pre-wrap;
+	vertical-align: top;
+}
+.mailText {
+	padding-block-start: 0.5rem;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Several things of a kind, each to be opened, and a question that is over. */
+.things {
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+}
+.things > li + li {
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+.thing,
+.overRow {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	inline-size: 100%;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.thing {
+	padding: 0.375rem 0.625rem;
+}
+.overRow {
+	padding: 0;
+}
+:is(.thing, .overRow) > svg {
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	margin-inline-start: auto;
+	color: var(--semantic-color-icon-secondary);
+}
+:is(.thing, .overRow)[aria-expanded="true"] > svg {
+	rotate: 180deg;
+}
+:is(.thing, .overRow):focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+.thingName,
+.overWords {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.thingName {
+	font-weight: 500;
+}
+.thingOpen > * {
+	padding: 0.125rem 0.625rem 0.5rem;
+}
+.overOpen > * {
+	padding-block-start: 0.5rem;
+}
+
+/* A text in a card, not a document of its own: its headings stay small. */
+.drawn,
+.asks {
+	overflow-wrap: anywhere;
+}
+.asks {
+	display: grid;
+	gap: 0.5rem;
+	min-inline-size: 0;
+}
+:is(.drawn, .asks) :is(p, li, td, th, a) {
+	font: inherit;
+}
+.drawn :is(h1, h2, h3, h4, h5, h6) {
+	margin-block: 0.625rem 0.25rem;
+	font: inherit;
+	font-weight: 500;
+}
+.drawn > * > :first-child {
+	margin-block-start: 0;
+}
+.folded {
+	max-block-size: 7.5rem;
+	overflow: hidden;
+	mask-image: linear-gradient(#000 70%, transparent);
+}
+.plainText,
+.code {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.code {
+	font-family: var(--semantic-font-family-code);
+}
+.target {
+	color: var(--semantic-color-text-secondary);
+	overflow-wrap: anywhere;
+}
+.inText {
+	color: var(--semantic-color-text-link);
+	overflow-wrap: anywhere;
+}
+.exact {
+	overflow: auto;
+	max-block-size: 20rem;
+	margin: 0.375rem 0 0;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	font-size: 0.75rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* The answers that last: apart from the two for this once, and quieter. */
+.others {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.25rem 0.5rem;
+	padding-block-start: 0.5rem;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+.others > button {
+	block-size: auto;
+	max-inline-size: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.resultHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.625rem;
+	padding: 0.5rem 0.75rem;
+}
+.oneLine {
+	display: flex;
+	flex: 1 1 10rem;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.625rem;
+	min-inline-size: 0;
+}
+.resultBody {
+	padding: 0.125rem 0.75rem 0.625rem;
+}
+.resultList > li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 0.875rem;
+	padding: 0.375rem 0.75rem;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+.resultList div {
+	display: inline;
+}
+.resultTable {
+	overflow-x: auto;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+.resultTable table {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+.resultTable :is(th, td) {
+	padding: 0.375rem 0.75rem;
+	text-align: start;
+	vertical-align: baseline;
+}
+.resultTable th {
+	color: var(--semantic-color-text-secondary);
+	font-weight: 400;
+}
+.resultTable tbody tr {
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+.resultTable td {
+	overflow-wrap: break-word;
+	word-break: normal;
+}
+.resultTable [data-kind],
+.resultTable td:first-child:not(:only-child) {
+	white-space: nowrap;
+}
+.resultTable [data-kind="number"] {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+.resultMore {
+	padding: 0.25rem 0.375rem;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+.resultNote {
+	margin: 0;
+	padding: 0 0.75rem 0.5rem;
+	color: var(--semantic-color-text-secondary);
+}

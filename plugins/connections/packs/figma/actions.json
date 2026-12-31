@@ -1,0 +1,352 @@
+{
+	"version": 1,
+	"server": {
+		"url": "https://api.figma.com",
+		"key": {
+			"name": "X-Figma-Token",
+			"before": ""
+		},
+		"check": "who-am-i"
+	},
+	"actions": {
+		"who-am-i": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v1/me",
+			"title": "See whose account it is",
+			"description": "Says whose Figma account this is. Also tells whether the key still works.",
+			"answer": {
+				"fields": ["id", "handle", "email"]
+			}
+		},
+		"get-file-info": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v1/files/{file_key}/meta",
+			"title": "Look up a file",
+			"description": "A file's name, folder, who changed it last and when. Costs little: use it before reading a file.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				}
+			},
+			"answer": {
+				"thing": "file"
+			}
+		},
+		"read-file": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v1/files/{file_key}",
+			"title": "Read a file",
+			"description": "The tree of a file down to a depth. Start with 1 for its pages or 2 for the frames on them, then read single parts with read-parts. Figma limits how often this may be called.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				},
+				"depth": {
+					"in": "query",
+					"type": "integer",
+					"description": "How deep: 1 pages, 2 frames on them, more for what is inside.",
+					"required": true,
+					"min": 1,
+					"max": 6
+				},
+				"version": {
+					"in": "query",
+					"type": "string",
+					"description": "An older version's id from list-versions.",
+					"max": 60
+				}
+			},
+			"answer": {
+				"fields": ["name", "lastModified", "version", "editorType", "role", "document"]
+			}
+		},
+		"read-parts": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v1/files/{file_key}/nodes",
+			"title": "Read parts of a file",
+			"description": "Frames or other parts by their ids, with their texts, sizes, colors and what is inside. Texts are in `characters`. Figma limits how often this may be called: ask for several parts at once.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				},
+				"ids": {
+					"in": "query",
+					"type": "string",
+					"description": "Ids of the parts, with commas between them, such as 1:2,3:4. In an address, node-id=1-2 means 1:2.",
+					"required": true,
+					"min": 1,
+					"max": 2000
+				},
+				"depth": {
+					"in": "query",
+					"type": "integer",
+					"description": "How deep to read inside each part. Everything when left out.",
+					"min": 1,
+					"max": 20
+				},
+				"version": {
+					"in": "query",
+					"type": "string",
+					"description": "An older version's id from list-versions.",
+					"max": 60
+				}
+			},
+			"answer": {
+				"fields": ["name", "lastModified", "version", "nodes"]
+			}
+		},
+		"make-pictures": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v1/images/{file_key}",
+			"title": "Make pictures of parts",
+			"description": "Renders frames or other parts and answers with an address for each picture. Anyone who has such an address can open it, for up to 30 days. Figma limits how often this may be called.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				},
+				"ids": {
+					"in": "query",
+					"type": "string",
+					"description": "Ids of the parts, with commas between them, such as 1:2,3:4. In an address, node-id=1-2 means 1:2.",
+					"required": true,
+					"min": 1,
+					"max": 2000
+				},
+				"format": {
+					"in": "query",
+					"type": "string",
+					"description": "The kind of picture, png when left out.",
+					"values": {
+						"png": "png",
+						"jpg": "jpg",
+						"svg": "svg",
+						"pdf": "pdf"
+					}
+				},
+				"scale": {
+					"in": "query",
+					"type": "number",
+					"description": "How large, 1 when left out.",
+					"min": 0.01,
+					"max": 4
+				}
+			},
+			"answer": {
+				"fields": ["images", "err"]
+			}
+		},
+		"list-comments": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v1/files/{file_key}/comments",
+			"title": "Read the comments of a file",
+			"description": "A file's comments and answers. One with `resolved_at` is done; `parent_id` names the comment it answers; `client_meta.node_id` says which part it is about.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				}
+			},
+			"query": {
+				"as_md": "true"
+			},
+			"answer": {
+				"items": "comments",
+				"fields": [
+					"id",
+					"file_key",
+					"parent_id",
+					"user",
+					"message",
+					"created_at",
+					"resolved_at",
+					"order_id",
+					"client_meta"
+				],
+				"link": "https://www.figma.com/file/{file_key}"
+			}
+		},
+		"list-versions": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v1/files/{file_key}/versions",
+			"title": "List the versions of a file",
+			"description": "A file's saved versions, the newest first, with who saved each.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				}
+			},
+			"answer": {
+				"items": "versions",
+				"fields": ["id", "created_at", "label", "description", "user"]
+			}
+		},
+		"list-team-folders": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v2/teams/{team_id}/folders",
+			"title": "List a team's folders",
+			"description": "The folders (projects) at the top of a team that the person can see.",
+			"inputs": {
+				"team_id": {
+					"in": "path",
+					"type": "string",
+					"description": "The number after /team/ in the address of the team's page. Figma has no way to look it up.",
+					"required": true
+				}
+			}
+		},
+		"list-folders": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v2/folders/{folder_id}/folders",
+			"title": "List the folders in a folder",
+			"description": "The folders directly inside a folder.",
+			"inputs": {
+				"folder_id": {
+					"in": "path",
+					"type": "string",
+					"description": "The folder's id.",
+					"required": true
+				}
+			}
+		},
+		"list-files": {
+			"group": "read",
+			"method": "GET",
+			"path": "/v2/folders/{folder_id}/files",
+			"title": "List the files in a folder",
+			"description": "The files directly inside a folder, with their keys.",
+			"inputs": {
+				"folder_id": {
+					"in": "path",
+					"type": "string",
+					"description": "The folder's id.",
+					"required": true
+				}
+			}
+		},
+		"add-comment": {
+			"group": "write",
+			"method": "POST",
+			"path": "/v1/files/{file_key}/comments",
+			"title": "Comment on a frame",
+			"description": "Writes a comment on a frame, in the person's name. Everyone who can open the file sees it.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				},
+				"node_id": {
+					"in": "body",
+					"type": "string",
+					"description": "The frame's id, such as 1:2.",
+					"name": "client_meta.node_id",
+					"required": true,
+					"min": 1,
+					"max": 200
+				},
+				"message": {
+					"in": "body",
+					"type": "string",
+					"description": "The comment.",
+					"required": true,
+					"min": 1,
+					"max": 5000
+				}
+			},
+			"body": {
+				"client_meta": {
+					"node_offset": {
+						"x": 0,
+						"y": 0
+					}
+				}
+			},
+			"answer": {
+				"fields": [
+					"id",
+					"file_key",
+					"parent_id",
+					"user",
+					"message",
+					"created_at",
+					"resolved_at",
+					"order_id",
+					"client_meta"
+				],
+				"link": "https://www.figma.com/file/{file_key}"
+			}
+		},
+		"answer-comment": {
+			"group": "write",
+			"method": "POST",
+			"path": "/v1/files/{file_key}/comments",
+			"title": "Answer a comment",
+			"description": "Answers a comment, in the person's name. Everyone who can open the file sees it.",
+			"inputs": {
+				"file_key": {
+					"in": "path",
+					"type": "string",
+					"description": "The file's key: in figma.com/design/KEY/name it is KEY. For a branch, the key after /branch/.",
+					"required": true
+				},
+				"comment_id": {
+					"in": "body",
+					"type": "string",
+					"description": "The id of the first comment of the conversation, not of an answer in it.",
+					"required": true,
+					"min": 1,
+					"max": 60
+				},
+				"message": {
+					"in": "body",
+					"type": "string",
+					"description": "The answer.",
+					"required": true,
+					"min": 1,
+					"max": 5000
+				}
+			},
+			"answer": {
+				"fields": [
+					"id",
+					"file_key",
+					"parent_id",
+					"user",
+					"message",
+					"created_at",
+					"resolved_at",
+					"order_id",
+					"client_meta"
+				],
+				"link": "https://www.figma.com/file/{file_key}"
+			}
+		}
+	}
+}

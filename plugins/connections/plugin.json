@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jalco.connections",
+	"version": "0.2.0",
+	"title": "Connections",
+	"description": "Your sign-ins to Executor, Gmail, GitHub and other services on a page of their own, with a rule for what agents may do with each. Based on Connections by Matthias Platzer (github.com/matthias/pi-roam-connections).",
+	"requires": ["jalco.primitives", "pi.coding", "pi.harness", "pi.sessions", "pi.auth", "pi.secrets"]
+}

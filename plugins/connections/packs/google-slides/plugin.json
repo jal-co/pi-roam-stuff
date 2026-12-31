@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "google-slides",
+	"version": "1.0.0",
+	"description": "How to read and edit presentations in Google Slides.",
+	"license": "MIT",
+	"keywords": ["google slides", "presentations"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Google Slides",
+			"links": ["docs.google.com"],
+			"prompts": [
+				{
+					"en": "Read our pitch deck in Slides and tell me which slides a client could leave out and what is missing.",
+					"de": "Lies unser Pitch-Deck in Slides und sag mir, welche Folien ein Kunde nicht braucht und was fehlt."
+				},
+				{
+					"en": "Change the pitch deck for Brook & Sons: their name on the title slide and the new dates in the schedule.",
+					"de": "Pass das Pitch-Deck für Müller Bau an: ihr Name auf der Titelfolie und die neuen Termine im Zeitplan."
+				}
+			]
+		}
+	}
+}

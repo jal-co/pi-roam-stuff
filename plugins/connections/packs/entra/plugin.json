@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "entra",
+	"version": "1.0.0",
+	"description": "How to look people, teams and groups up in a company's directory.",
+	"license": "MIT",
+	"keywords": ["microsoft", "microsoft entra id"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"service": "entra",
+			"title": "Microsoft Entra ID",
+			"prompts": [
+				{
+					"en": "Who in our company looks after purchasing, and who is their manager? I need the right person for the new supplier contract.",
+					"de": "Wer kümmert sich bei uns um den Einkauf, und wer ist die Führungskraft? Ich brauche die richtige Person für den neuen Lieferantenvertrag."
+				},
+				{
+					"en": "Compare who is in the team for the Brook & Sons project with the names in our project plan and tell me who is missing.",
+					"de": "Vergleich, wer im Team für das Projekt Müller Bau ist, mit den Namen in unserem Projektplan und sag mir, wer fehlt."
+				}
+			]
+		}
+	}
+}

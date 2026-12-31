@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "google-calendar",
+	"version": "1.0.0",
+	"description": "How to find events, free times and plan meetings in Google Calendar.",
+	"license": "MIT",
+	"keywords": ["google calendar", "events"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Google Calendar",
+			"links": ["calendar.google.com"],
+			"prompts": [
+				{
+					"en": "Look at next week: where do I have two hours in one piece for the Brook & Sons offer? Suggest the best slot and enter it.",
+					"de": "Schau dir nächste Woche an: Wo habe ich zwei Stunden am Stück für das Angebot an Müller Bau? Schlag die beste Zeit vor und trag sie ein."
+				},
+				{
+					"en": "Prepare me for tomorrow: each meeting with who comes, what it is about and what I should have ready.",
+					"de": "Bereite mich auf morgen vor: jeder Termin mit wem, worum es geht und was ich bereit haben soll."
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,57 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "hubspot",
+	"version": "1.0.0",
+	"description": "Searches and reads contacts, companies, deals and campaigns in HubSpot through its official MCP server, and changes them after a person has said yes.",
+	"license": "MIT",
+	"keywords": ["hubspot", "crm", "contacts", "deals"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "HubSpot",
+			"line": {
+				"en": "Contacts, companies, deals and campaigns",
+				"de": "Kontakte, Firmen, Deals und Kampagnen"
+			},
+			"notes": [
+				{
+					"en": "Agents can do there what you may do in HubSpot. Which tools there are depends on your plan.",
+					"de": "Agenten können dort, was du in HubSpot darfst. Welche Werkzeuge es gibt, hängt von eurem Tarif ab."
+				},
+				{
+					"en": "If Sensitive Data is switched on in your account, HubSpot keeps calls, mails, notes and conversations out of reach here.",
+					"de": "Ist in eurem Konto Sensitive Data eingeschaltet, gibt HubSpot Anrufe, Mails, Notizen und Unterhaltungen hier nicht heraus."
+				}
+			],
+			"prompts": [
+				{
+					"en": "Which open deals in HubSpot have had no activity for two weeks? Sort them by amount and suggest the next step for each.",
+					"de": "Bei welchen offenen Deals in HubSpot ist seit zwei Wochen nichts passiert? Sortier sie nach Betrag und schlag je den nächsten Schritt vor."
+				},
+				{
+					"en": "Prepare me for my next meeting with this customer: what HubSpot knows about the company, its contacts and its deals.",
+					"de": "Bereite mich auf meinen nächsten Termin mit diesem Kunden vor: was HubSpot über die Firma, ihre Kontakte und ihre Deals weiß."
+				}
+			],
+			"app": {
+				"console": "https://app.hubspot.com",
+				"steps": [
+					{
+						"en": "Open Development in the main menu, then MCP Connectors",
+						"de": "Öffne im Hauptmenü Development, dann MCP Connectors"
+					},
+					{
+						"en": "Press Create MCP connector. Name it Pi and enter the return address below as redirect URL",
+						"de": "Drück auf Create MCP connector. Nenn ihn Pi und trag die Rücksprung-Adresse von unten als Redirect URL ein"
+					},
+					{
+						"en": "Copy the client ID and the client secret from the connector's page",
+						"de": "Kopier die Client ID und das Client Secret von der Seite des Connectors"
+					}
+				],
+				"secret": "needed",
+				"scopes": [],
+				"localhost": true
+			}
+		}
+	}
+}

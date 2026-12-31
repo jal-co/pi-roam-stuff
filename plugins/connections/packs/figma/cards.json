@@ -1,0 +1,364 @@
+{
+	"version": 1,
+	"actions": {
+		"add-comment": {
+			"title": {
+				"en": "Comment in Figma",
+				"de": "In Figma kommentieren"
+			},
+			"names": ["message"],
+			"fields": [
+				{
+					"path": "message",
+					"label": {
+						"en": "Comment",
+						"de": "Kommentar"
+					},
+					"as": "text"
+				},
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				},
+				{
+					"path": "node_id",
+					"label": {
+						"en": "Frame",
+						"de": "Frame"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "Written in Figma",
+					"de": "In Figma geschrieben"
+				},
+				"link": "url",
+				"title": "message"
+			}
+		},
+		"answer-comment": {
+			"title": {
+				"en": "Answer a comment in Figma",
+				"de": "Kommentar in Figma beantworten"
+			},
+			"names": ["message"],
+			"fields": [
+				{
+					"path": "message",
+					"label": {
+						"en": "Comment",
+						"de": "Kommentar"
+					},
+					"as": "text"
+				},
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				},
+				{
+					"path": "comment_id",
+					"label": {
+						"en": "Answers comment",
+						"de": "Antwortet auf Kommentar"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "Written in Figma",
+					"de": "In Figma geschrieben"
+				},
+				"link": "url",
+				"title": "message"
+			}
+		},
+		"read-file": {
+			"title": {
+				"en": "Read a file in Figma",
+				"de": "Datei in Figma lesen"
+			},
+			"names": ["file_key"],
+			"fields": [
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				},
+				{
+					"path": "depth",
+					"label": {
+						"en": "Depth",
+						"de": "Tiefe"
+					},
+					"minor": true
+				},
+				{
+					"path": "version",
+					"label": {
+						"en": "Version",
+						"de": "Version"
+					}
+				}
+			]
+		},
+		"read-parts": {
+			"title": {
+				"en": "Read parts of a file in Figma",
+				"de": "Teile einer Datei in Figma lesen"
+			},
+			"names": ["file_key"],
+			"fields": [
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				},
+				{
+					"path": "ids",
+					"label": {
+						"en": "Parts",
+						"de": "Teile"
+					}
+				},
+				{
+					"path": "depth",
+					"label": {
+						"en": "Depth",
+						"de": "Tiefe"
+					},
+					"minor": true
+				},
+				{
+					"path": "version",
+					"label": {
+						"en": "Version",
+						"de": "Version"
+					}
+				}
+			]
+		},
+		"make-pictures": {
+			"title": {
+				"en": "Make pictures of a design in Figma",
+				"de": "Bilder von einem Design in Figma machen"
+			},
+			"names": ["file_key"],
+			"fields": [
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				},
+				{
+					"path": "ids",
+					"label": {
+						"en": "Parts",
+						"de": "Teile"
+					}
+				},
+				{
+					"path": "format",
+					"label": {
+						"en": "Kind",
+						"de": "Art"
+					}
+				},
+				{
+					"path": "scale",
+					"label": {
+						"en": "Size",
+						"de": "Größe"
+					},
+					"minor": true
+				}
+			],
+			"facts": [
+				{
+					"path": "file_key",
+					"words": {
+						"en": "Anyone with a picture's address can open it, for up to 30 days",
+						"de": "Wer die Adresse eines Bildes hat, kann es öffnen, bis zu 30 Tage lang"
+					}
+				}
+			]
+		},
+		"get-file-info": {
+			"title": {
+				"en": "Look up a file in Figma",
+				"de": "Datei in Figma nachschlagen"
+			},
+			"names": ["file_key"],
+			"fields": [
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				}
+			],
+			"result": {
+				"view": "record",
+				"heading": {
+					"en": "In Figma",
+					"de": "In Figma"
+				},
+				"link": "url",
+				"title": "name",
+				"fields": [
+					{
+						"path": "folder_name",
+						"label": {
+							"en": "Folder",
+							"de": "Ordner"
+						}
+					},
+					{
+						"path": "last_touched_at",
+						"label": {
+							"en": "Changed",
+							"de": "Geändert"
+						},
+						"as": "date"
+					}
+				]
+			}
+		},
+		"list-comments": {
+			"title": {
+				"en": "Read comments in Figma",
+				"de": "Kommentare in Figma lesen"
+			},
+			"names": ["file_key"],
+			"fields": [
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				}
+			],
+			"result": {
+				"view": "list",
+				"heading": {
+					"en": "Comments in Figma",
+					"de": "Kommentare in Figma"
+				},
+				"items": "items",
+				"title": "message",
+				"link": "url",
+				"fields": [
+					{
+						"path": "user.handle",
+						"label": {
+							"en": "By",
+							"de": "Von"
+						}
+					},
+					{
+						"path": "created_at",
+						"label": {
+							"en": "Written",
+							"de": "Geschrieben"
+						},
+						"as": "date"
+					},
+					{
+						"path": "resolved_at",
+						"label": {
+							"en": "Done",
+							"de": "Erledigt"
+						},
+						"as": "date"
+					}
+				]
+			}
+		},
+		"list-versions": {
+			"title": {
+				"en": "List a file's versions in Figma",
+				"de": "Versionen einer Datei in Figma auflisten"
+			},
+			"names": ["file_key"],
+			"fields": [
+				{
+					"path": "file_key",
+					"label": {
+						"en": "File",
+						"de": "Datei"
+					}
+				}
+			]
+		},
+		"who-am-i": {
+			"title": {
+				"en": "See whose Figma account it is",
+				"de": "Nachsehen, wessen Figma-Konto es ist"
+			}
+		},
+		"list-team-folders": {
+			"title": {
+				"en": "List a team's folders in Figma",
+				"de": "Ordner eines Teams in Figma auflisten"
+			},
+			"names": ["team_id"],
+			"fields": [
+				{
+					"path": "team_id",
+					"label": {
+						"en": "Team",
+						"de": "Team"
+					}
+				}
+			]
+		},
+		"list-folders": {
+			"title": {
+				"en": "List folders in Figma",
+				"de": "Ordner in Figma auflisten"
+			},
+			"names": ["folder_id"],
+			"fields": [
+				{
+					"path": "folder_id",
+					"label": {
+						"en": "In folder",
+						"de": "Im Ordner"
+					}
+				}
+			]
+		},
+		"list-files": {
+			"title": {
+				"en": "List files in Figma",
+				"de": "Dateien in Figma auflisten"
+			},
+			"names": ["folder_id"],
+			"fields": [
+				{
+					"path": "folder_id",
+					"label": {
+						"en": "In folder",
+						"de": "Im Ordner"
+					}
+				}
+			]
+		}
+	}
+}

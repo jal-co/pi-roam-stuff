@@ -1,0 +1,57 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "asana",
+	"version": "1.0.0",
+	"description": "Searches and reads tasks, projects and goals in Asana through its official MCP server, and changes them after a person has said yes.",
+	"license": "MIT",
+	"keywords": ["asana", "tasks", "projects"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Asana",
+			"line": {
+				"en": "Tasks, projects and goals",
+				"de": "Aufgaben, Projekte und Ziele"
+			},
+			"notes": [
+				{
+					"en": "Agents can do there what you may do in Asana. In a larger company an admin may have to allow the app first.",
+					"de": "Agenten können dort, was du in Asana darfst. In größeren Firmen muss ein Admin die App vielleicht erst zulassen."
+				}
+			],
+			"prompts": [
+				{
+					"en": "What is due in Asana this week, and what is late already? Group it by project and say what I should do first.",
+					"de": "Was ist in Asana diese Woche fällig und was schon zu spät? Ordne es nach Projekt und sag, was ich zuerst tun soll."
+				},
+				{
+					"en": "Turn these meeting notes into tasks in Asana, with who does what by when. Show me the list before you create them.",
+					"de": "Mach aus diesem Protokoll Aufgaben in Asana, mit wer, was und bis wann. Zeig mir die Liste, bevor du sie anlegst."
+				}
+			],
+			"app": {
+				"console": "https://app.asana.com/0/my-apps",
+				"steps": [
+					{
+						"en": "Press Create new app, name it Pi and choose MCP app as its type",
+						"de": "Drück auf Create new app, nenn sie Pi und wähl als Typ MCP app"
+					},
+					{
+						"en": "Copy the Client ID and the Client secret",
+						"de": "Kopier die Client ID und das Client secret"
+					},
+					{
+						"en": "Under OAuth, enter the return address below as redirect URL",
+						"de": "Trag unter OAuth die Rücksprung-Adresse von unten als Redirect URL ein"
+					},
+					{
+						"en": "Under Manage distribution, choose Specific workspaces, add yours and save",
+						"de": "Wähl unter Manage distribution Specific workspaces, füg deinen hinzu und speichere"
+					}
+				],
+				"secret": "needed",
+				"scopes": ["default"],
+				"localhost": true
+			}
+		}
+	}
+}

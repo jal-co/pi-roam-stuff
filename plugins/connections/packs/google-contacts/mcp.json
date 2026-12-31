@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"google-contacts": {
+			"type": "streamable-http",
+			"url": "https://people.googleapis.com/mcp/v1"
+		}
+	}
+}

@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "google-docs",
+	"version": "1.0.0",
+	"description": "How to read and edit documents in Google Docs.",
+	"license": "MIT",
+	"keywords": ["google docs", "documents"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Google Docs",
+			"links": ["docs.google.com"],
+			"prompts": [
+				{
+					"en": "Read the Brook & Sons offer in Docs, shorten the introduction to three sentences and put the new total into the price section.",
+					"de": "Lies das Angebot an Müller Bau in Docs, kürze die Einleitung auf drei Sätze und setz die neue Summe in den Preisteil ein."
+				},
+				{
+					"en": "Go through the contract template in Docs and replace the old company address everywhere.",
+					"de": "Geh die Vertragsvorlage in Docs durch und ersetze überall die alte Firmenadresse."
+				}
+			]
+		}
+	}
+}

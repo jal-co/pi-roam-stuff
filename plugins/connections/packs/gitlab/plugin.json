@@ -1,0 +1,32 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "gitlab",
+	"version": "1.0.0",
+	"description": "Reads projects, issues, merge requests and pipelines on GitLab.com through its official MCP server, and writes there after a person has said yes.",
+	"license": "MIT",
+	"keywords": ["gitlab", "issues", "merge requests", "pipelines"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "GitLab",
+			"line": {
+				"en": "Issues, merge requests, pipelines",
+				"de": "Issues, Merge Requests, Pipelines"
+			},
+			"links": ["gitlab.com"],
+			"prompts": [
+				{
+					"en": "Why did the last pipeline on our main branch fail? Read the log and tell me what to change.",
+					"de": "Warum ist die letzte Pipeline auf unserem Main-Branch fehlgeschlagen? Lies das Log und sag mir, was zu ändern ist."
+				},
+				{
+					"en": "Which merge requests have been open for over a week, and what is each one waiting for?",
+					"de": "Welche Merge Requests sind seit über einer Woche offen, und worauf wartet jeder?"
+				},
+				{
+					"en": "Turn the notes from today's client meeting into issues, and show me the list before you create them.",
+					"de": "Mach aus den Notizen vom heutigen Kundentermin Issues und zeig mir die Liste, bevor du sie anlegst."
+				}
+			]
+		}
+	}
+}

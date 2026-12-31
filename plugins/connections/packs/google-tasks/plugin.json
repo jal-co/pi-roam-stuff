@@ -1,0 +1,24 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "google-tasks",
+	"version": "1.0.0",
+	"description": "How to keep to-dos in Google Tasks.",
+	"license": "MIT",
+	"keywords": ["google tasks", "to-do"],
+	"extensions": {
+		"tech.wizards.connections": {
+			"title": "Google Tasks",
+			"links": ["tasks.google.com", "calendar.google.com"],
+			"prompts": [
+				{
+					"en": "What is due this week in my tasks? Put it in a sensible order and tell me what I should move.",
+					"de": "Was ist diese Woche in meinen Aufgaben fällig? Bring es in eine sinnvolle Reihenfolge und sag mir, was ich verschieben soll."
+				},
+				{
+					"en": "Make tasks from the notes of today's meeting: only what I have to do, each with a date.",
+					"de": "Mach aus den Notizen vom heutigen Meeting Aufgaben: nur was ich tun muss, jede mit Datum."
+				}
+			]
+		}
+	}
+}
