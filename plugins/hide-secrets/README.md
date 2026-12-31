@@ -3,6 +3,8 @@
 Replaces API keys, tokens and passwords with `[hidden: <name>]` before a chat stores them or a model reads them. The
 agent still learns which secret it was, so it can use it from the environment.
 
+![The output of cat .env, with each secret replaced by its name](screenshot.webp)
+
 There is nothing to set up. Turn it off on Pi's Plugins page.
 
 ## What is hidden

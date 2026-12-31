@@ -3,6 +3,8 @@
 The parts a plugin's interface is made of, behaving right inside Pi Roam. A plugin says what is in them, and the person's
 theme says how they look. Without a theme for them they look like Pi Roam.
 
+![The gallery of parts, with buttons and fields](screenshot.webp)
+
 | Parts                                                                                | What they take care of                                                                                             |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `Button`                                                                             | Six variants, three sizes, and 44 px by touch                                                                      |

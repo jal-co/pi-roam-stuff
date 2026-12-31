@@ -2,6 +2,8 @@
 
 Agents stop and ask you, and wait for the answer: several questions in one form, a yes or no, a pick, a written answer.
 
+![A question with four choices above the message box, one of two in a form](screenshot.webp)
+
 **Add to chat**: select words in a conversation and press Cmd+L (Ctrl+L) to quote them in your next message.
 
 After [`rpiv-ask-user-question`](https://github.com/juicesharp/rpiv-mono/tree/main/packages/rpiv-ask-user-question) and

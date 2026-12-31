@@ -3,6 +3,8 @@
 Your sign-ins to Gmail, Google Drive, Outlook, Notion, Slack, Executor and other services, for Pi's agents, on a page of
 their own. Each account is yours alone unless you share it, and you decide what agents may do with it.
 
+![The Connections page, with the services you can add](screenshot.webp)
+
 > A fork of [Connections](https://github.com/matthias/pi-roam-connections) by Matthias Platzer, MIT, see `LICENSE`. The
 > sign-ins, the rules and the services are his; the page and the cards are redrawn with [Primitives](../primitives).
 

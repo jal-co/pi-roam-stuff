@@ -2,6 +2,8 @@
 
 Small extras for sessions, panes and the sidebar. Turn each on or off in **Your preferences > Preferences**.
 
+![The Timing pane beside a chat, and the system meters in the sidebar](screenshot.webp)
+
 | Extra | What it does |
 | --- | --- |
 | Timing | A pane that draws every turn as a waterfall: model calls, tools, nested calls and subagents |

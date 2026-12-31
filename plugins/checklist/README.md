@@ -3,6 +3,8 @@
 The agent keeps a short list of steps while it works. The whole list is in the chat, and the step it is on stays by the
 message box however far the chat has scrolled. Press that line for the list.
 
+![The list in the chat with two of four steps done, and the current step under the message box](screenshot.webp)
+
 A changed copy of [pi-roam-checklist](https://github.com/utsengar/pi-roam-checklist) by Utkarsh Sengar (MIT, `LICENSE`),
 drawn with the [Primitives](../primitives) plugin, which it needs. Use one of the two: with both, an agent gets two list tools.
 

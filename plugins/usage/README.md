@@ -3,6 +3,8 @@
 A page with the tokens and the cost of the last 7 or 30 days by provider, model, type and day, and how much of the input came
 from the prompt cache.
 
+![Tokens of the last 7 days by provider, by type and from the prompt cache](screenshot.webp)
+
 **Usage** in the sidebar opens it, where a chat would be; **Open usage** in the command palette too. **Cost** draws the page by
 cost instead of tokens. Press a day to see only that day, and a model for what it read and wrote. The owner of the Pi also sees requests that paid again for a prompt that should
 still have been cached.

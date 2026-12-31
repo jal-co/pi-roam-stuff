@@ -2,6 +2,8 @@
 
 The sidebar as one list: your sessions by the git repository they work in, with where each stands and its pull requests.
 
+![The sidebar beside a chat: sessions by repository, each with its mark](screenshot.webp)
+
 > Based on [Threads](https://github.com/dbachelder/pi-roam-threads) by Dan Bachelder (MIT, see `LICENSE`), changed and renamed: this one groups by repository, is drawn with shadcn/ui, and has Stash and Clean up in place of Snooze, Settled and Archived. The original groups by what needs you, in tabs. Threads is modeled after [T3 Code](https://t3.codes)'s sidebar.
 
 - **Repositories** are found from what the agents do, so there is nothing to set up. Sessions in none are under **No project**.

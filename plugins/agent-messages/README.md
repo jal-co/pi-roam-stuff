@@ -2,6 +2,8 @@
 
 Messages between agents, as one line each in the chat instead of a chat bubble of raw text.
 
+![Three messages between agents, each one line in the chat, the one that needs an answer opened](screenshot.webp)
+
 | Line | What it is |
 | --- | --- |
 | **Ready for review**, **Needs you** | a task's report from [Command](../command) |

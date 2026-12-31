@@ -2,6 +2,8 @@
 
 Cmd+W closes the tab or split you're in, also while you're clicked into a widget.
 
+![A widget open beside a chat, in the tab that Cmd+W closes](screenshot.webp)
+
 Pi Roam already has the command, **Close the pane**, on Cmd+; then W. Cmd+W is a setting away, except inside a widget:
 keys pressed there never reach the page. This plugin passes that one on.
 

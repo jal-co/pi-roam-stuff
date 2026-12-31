@@ -37,6 +37,8 @@ Plugins for Pi Roam: one folder each under `plugins/`, and the build of their la
   its chat; other agents launch nothing. Nothing here pushes, merges or forces. A worktree goes without a press only
   once its pull request is merged and nothing in it would be lost.
 - **No pull requests.** Work lands on `main` directly: ask once to push it there, never to open a PR.
+- **A screenshot in each README.** `screenshot.webp` in the plugin's folder, under the README's first paragraph, with alt
+  text. Take it in the real app with made-up data, at twice the size, and take it again when the look changes.
 - **Nothing private.** No real issue ids, names of customers, hosts or home folders, in code, tests or screenshots.
 
 ## Checking

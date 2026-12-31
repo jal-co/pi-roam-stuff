@@ -2,6 +2,8 @@
 
 Before an agent runs a risky command, a small model compares it with what you asked for.
 
+![A git push nobody asked for, waiting for Run it or Don't run](screenshot.webp)
+
 - You asked for it: it runs, and you see nothing.
 - It breaks one of your wishes (the wrong commit message style, say): the agent is told and tries again.
 - You didn't ask for it, or it can't be undone: the agent waits, and you get a card with the whole command. **Run it** or

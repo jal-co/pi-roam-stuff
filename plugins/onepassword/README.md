@@ -3,6 +3,8 @@
 Agents use what is in your 1Password without seeing it. An agent names an item, you allow it once, for the chat or
 always, and the value goes straight into the command you read before you said yes.
 
+![The Secrets page, with a switch for what agents may use without asking](screenshot.webp)
+
 ## Set up
 
 1. Install [Primitives](../primitives), [1Password's `op`](https://developer.1password.com/docs/cli/get-started/) on the machine

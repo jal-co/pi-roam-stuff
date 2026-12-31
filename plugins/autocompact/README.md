@@ -3,6 +3,8 @@
 Keeps long chats quick and cheap. When a chat's context passes a target, Pi summarizes its older part in the background; a
 second, higher threshold makes the next request wait for it. The transcript itself stays whole.
 
+<img src="screenshot.webp" alt="The two thresholds in its settings: the background target and the blocking one" width="424">
+
 > A changed copy of [Context autocompact](https://github.com/andornaut/pi-roam-context-autocompact) by andornaut (MIT, see `LICENSE`), for Pi Roam 1.10 and drawn with shadcn/ui. It starts earlier than the original.
 
 ## Behavior

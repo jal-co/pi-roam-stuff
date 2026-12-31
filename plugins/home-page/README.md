@@ -2,6 +2,8 @@
 
 A calm page to start from. It is an app of its own beside Pi's Home, which stays as it is.
 
+![The page with what waits for you, what works now and earlier sessions](screenshot.webp)
+
 - **Waiting for you**: questions and approvals, pull requests to merge, sessions that failed or are stuck, work that is
   ready, new answers. A press opens the session.
 - **Working now**: what each session does and for how long.

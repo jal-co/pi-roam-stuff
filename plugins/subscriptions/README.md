@@ -2,6 +2,8 @@
 
 How much of each model provider's plan or credit is used, and whether it lasts until it starts over.
 
+<img src="screenshot.webp" alt="One account's limits, opened from the row of logos in the sidebar" width="332">
+
 - **In the sidebar**: a row of the accounts' logos. The circle around each fills with its fullest limit, turns yellow when
   that would run out before it starts over, and red when it is reached. Hover for its limits, press for the rest.
 - **Folded sidebar, or row hidden**: a ring in the sidebar's foot, for the provider of the chat you are in.
