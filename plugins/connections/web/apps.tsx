@@ -1,13 +1,67 @@
 // The apps behind an account at a service such as Executor: whose account each uses there, and what agents may do with it.
+// The page for adding lists them too: they are connected already.
 import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { ReactNode } from "react";
 import type { AppBehind, Connection, ServiceTool } from "../contract.ts";
 import { ChevronDownIcon } from "../drawn/icons.js";
 import { messages } from "../messages.ts";
-import { Alert, Collapsible, ErrorLine, Item } from "../primitives.web.ts";
+import { Alert, Collapsible, ErrorLine, Item, Loading } from "../primitives.web.ts";
 import { appLogo, fileOf } from "./logos.tsx";
-import { Outside, Pending, Rows, Tile } from "./parts.tsx";
+import { Outside, Pending, Rows, Tile, Titled, useServiceWords } from "./parts.tsx";
 import type { Manage } from "./places.ts";
+import { type Shared, useConnectionsPage } from "./route.ts";
+
+/** An account with apps behind it, and the place that shares it. */
+export interface Through {
+	readonly connection: Connection;
+	readonly shared?: Shared | undefined;
+}
+
+/** Those apps by name, each leading to the page with its rules. */
+export function AppsThrough({
+	matches,
+	through: { connection, shared },
+}: {
+	readonly matches: (name: string) => boolean;
+	readonly through: Through;
+}) {
+	const { t } = useMessages(messages);
+	const { title: by } = useServiceWords()(connection.service, connection.added);
+	const href = useConnectionsPage()?.href({
+		kind: "service",
+		service: connection.service,
+		...(shared ? { shared } : {}),
+	});
+	const { all = [], page = "", state } = connection.apps ?? {};
+	const shown = all.filter(({ title }) => matches(title));
+	if (shown.length === 0 && (all.length > 0 || state === "read" || !matches(""))) return null;
+	return (
+		<Titled end={page ? <Outside href={page}>{t("appsManage", by)}</Outside> : null} title={t("appsTitle", by)}>
+			{shown.length > 0 ? (
+				<Rows>
+					{shown.map((app) => (
+						<li key={app.id}>
+							<Item.Root asChild size="small">
+								<a href={href}>
+									<AppHead app={app} by={by} />
+								</a>
+							</Item.Root>
+						</li>
+					))}
+				</Rows>
+			) : state === "unread" ? (
+				<p className="text-pretty text-muted-foreground">
+					{t("appsUnread", by)}.{" "}
+					<a className="underline underline-offset-2" href={href}>
+						{t("show")}
+					</a>
+				</p>
+			) : (
+				<Loading>{t("appsReading")}</Loading>
+			)}
+		</Titled>
+	);
+}
 
 export function AppsBehind({
 	apps: { all, page, state },
@@ -85,21 +139,12 @@ export function AppsBehind({
 	);
 }
 
-function App({
-	app: { accounts, host, id, title, tools },
-	by,
-	children,
-}: {
-	readonly app: AppBehind;
-	readonly by: string;
-	/** Its rules, nothing for one without tools of its own. */
-	readonly children: ReactNode;
-}) {
+function AppHead({ app: { accounts, host, id, title, tools }, by }: { readonly app: AppBehind; readonly by: string }) {
 	const { t } = useMessages(messages);
 	const names = accounts?.map(({ name }) => name).filter(Boolean) ?? [];
 	const again = accounts?.some((one) => one.again) === true;
 	const logo = fileOf(host) ? { service: "added-behind", host } : appLogo(id);
-	const head = (
+	return (
 		<>
 			<Item.Media>
 				<Tile name={title} service={logo.service} url={logo.host ? `https://${logo.host}/` : ""} />
@@ -114,6 +159,19 @@ function App({
 			</span>
 		</>
 	);
+}
+
+function App({
+	app,
+	by,
+	children,
+}: {
+	readonly app: AppBehind;
+	readonly by: string;
+	/** Its rules, nothing for one without tools of its own. */
+	readonly children: ReactNode;
+}) {
+	const head = <AppHead app={app} by={by} />;
 	if (!children)
 		return (
 			<li>

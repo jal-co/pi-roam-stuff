@@ -9,6 +9,7 @@ import { messages } from "../messages.ts";
 import { ErrorLine, Loading } from "../primitives.web.ts";
 import { builtIn, type ProviderId, SERVICES, type ServiceId } from "../services.ts";
 import { AddPage, foundOf, KeySheet, lookAtPack, useLook } from "./add.tsx";
+import type { Through } from "./apps.tsx";
 import { ConnectPage } from "./connect.tsx";
 import { MicrosoftSetup } from "./microsoft-setup.tsx";
 import { Back } from "./parts.tsx";
@@ -187,6 +188,12 @@ export function Detail({
 		}
 		// Only one's own accounts are added to from here: connecting one asks whom it is for.
 		if (place !== undefined || !manage) return <Back always onBack={back} />;
+		const through: readonly Through[] = [
+			...connections.map((connection) => ({ connection })),
+			...(places ?? []).flatMap(({ connections: there, thing, workspace }) =>
+				thing ? there.map((connection) => ({ connection, shared: { workspace, thing } })) : [],
+			),
+		].filter(({ connection }) => connection.apps !== undefined);
 		const { pack, words = "" } = page.kind === "add" ? page : {};
 		return (
 			<AddPage
@@ -199,6 +206,7 @@ export function Detail({
 				onConnect={(service) => go({ kind: "connect", service })}
 				open={pack}
 				services={services}
+				through={through}
 				words={words}
 			/>
 		);

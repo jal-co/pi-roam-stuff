@@ -8,6 +8,7 @@ import { SearchIcon, XIcon } from "../drawn/icons.js";
 import { messages } from "../messages.ts";
 import { Button, ErrorLine, Field, Input, InputGroup, Item, Loading } from "../primitives.web.ts";
 import { SERVICE_IDS, SERVICES, type ServiceId } from "../services.ts";
+import { AppsThrough, type Through } from "./apps.tsx";
 import { useWords } from "./drawn.tsx";
 import { AddYourOwn } from "./own.tsx";
 import { Back, featuredLine, Pending, Rows, Sheet, Tile, Titled, useServiceWords } from "./parts.tsx";
@@ -79,6 +80,7 @@ export function AddPage({
 	onConnect,
 	open,
 	services = [],
+	through = [],
 	words: first = "",
 }: {
 	/** Straight to typing, where somebody asked for one more. */
@@ -93,6 +95,8 @@ export function AddPage({
 	readonly open?: string | undefined;
 	/** Those used through a pack's actions. */
 	readonly services?: readonly PackService[];
+	/** What is connected through another service: listed first, as it needs no connecting. */
+	readonly through?: readonly Through[];
 	/** What the search starts with. */
 	readonly words?: string;
 }) {
@@ -130,6 +134,7 @@ export function AddPage({
 	);
 	const usable = hits.filter(({ url }) => url !== "");
 	const others = hits.filter(({ url }) => url === "");
+	const isThrough = through.some(({ connection }) => connection.apps?.all.some(({ title }) => matches(title)));
 	const hit = (one: Found, about: string) => (
 		<Hit
 			key={`${one.domain} ${one.url}`}
@@ -184,6 +189,9 @@ export function AddPage({
 					</a>
 				</p>
 			</div>
+			{typed
+				? null
+				: through.map((one) => <AppsThrough key={one.connection.account} matches={matches} through={one} />)}
 			{wanted === "" ? (
 				<Offers connections={connections} looking={looking} onConnect={onConnect} services={services} />
 			) : null}
@@ -222,7 +230,7 @@ export function AddPage({
 			) : null}
 			{wanted.length >= 2 && !typed && !answered ? <Loading aria-live="polite">{t("searching")}</Loading> : null}
 			<ErrorLine text={answered && !answered.all ? t("searchFailed") : undefined} />
-			{answered?.all && known.length + featured.length + packed.length + hits.length === 0 ? (
+			{answered?.all && !isThrough && known.length + featured.length + packed.length + hits.length === 0 ? (
 				<p className="text-muted-foreground">{t("nothingFound")}</p>
 			) : null}
 			{others.length > 0 ? (

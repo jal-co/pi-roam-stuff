@@ -6,6 +6,7 @@
   the log carry over.
 - Connections has a page of its own, opened from the sidebar: what is connected in a list, yours and what a place shares,
   and the one you open beside it. Settings has one row that leads there.
+- The apps connected at Executor are listed where services are added, and found by its search. Each leads to its rules.
 - One list of what can be added, searched in the same place.
 - It draws with the [Primitives](../primitives) plugin, which has to be installed first. The theme you pick styles it, in
   the chat too.
