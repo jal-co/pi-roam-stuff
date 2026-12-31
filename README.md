@@ -35,6 +35,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Pierre Dark](plugins/pierre-theme) | A near-black theme with Geist, its own composer controls and model picker, and Share on the tab row |
 | [Primitives](plugins/primitives) | Buttons, dialogs, menus and tabs that a theme can restyle in every plugin at once. System Map needs it |
 | [Pi controls](plugins/pi-controls) | Pi's own switches, choices, fields, search and confirmations drawn with those components, in Settings and in plugins you install |
+| [Hide things](plugins/hide-things) | Hide entries from the Things list in Global's Settings, and bring them back with a switch. They keep working |
 
 **Models and limits**
 
@@ -82,7 +83,7 @@ pi-roam plugin install "$PWD/plugins/primitives"    # the parts the others draw 
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"
-# and any of: pi-controls, agent-messages, alerts, checklist, close-tab, guardrails, hide-secrets, home-page, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
+# and any of: pi-controls, agent-messages, alerts, checklist, close-tab, guardrails, hide-secrets, hide-things, home-page, jalco-sidebar, jalco-roam-git, onepassword, roam-secrets, autocompact, claude-relay
 ```
 
 Each is a plugin of its own, so install only those you want, then reload the page. The server code of a plugin can reach

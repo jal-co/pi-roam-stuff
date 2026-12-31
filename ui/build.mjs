@@ -20,6 +20,7 @@ const DRAWN = {
 	command: "command",
 	controls: "pi-controls",
 	guardrails: "guardrails",
+	"hide-things": "hide-things",
 	home: "home-page",
 	messages: "agent-messages",
 	office: "office",
