@@ -17,9 +17,11 @@ Plugins for Pi Roam: one folder each under `plugins/`, and the build of their la
 - **Stored data.** A change to a stored schema, even an optional field, needs its version bumped and `migrate` to take the
   old one, or the plugin won't load. Check this again right before an apply.
 - **`package.json`.** Leave out `peerDependencies` and `dependencies`: a changed one puts a folder plugin in "needs install".
-- **The parts.** Read `skills/pi-roam-primitives/SKILL.md`. Draw with `plugins/primitives` (`jalco.primitives`): have it in `requires`, and the plugin in the
-  `primitives.web.ts` line of `shared/copy.mjs`. A part two plugins need and it lacks goes in there, with a plain look, a test
-  and Pierre Dark's look in `plugins/pierre-theme/primitives.ts`. Its names and attributes are a promise to themes.
+- **The parts.** Read the `pi-roam-primitives` skill. Draw with [Primitives](https://github.com/jal-co/pi-roam-primitives)
+  (`jalco.primitives`), a repository of its own: have it in `requires`, and the plugin in the `primitives.web.ts` line of
+  `shared/copy.mjs`. A part two plugins need and it lacks goes in there first. Once that is published, copy its
+  `primitives.web.ts` to `shared/`, run `node shared/copy.mjs`, and give the part Pierre Dark's look in
+  `plugins/pierre-theme/primitives.ts`.
 - **Layout classes.** A plugin's Tailwind classes are for its layout and its own surfaces, never a part's look. List the plugin
   with its scope in `DRAWN` in `ui/build.mjs` and import `./drawn/layout.css`; icons come from `./drawn/icons.js`. They reach
   what is in `data-ui="<scope>"`: put it on the plugin's outermost element and on each `Content` that floats. What another
@@ -46,6 +48,9 @@ Link the running Pi's packages as `node_modules` in the plugin (ignored by git),
 ```sh
 node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts"
 ```
+
+The tests also load Primitives, from `plugins/primitives` (ignored by git). Link a checkout of it there:
+`ln -s <pi-roam-primitives> plugins/primitives`.
 
 Set `COMMAND_LINEAR_CONFIG=/nonexistent` so no test reads a real Linear account; browser tests also need
 `PI_ROAM_BROWSER_TESTS=1` and `CHROMIUM_BIN`. After an apply, check that each plugin says `loaded`, and look at the page.

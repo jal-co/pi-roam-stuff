@@ -33,7 +33,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | Plugin | What it does |
 | --- | --- |
 | [Pierre Dark](plugins/pierre-theme) | A near-black theme with Geist, its own composer controls and model picker, and Share on the tab row |
-| [Primitives](plugins/primitives) | Buttons, dialogs, menus and tabs that a theme can restyle in every plugin at once. System Map needs it |
+| [Primitives](https://github.com/jal-co/pi-roam-primitives) | Buttons, dialogs, menus and tabs that a theme can restyle in every plugin at once. The other plugins here need it |
 | [Pi controls](plugins/pi-controls) | Pi's own switches, choices, fields, search and confirmations drawn with those components, in Settings and in plugins you install |
 | [Hide things](plugins/hide-things) | Hide entries from the Things list in Global's Settings, and bring them back with a switch. They keep working |
 
@@ -63,7 +63,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Connections](plugins/connections) | Your sign-ins to Executor, Gmail, GitHub and other services on a page of their own, with a rule for what agents may do with each. It needs Pi Roam 1.11 | Based on [Connections](https://github.com/matthias/pi-roam-connections) by Matthias Platzer |
 | [Roam Secrets](plugins/roam-secrets) | An agent asks for a password or token and uses it without seeing it | [haytham](https://github.com/haytham818/pi-roam-plugins) |
 
-The plugins here are all drawn with [Primitives](plugins/primitives). [`ui/`](ui) builds it and their layout classes, and
+The plugins here are all drawn with [Primitives](https://github.com/jal-co/pi-roam-primitives). [`ui/`](ui) builds their layout classes, and
 [`shared/`](shared) has the code several of them have a copy of. [`docs/plugin-spec.md`](docs/plugin-spec.md) is what a plugin here has to do to get along with the others, and
 [`skills/`](skills) has what I have agents read before they build a plugin or draw anything in one.
 
@@ -74,7 +74,7 @@ You need Pi Roam 1.10 or later, running on macOS or Linux.
 ```sh
 git clone https://github.com/jal-co/pi-roam-stuff
 cd pi-roam-stuff
-pi-roam plugin install "$PWD/plugins/primitives"    # the parts the others draw with
+pi-roam plugin install git:github.com/jal-co/pi-roam-primitives    # the parts the others draw with
 pi-roam plugin install "$PWD/plugins/pierre-theme"
 pi-roam plugin install "$PWD/plugins/ask"
 pi-roam plugin install "$PWD/plugins/command"

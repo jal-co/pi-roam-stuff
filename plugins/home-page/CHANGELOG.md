@@ -4,7 +4,7 @@
 
 - No more **Plan limits**. They came from Claude (pool), which is gone; [Subscriptions](../subscriptions) shows every
   provider's in the sidebar.
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Its card is a Primitives part too, so a theme reaches them.
 

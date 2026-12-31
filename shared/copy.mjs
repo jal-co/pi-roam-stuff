@@ -1,5 +1,6 @@
 // Copies what several plugins share into each: a plugin is installed as one folder and can't
 // import from beside it. Change a file here, never its copies, and run `node shared/copy.mjs`; `--check` only compares.
+// `primitives.web.ts` is itself a copy, from https://github.com/jal-co/pi-roam-primitives: change it there.
 import { copyFileSync, readFileSync } from "node:fs";
 
 const COPIES = {
@@ -13,7 +14,7 @@ const COPIES = {
 	"redact.ts": ["onepassword", "roam-secrets"],
 	"read-secret.ts": ["command", "onepassword"],
 	"pick-secret.ts": ["command", "onepassword"],
-	"primitives.web.ts": ["agent-messages", "ask", "autocompact", "checklist", "claude-relay", "command", "connections", "guardrails", "hide-things", "home-page", "jalco-roam-git", "jalco-sidebar", "office", "onepassword", "pi-controls", "pierre-theme", "powertoys", "primitives", "roam-secrets", "subscriptions", "systemmap", "usage"],
+	"primitives.web.ts": ["agent-messages", "ask", "autocompact", "checklist", "claude-relay", "command", "connections", "guardrails", "hide-things", "home-page", "jalco-roam-git", "jalco-sidebar", "office", "onepassword", "pi-controls", "pierre-theme", "powertoys", "roam-secrets", "subscriptions", "systemmap", "usage"],
 	"cn.ts": ["agent-messages", "ask", "claude-relay", "command", "connections", "jalco-roam-git", "jalco-sidebar", "office", "onepassword", "pierre-theme", "powertoys", "roam-secrets", "subscriptions", "usage"],
 	"use-now.ts": ["claude-relay", "home-page"],
 	"test/tabs.tsx": ["office", "powertoys"],

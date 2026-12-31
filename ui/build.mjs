@@ -1,5 +1,4 @@
-// Builds what the plugins draw with: `plugins/primitives/radix.js`, and each plugin's `drawn/` with its layout classes and
-// icons. Run it after a new class or icon: `npm run build`. Each plugin's styles reach only its own `[data-ui="<plugin>"]`:
+// Builds what the plugins draw with beside Primitives: each plugin's `drawn/` with its layout classes and icons. Run it after a new class or icon: `npm run build`. Each plugin's styles reach only its own `[data-ui="<plugin>"]`:
 // two sheets over the same elements would override each other's classes by load order.
 //
 // `npm run build -- <scope> <folder>` instead builds the older kit into a plugin elsewhere that draws with a copy of it:
@@ -77,26 +76,6 @@ function tailwind(from, sources, out) {
 	rmSync(input);
 	return readFileSync(out, "utf8");
 }
-async function buildPrimitives() {
-	// The parts of `jalco.primitives`: Radix's, without the kit's look.
-	const primitives = new URL("../plugins/primitives/", here);
-	const radix = readdirSync(new URL("node_modules/@radix-ui/", here)).map((each) => `@radix-ui/${each}`);
-	run("dts-bundle-generator", "--no-check", "--project", "tsconfig.json", "--external-inlines", "radix-ui", "cmdk", ...radix, "-o", new URL("radix.d.ts", primitives).pathname, "src/radix.ts");
-	await build({
-		absWorkingDir: new URL(here).pathname,
-		entryPoints: ["src/radix.ts"],
-		outfile: new URL("radix.js", primitives).pathname,
-		bundle: true,
-		format: "esm",
-		target: "es2023",
-		jsx: "automatic",
-		minify: true,
-		legalComments: "eof",
-		external: ["react", "react-dom", "react/jsx-runtime"],
-		define: { "process.env.NODE_ENV": '"production"' },
-		logLevel: "warning",
-	});
-}
 async function buildKit(name, folder) {
 	run("dts-bundle-generator", "--no-check", "--project", "tsconfig.json", "--external-inlines", "class-variance-authority", "-o", "node_modules/.kit.d.ts", "src/index.ts");
 	const out = new URL("kit/", folder);
@@ -168,7 +147,5 @@ async function buildDrawn() {
 	}
 }
 
-if (kitFolder === undefined) {
-	await buildPrimitives();
-	await buildDrawn();
-} else await buildKit(kitScope, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", kitFolder)}/`));
+if (kitFolder === undefined) await buildDrawn();
+else await buildKit(kitScope, pathToFileURL(`${resolve(process.env.INIT_CWD ?? ".", kitFolder)}/`));

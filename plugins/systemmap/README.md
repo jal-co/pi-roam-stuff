@@ -34,5 +34,5 @@ secrets, and an agent never gets one.
 ## Where it comes from
 
 A changed copy of System Map by [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins), version 0.1.5. The map, its routing
-and the scripts are his. The controls and panels are new, made with [Primitives](../primitives). Maps made with his plugin don't open in
+and the scripts are his. The controls and panels are new, made with [Primitives](https://github.com/jal-co/pi-roam-primitives). Maps made with his plugin don't open in
 this one: copy their JSON over.

@@ -9,7 +9,7 @@
   the average of the days with usage under it, tokens by type, and a breakdown by model or by day. It follows T3 Code's usage page.
 - Each provider has its logo's colour in the graphs, and its models are shades of it.
 - The numbers of a model can be selected and copied. The first read says that it is loading, where it showed grey boxes.
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Its cards are Primitives parts too, so a theme reaches them.
 - On a narrow page the dates under a chart no longer run into each other.

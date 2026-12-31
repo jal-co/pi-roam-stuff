@@ -15,7 +15,7 @@ it, and with what joins it later.
 ## Install
 
 ```sh
-pi-roam plugin install "$PWD/plugins/primitives"
+pi-roam plugin install git:github.com/jal-co/pi-roam-primitives
 pi-roam plugin install "$PWD/plugins/hide-things"
 ```
 

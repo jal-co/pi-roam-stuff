@@ -25,6 +25,8 @@ KEEP=3
 # Not 8799, the port of a Pi on your own computer: the page takes visitors at its own port only, so `roam open` needs the
 # same one at both ends.
 PORT=8899
+# The parts the other plugins draw with.
+PRIMITIVES="git:github.com/jal-co/pi-roam-primitives"
 MAC_FEED="https://dl.earendil.com/pi-roam-mac/stable/appcast.xml"
 
 command="${1:-status}"; [ $# -gt 0 ] && shift
@@ -160,20 +162,23 @@ update_roam() {
 	fail "$to didn't start: back at $from, with its data"
 }
 
-# The others don't load without it, and an install from before it was a plugin doesn't have it. It took the place of kit,
-# whose folder is gone.
+# The others don't load without it. It was a folder here once, and Pi takes one plugin of a name, so that goes first. Before
+# that it was kit, whose folder is gone too.
 install_primitives() {
-	pi_roam plugin install "$REPO/plugins/primitives" --yes >/dev/null || fail "primitives wasn't installed"
+	pi_roam plugin remove "$REPO/plugins/primitives" >/dev/null 2>&1 || true
 	pi_roam plugin remove "$REPO/plugins/kit" >/dev/null 2>&1 || true
 	# Connections took the place of the MCP page.
 	pi_roam plugin remove "$REPO/plugins/mcp-servers" >/dev/null 2>&1 || true
 	# The one it is a copy of serves the same names.
 	pi_roam plugin remove git:github.com/matthias/pi-roam-connections >/dev/null 2>&1 || true
+	pi_roam plugin install "$PRIMITIVES" --yes >/dev/null || { fail "Primitives wasn't installed"; return 1; }
+	pi_roam plugin update "$PRIMITIVES" >/dev/null || fail "Primitives wasn't updated"
 }
 
 install_plugins() {
 	local plugin
-	for plugin in primitives pierre-theme ask command agent-messages alerts jalco-sidebar jalco-roam-git onepassword roam-secrets connections autocompact claude-relay hide-secrets guardrails; do
+	install_primitives
+	for plugin in pierre-theme ask command agent-messages alerts jalco-sidebar jalco-roam-git onepassword roam-secrets connections autocompact claude-relay hide-secrets guardrails; do
 		pi_roam plugin install "$REPO/plugins/$plugin" --yes >/dev/null || fail "$plugin wasn't installed"
 	done
 	check_plugins

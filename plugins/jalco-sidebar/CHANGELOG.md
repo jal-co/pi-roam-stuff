@@ -10,7 +10,7 @@
 - A + on each repository starts a chat in its main checkout. Chats is gone: what was in it is under No project, in the same
   list and with a + of its own.
 - The rows other plugins put above the sessions stand together, without gaps.
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - The Home page plugin can show a session's repository.
 - Back closes the open dialog and keeps the page. An open menu closes on Back, and keys no longer reach the page under it.

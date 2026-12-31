@@ -31,5 +31,5 @@ numbers. Agents have `jalco__subscriptions__status` for the providers their sess
 ## Where it comes from
 
 A changed copy of Subscriptions by [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins), version 0.1.8. What asks the
-providers is his. What it looks like is new, made with [Primitives](../primitives). Don't run both: they would show the same limits
+providers is his. What it looks like is new, made with [Primitives](https://github.com/jal-co/pi-roam-primitives). Don't run both: they would show the same limits
 twice.

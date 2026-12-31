@@ -10,7 +10,7 @@
   that sets its own `timeout` keeps it.
 - A task may commit without asking in `~/worktrees` too, where Command now makes its worktrees, and still in
   `~/.rex/worktrees`. Only those in a home count.
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Its question is drawn with Primitives too, so a theme reaches them.
 

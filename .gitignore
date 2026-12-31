@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 .e2e/
+# A checkout of pi-roam-primitives, linked for the tests.
+plugins/primitives

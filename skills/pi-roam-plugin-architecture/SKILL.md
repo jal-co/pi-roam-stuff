@@ -98,7 +98,7 @@ The UI skill says how these look. This is what the code under them needs.
 
 1. Primitives or Pi Roam has it: use that directly. Don't wrap it to rename it.
 2. One plugin needs it: keep it there.
-3. A second plugin needs the same behaviour: move the smallest common part to `shared/`, with its styles, and change both plugins in the same commit. Looking alike is not the same behaviour. If it is a control, it becomes a part of `plugins/primitives` instead.
+3. A second plugin needs the same behaviour: move the smallest common part to `shared/`, with its styles, and change both plugins in the same commit. Looking alike is not the same behaviour. If it is a control, it becomes a part of [Primitives](https://github.com/jal-co/pi-roam-primitives) instead.
 
 Labels, permissions, navigation and actions stay in the plugin. MUST NOT import a sibling plugin's files.
 

@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Back closes the open dialog and keeps the page.
 - With the 1Password plugin installed, the saved secrets are listed on its Secrets page, and this one's entry is gone from

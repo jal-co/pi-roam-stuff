@@ -7,7 +7,7 @@
 - The coordinator's state in the sidebar is a dot, as jalco-sidebar's are. Ready and stuck need the jalco-sidebar of the
   same day.
 - Its rows in the sidebar have no heading of their own, and stand right under Pull requests.
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Its questions and machines are Primitives parts too, so a theme reaches them.
 - Tasks are told to watch their pull request with Roam Git, which takes the GitHub plugin's place.

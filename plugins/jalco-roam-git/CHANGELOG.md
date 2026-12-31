@@ -13,7 +13,7 @@
 - A pull request shows whole there and beside a chat: Summary, Timeline and Code, with check states and the pictures of
   the people and apps that reviewed it.
 - Comment, reply, resolve, review with comments on lines, merge and more, for an admin of this Pi.
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Its remarks and threads are Primitives parts too, so a theme reaches them.
 - The agents' tools are `jalco__roam_git__tools`.

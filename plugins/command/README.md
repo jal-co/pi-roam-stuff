@@ -106,5 +106,5 @@ a scripted model) and `test/launch.browser.test.ts` (both Launch buttons in a br
 
 ## Its look
 
-Command draws with [Primitives](../primitives), and the theme you pick styles it. `drawn/` holds the Tailwind classes of its
+Command draws with [Primitives](https://github.com/jal-co/pi-roam-primitives), and the theme you pick styles it. `drawn/` holds the Tailwind classes of its
 layout and its icons: after adding one, run `npm run build` in `ui/` at the top of this repository.

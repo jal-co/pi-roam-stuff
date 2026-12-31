@@ -4,7 +4,7 @@ The agent keeps a short list of steps while it works. The whole list is in the c
 message box however far the chat has scrolled. Press that line for the list.
 
 A changed copy of [pi-roam-checklist](https://github.com/utsengar/pi-roam-checklist) by Utkarsh Sengar (MIT, `LICENSE`),
-drawn with the [Primitives](../primitives) plugin, which it needs. Use one of the two: with both, an agent gets two list tools.
+drawn with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which it needs. Use one of the two: with both, an agent gets two list tools.
 
 - One list per session. Only its newest update draws a card; an older one keeps its line among the agent's steps.
 - The line by the message box goes once every step is done. A step turns only while the agent works.

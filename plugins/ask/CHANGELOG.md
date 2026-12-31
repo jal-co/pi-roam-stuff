@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Its cards and forms are Primitives parts too, so a theme reaches them.
 - A request's form comes up out of the composer and stays stacked on it until it is answered, a yes or no's too.

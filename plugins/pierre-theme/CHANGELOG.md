@@ -6,7 +6,7 @@
 - A page that is open takes a new version of the theme without a reload.
 - A dialog without a header, such as a request opened from the board, has space above its first line again.
 - Every part of the Primitives plugin has the look of the Components, in each plugin that draws with it.
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - On a phone, the keyboard's Return is labelled Send and sends, where it added a line. It leaves the keyboard up. A New line button stands in the composer while you write. A tablet does the same with its on-screen keyboard; a hardware keyboard's keys are as they were.
 - The model picker ends before the composer's buttons, also with chat mode's among them.

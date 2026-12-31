@@ -4,7 +4,7 @@ Your sign-ins to Gmail, Google Drive, Outlook, Notion, Slack, Executor and other
 their own. Each account is yours alone unless you share it, and you decide what agents may do with it.
 
 > A fork of [Connections](https://github.com/matthias/pi-roam-connections) by Matthias Platzer, MIT, see `LICENSE`. The
-> sign-ins, the rules and the services are his; the page and the cards are redrawn with [Primitives](../primitives).
+> sign-ins, the rules and the services are his; the page and the cards are redrawn with [Primitives](https://github.com/jal-co/pi-roam-primitives).
 
 It takes the place of his plugin (`wizards.connections`): uninstall that one first. The accounts, their rules and the log are
 kept under its name, so they carry over, and two plugins can't serve the same names.

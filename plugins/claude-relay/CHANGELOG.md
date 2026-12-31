@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- It draws with the [Primitives](../primitives) plugin, which has to be installed first, in place of Components. The theme you
+- It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - An open menu closes on Back, and keys no longer reach the page under it.
 - Times are right again at once when you come back to the page.

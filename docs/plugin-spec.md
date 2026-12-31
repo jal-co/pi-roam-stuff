@@ -5,13 +5,13 @@ meet it yet. All of them draw with the shared parts.
 
 People run many plugins on one page, from people who never spoke to each other. This spec holds only what makes them clash
 there. How to build a plugin well is in the skills on [its architecture](../skills/pi-roam-plugin-architecture/SKILL.md),
-[its interface](../skills/pi-roam-plugin-ui/SKILL.md) and [the shared parts](../skills/pi-roam-primitives/SKILL.md).
+[its interface](../skills/pi-roam-plugin-ui/SKILL.md) and [the shared parts](https://github.com/jal-co/pi-roam-primitives/blob/main/skills/pi-roam-primitives/SKILL.md).
 
 ## Who owns what
 
 | Layer | Decides | Written as |
 | --- | --- | --- |
-| [Primitives](../plugins/primitives) | how each shared part behaves, what it is called, and a plain Pi Roam look | `@layer primitives.base` |
+| [Primitives](https://github.com/jal-co/pi-roam-primitives) | how each shared part behaves, what it is called, and a plain Pi Roam look | `@layer primitives.base` |
 | the person's theme | how those parts look, in every plugin at once | `@layer primitives.theme` |
 | a plugin | what is on the screen and where it stands | its own classes, in no layer |
 
@@ -40,7 +40,7 @@ Skip one of these with a reason.
 
 | | A plugin | Because |
 | --- | --- | --- |
-| **S1** | draws its controls, fields, lists and messages with the [Primitives](../plugins/primitives), and gives them only a place and a width | M4, M5 and M7 come with them, and the person's theme reaches them |
+| **S1** | draws its controls, fields, lists and messages with the [Primitives](https://github.com/jal-co/pi-roam-primitives), and gives them only a place and a width | M4, M5 and M7 come with them, and the person's theme reaches them |
 | **S2** | shows loading, empty, refused and failed as four different things | "Nothing here" during a load is wrong, and people act on it |
 | **S3** | says when a number was read, once it can be old | an old number looks like a new one |
 | **S4** | shows what it will send, and to whom, before it sends | what leaves can't be taken back |
@@ -53,7 +53,7 @@ spec may look nothing alike. A rule about taste doesn't belong here.
 
 ## For a theme
 
-[Writing a theme](../plugins/primitives/docs/themes.md) is the guide. What it must keep to:
+[Writing a theme](https://github.com/jal-co/pi-roam-primitives/blob/main/docs/themes.md) is the guide. What it must keep to:
 
 - Write in `@layer primitives.theme`, and start the sheet with `@layer primitives.base, primitives.theme;`.
 - Find a part by `data-primitive` and what it says of itself (`data-variant`, `data-state`), never by a plugin's classes.
