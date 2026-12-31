@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jalco.hide-things",
+	"version": "0.1.0",
+	"title": "Hide things",
+	"description": "Choose what shows in the Things list of Global's Settings. What you hide keeps working.",
+	"icon": "settings",
+	"requires": ["jalco.primitives", "pi.preferences", "pi.things"]
+}
