@@ -374,7 +374,7 @@ export default defineFacet((_host, self) => {
 					"`archiveOnly` keeps the worktree and archives the chat alone, for work that moved elsewhere. `preserve` " +
 					"commits uncommitted work first; only when Justin says so. Uncommitted work, or commits on no remote, without it leaves the worktree " +
 					"and the chat as they are. Answers `worktree` (removed, none, dirty, unpushed, main, failed, kept), `detail`, " +
-					"`stopped` and `archived`. Only when Justin asks for it.",
+					"`stopped`, `archived` and `lookingBack` (its chat goes by itself in a few minutes). Only when Justin asks for it.",
 				parameters: obj({ session: SessionId, archiveOnly: opt(bool()), preserve: opt(bool()) }),
 				structuredOutputSchema: Settled,
 				execute: async (args, _api, context) =>

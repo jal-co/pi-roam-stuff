@@ -45,7 +45,8 @@ export const ENDINGS: readonly RailAction[] = [
 ];
 
 /** What cleaning `name` up came to, in the person's words. */
-export function cleanedWords(name: string, { worktree, detail }: Settled): string {
+export function cleanedWords(name: string, { worktree, detail, lookingBack }: Settled): string {
+	if (lookingBack) return `${name} is cleaned up. Its chat goes in a few minutes, once Autoretro has looked back at it.`;
 	switch (worktree) {
 		case "dirty":
 			return `${name} has uncommitted work, so nothing was removed.`;
@@ -89,7 +90,7 @@ export function Endings({ root, thing }: { readonly root: WorkspaceId; readonly 
 		void action.run(async (ctx) => {
 			if (write === undefined) throw new Error("You need Editor at Global.");
 			const done = await write.settle({ session, title: name.slice(0, 200) }, ctx);
-			if (!done.archived || done.worktree === "main") setSaid(cleanedWords(name, done));
+			if (!done.archived || done.lookingBack || done.worktree === "main") setSaid(cleanedWords(name, done));
 			// Its page has nothing to show any more.
 			if (done.archived && route.kind === "target" && route.path.at(-1) === (session as string)) links.open({ kind: "thing", workspace: root, thing }, IN_CODING);
 		});

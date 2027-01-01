@@ -195,7 +195,7 @@ function Examples({ log, id, times }: { readonly log: LogHeld; readonly id: stri
 			{examples.map((example) => (
 				<li className="min-w-0" key={`${example.session} ${example.at}`}>
 					<ChatLink session={example.session} />
-					{example.detail === "" ? null : <p className="m-0 line-clamp-3 text-muted-foreground break-words select-text">{example.detail}</p>}
+					{example.detail === "" ? null : <p className="m-0 line-clamp-6 text-muted-foreground break-words select-text">{example.detail}</p>}
 				</li>
 			))}
 		</ul>

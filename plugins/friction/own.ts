@@ -1,5 +1,5 @@
 // What a session's worker tells the server, and what it has told already.
-import { arr, int, method, nul, nullable, obj, opt, Server, type Static, str } from "@earendil-works/pi-roam/v1";
+import { arr, int, method, nul, nullable, obj, opt, Server, Session, SessionId, type Static, str } from "@earendil-works/pi-roam/v1";
 import { Kind } from "./contract.ts";
 import { frictionPlugin } from "./plugin.ts";
 
@@ -9,7 +9,7 @@ const At = int({ min: 0 });
 export const Sighting = obj({
 	kind: Kind,
 	subject: str({ min: 1, max: 200 }),
-	detail: str({ max: 300 }),
+	detail: str({ max: 1_000 }),
 	entry: At,
 	at: At,
 	known: opt(str({ max: 300 })),
@@ -40,5 +40,17 @@ export const Reports = frictionPlugin.remote("reports", {
 			}),
 			nul(),
 		),
+	},
+});
+
+/** Asked by the server in a session's worker, where the model is. */
+export const Matching = frictionPlugin.remote("matching", {
+	version: 1,
+	params: { session: SessionId },
+	hostAddress: ({ session }) => Session({ session }),
+	admission: obj({}),
+	methods: {
+		/** For each of `found`, the id of the known problem with the same cause. Without a model that answers, none has one. */
+		match: method(obj({ known: arr(Known), found: arr(str()) }), arr(nullable(str()))),
 	},
 });

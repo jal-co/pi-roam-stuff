@@ -5,6 +5,7 @@ import { copyFileSync, readFileSync } from "node:fs";
 
 const COPIES = {
 	"ask-model.ts": ["friction", "guardrails"],
+	"look-back.ts": ["command", "friction"],
 	"pane-close.ts": ["office", "powertoys"],
 	"rail-slot.ts": ["powertoys", "subscriptions"],
 	"rail-slot.css": ["powertoys", "subscriptions"],

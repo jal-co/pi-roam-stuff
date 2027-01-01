@@ -1,6 +1,7 @@
 import { allow, constant, defineFacet, deny } from "@earendil-works/pi-roam/v1";
 import { admitOwner, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
+import { serveLookBack } from "./back.ts";
 import { FrictionKind, Log } from "./contract.ts";
 import { Reports } from "./own.ts";
 import { serveStore, Store } from "./store.ts";
@@ -8,6 +9,7 @@ import { serveStore, Store } from "./store.ts";
 export default defineFacet((host, facet) => {
 	thingServer(host, FrictionKind, { implement: () => ({}) });
 	serveStore(host);
+	serveLookBack(host);
 	facet.contribute(SessionRemoved, async (session, ctx) => {
 		await (await ctx.get(Store, {})).forget({ session }, ctx);
 	});

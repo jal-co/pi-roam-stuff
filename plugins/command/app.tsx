@@ -257,7 +257,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 			dot: DOTS[state],
 			title: row.name,
 			end: [repoOf(task?.folder), task?.issue],
-			facts: [until === undefined ? undefined : until >= FOREVER ? "Stashed" : `Stashed until ${WHEN.format(until)}`, known ? undefined : LABELS[state], task?.closing ? "Cleans up once idle" : undefined, state === "failed" ? reasonOf(row) : task?.note, waitingFact(row.row), prFact(pr), ago(row.touchedAt)],
+			facts: [until === undefined ? undefined : until >= FOREVER ? "Stashed" : `Stashed until ${WHEN.format(until)}`, known ? undefined : LABELS[state], task?.closing ? "Cleans up once idle" : task?.lookingBack ? "Goes once it's looked back at" : undefined, state === "failed" ? reasonOf(row) : task?.note, waitingFact(row.row), prFact(pr), ago(row.touchedAt)],
 			open: { label: "open", href: to(row.row) },
 			reply: (text) => send(row, text),
 			acts: [

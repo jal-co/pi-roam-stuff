@@ -3,7 +3,7 @@ import type { Board, Probed, Pull, Task } from "./contract.ts";
 
 /** `task` brought back: at work again, and not cleaned up a second time for the pull request that merged before. */
 export function broughtBack(task: Task, now: number): Task {
-	const { stashed: _s, settledAt: _a, closing: _c, ...kept } = task;
+	const { stashed: _s, settledAt: _a, closing: _c, lookingBack: _l, ...kept } = task;
 	return { ...kept, done: false, blocked: false, resumed: now, ...(task.pr !== undefined && task.prStage === "merged" ? { reopenedAfter: task.pr } : {}) };
 }
 

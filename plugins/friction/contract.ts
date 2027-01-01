@@ -11,10 +11,13 @@ export const FrictionKind = frictionPlugin.thing("page", {
 });
 export const FrictionView = frictionPlugin.view("log");
 
-/** The last three are from a person's words, as a model read them; the others from calls that failed. */
-export const Kind = oneOf("blocked", "hung", "missing-command", "missing-tool", "wrong-arguments", "missing-file", "same-failure", "corrected", "repeated", "needless");
+/**
+ * The last four are as a model read them, from a person's words or looking back at a whole chat (`retro`); the others are
+ * calls that failed.
+ */
+export const Kind = oneOf("blocked", "hung", "missing-command", "missing-tool", "wrong-arguments", "missing-file", "same-failure", "corrected", "repeated", "needless", "retro");
 export type Kind = Static<typeof Kind>;
-export const fromWords = (kind: Kind) => kind === "corrected" || kind === "repeated" || kind === "needless";
+export const judged = (kind: Kind) => kind === "corrected" || kind === "repeated" || kind === "needless" || kind === "retro";
 
 /** The subject of a command that hung in a loop of its own, waiting for something. */
 export const WAITING = "waiting";
@@ -37,7 +40,7 @@ export const Problem = obj({
 });
 export type Problem = Static<typeof Problem>;
 
-export const Example = obj({ session: str({ max: 100 }), detail: str({ max: 300 }), at: Count });
+export const Example = obj({ session: str({ max: 100 }), detail: str({ max: 1_000 }), at: Count });
 export type Example = Static<typeof Example>;
 
 const Id = obj({ id: str({ max: 300 }) });

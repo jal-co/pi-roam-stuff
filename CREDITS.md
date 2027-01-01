@@ -35,6 +35,8 @@
   by juicesharp (MIT; no code of it is here), and Pi's own `ctx.ui` prompts.
 - **The usage page** follows [T3 Code](https://github.com/pingdotgg/t3code)'s (MIT). No code of it is here.
 - **The composer and transcript** follow [T3 Code](https://t3.codes); the palette is the Pierre Dark one of my Rex terminal.
+- **Friction** asks [Autoretro](https://github.com/patricktree/pi-roam-autoretro) by Patrick Kerschbaum (MIT) for its retrospectives, and repeats the declaration of
+  its interface in `retros.ts`.
 - **Hide secrets** follows the idea of pi-cloak, an extension for pi that covers secrets in files it reads. No code of it is here.
 - **Home page** follows the layout and idea of [Tenpi Pick Up](https://github.com/moeghashim/tenpi) by Moe Ghashim (MIT). No code of it is here.
 - **Motion, hover and surfaces** follow [Emil Kowalski](https://emilkowal.ski)'s design engineering skills.

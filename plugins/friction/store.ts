@@ -14,7 +14,7 @@ import {
 	type Static,
 	str,
 } from "@earendil-works/pi-roam/v1";
-import { Example, fromWords, type Kind, Problem, Status } from "./contract.ts";
+import { Example, judged, type Kind, Problem, Status } from "./contract.ts";
 import { Known, Sighting } from "./own.ts";
 import { frictionPlugin } from "./plugin.ts";
 
@@ -70,6 +70,8 @@ export const Store = frictionPlugin.local("store", {
 		unchecked: nullable(str()),
 		next: method(obj(Place), nullable(int())),
 		known: method(obj({}), arr(Known)),
+		/** Adds what came up in a chat, apart from what was read of its conversations. */
+		add: method(obj({ session: str(), seen: arr(Sighting) }), nul()),
 		report: method(obj({ ...Place, next: int(), seen: arr(Sighting) }), nul()),
 		noteUnchecked: method(obj({ why: nullable(str()) }), nul()),
 		examples: method(obj({ id: str() }), arr(Example)),
@@ -79,9 +81,9 @@ export const Store = frictionPlugin.local("store", {
 });
 
 /** A problem's id: the same cause, the same row. */
-const idOf = ({ kind, subject, known }: Static<typeof Sighting>) => known ?? `${fromWords(kind) ? "said" : kind}:${subject.toLowerCase()}`;
+const idOf = ({ kind, subject, known }: Static<typeof Sighting>) => known ?? `${judged(kind) ? "said" : kind}:${subject.toLowerCase()}`;
 /** One red call is no pattern. What a person had to say counts from the first time. */
-const matters = (kind: Kind, times: number, chats: number) => times > 0 && (fromWords(kind) || chats >= 2 || times >= 3);
+const matters = (kind: Kind, times: number, chats: number) => times > 0 && (judged(kind) || chats >= 2 || times >= 3);
 
 export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(Store, (_params, self) => {
@@ -131,6 +133,22 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 				],
 			},
 		);
+		const add = async ({ session, seen }: { readonly session: string; readonly seen: readonly Static<typeof Sighting>[] }, ctx: Parameters<typeof self.tx>[1]) => {
+			const since = Date.now() - KEPT;
+			const fresh = seen.filter(({ at }) => at > since);
+			const old = await self.tx(async (tx) => {
+				const { items } = await tx.page(sightings, query(Sightings).where((c) => lt(c.at, since)), COUNTED);
+				for (const { problem, session: of, entry } of items) tx.delete(sightings, { problem, session: of, entry });
+				for (const each of fresh) tx.put(sightings, { problem: idOf(each), session, entry: each.entry, at: each.at, detail: each.detail });
+				return items.map(({ problem }) => problem);
+			}, ctx);
+			// A transaction's pages don't show what it wrote, so the counting has one of its own.
+			const made = new Map(fresh.map((each) => [idOf(each), each]));
+			return self.tx(async (tx) => {
+				for (const problem of new Set([...made.keys(), ...old])) await count(tx, problem, made.get(problem));
+				return null;
+			}, ctx);
+		};
 		return {
 			problems: self.derive([self.liveQuery(rows.shown, {}, { first: SHOWN })], ([{ rows: all }]) => all.toSorted((a, b) => b.chats - a.chats || b.times - a.times || b.lastAt - a.lastAt)),
 			unchecked: self.derive([unchecked], ([why]) => why),
@@ -138,22 +156,13 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			known: (_args, ctx) =>
 				self.tx(async (tx) => {
 					const { items } = await tx.page(problems, query(Problems).where((c) => eq(c.shown, 1)).orderBy((c) => c.chats, "desc"), SHOWN);
-					return items.filter(({ kind }) => fromWords(kind)).slice(0, KNOWN).map(({ id, subject }) => ({ id, subject }));
+					return items.filter(({ kind }) => judged(kind)).slice(0, KNOWN).map(({ id, subject }) => ({ id, subject }));
 				}, ctx),
+			add,
 			report: async ({ session, conversation, next, seen }, ctx) => {
-				const since = Date.now() - KEPT;
-				const fresh = seen.filter(({ at }) => at > since);
-				const old = await self.tx(async (tx) => {
-					const { items } = await tx.page(sightings, query(Sightings).where((c) => lt(c.at, since)), COUNTED);
-					for (const { problem, session: of, entry } of items) tx.delete(sightings, { problem, session: of, entry });
-					for (const each of fresh) tx.put(sightings, { problem: idOf(each), session, entry: each.entry, at: each.at, detail: each.detail });
-					return items.map(({ problem }) => problem);
-				}, ctx);
-				// A transaction's pages don't show what it wrote, so the counting has one of its own. The place is kept last: a
-				// report cut short is sent again, and writes the same rows.
-				const made = new Map(fresh.map((each) => [idOf(each), each]));
+				await add({ session, seen }, ctx);
+				// Kept last: a report cut short is sent again, and writes the same rows.
 				return self.tx(async (tx) => {
-					for (const problem of new Set([...made.keys(), ...old])) await count(tx, problem, made.get(problem));
 					tx.put(read, { session, conversation, next });
 					return null;
 				}, ctx);

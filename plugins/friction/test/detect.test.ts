@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { EntryRecord } from "@earendil-works/pi-roam/v1/worker";
 import { failuresIn, masked, saidIn } from "../detect.ts";
-import { judgeText, readJudged } from "../judge.ts";
+import { judgeText, readJudged, readMatched } from "../judge.ts";
 
 /** A call and what it answered, as two entries. */
 const call = (id: number, name: string, args: object, text: string, more: object = { isError: true }) =>
@@ -70,4 +70,9 @@ it("takes the model's findings that name a message and a problem", () => {
 	assert.deepEqual(read('{"found":[{"message":1,"kind":"corrected","problem":"Edits the wrong file"}]}').map(({ subject, known: same }) => [subject, same]), [["Edits the wrong file", undefined]]);
 	assert.deepEqual(read('{"found":[{"message":2,"kind":"corrected","problem":"x"},{"message":1,"kind":"rude","problem":"x"},{"message":1,"kind":"corrected"},null]}'), []);
 	assert.throws(() => read("I found nothing"));
+});
+
+it("matches what was found with what is known", () => {
+	const known = [{ id: "said:a", subject: "A" }, { id: "said:b", subject: "B" }];
+	assert.deepEqual(readMatched('{"same":[{"new":2,"known":1},{"new":1,"known":9},null]}', known, ["X", "Y"]), [null, "said:a"]);
 });

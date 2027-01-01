@@ -73,15 +73,21 @@ import { pullOfBranch, readPulls, slugOf } from "./pulls.ts";
 import { archivedOf, pastOf } from "./past.ts";
 import { matches, wordsOf as wordsIn } from "./history.ts";
 import { allRows } from "./lists.ts";
+import { LookBack } from "./look-back.ts";
 import { FOREVER, stash, stashedUntil, unstash } from "./stash.ts";
 import { ChatWords, serveChatWords, wordsSaid } from "./words.ts";
 import { type Run, step as recoveryStep, WAIT } from "./recovery.ts";
 import { broughtBack, workLeft } from "./work-left.ts";
 
-/** Versions 2 to 13 added only optional fields: a board of an earlier version is one already. */
+/** Versions 2 to 14 added only optional fields: a board of an earlier version is one already. */
 export const migrate = (old: JsonValue): Board => old as Board;
 
-const Stored = commandPlugin.thingValue(BoardKind, "state", { version: 13, schema: Board, empty: EMPTY, migrate });
+const Stored = commandPlugin.thingValue(BoardKind, "state", { version: 14, schema: Board, empty: EMPTY, migrate });
+
+/** A look back takes a few minutes; its chat waits for it this long at most. */
+const LOOK_BACK_MS = Number(process.env.COMMAND_LOOK_BACK_MS) || 15 * 60_000;
+/** Friction may be missing: then it isn't there in a moment either. */
+const lookBackOf = (ctx: Parameters<typeof allRows>[2]) => ctx.get(LookBack, {}, { readyTimeout: 3_000 });
 
 /** How long a machine gets to answer: one asleep never does. */
 const LOOK_TIMEOUT = 15_000;
@@ -360,6 +366,57 @@ export default defineFacet((host, facet) => {
 				const [facts] = await things.factsOf({ rows: [at] }, ctx);
 				return facts === undefined ? "unknown" : facts.attention === "none" ? "idle" : facts.attention;
 			};
+			/** Archives `task`'s chat, which is settled then. */
+			const putAway = async (task: Task, ctx: Ctx): Promise<void> => {
+				const { session } = task;
+				const { place } = await archiveSession(session, true, task.place, ctx);
+				// Its place, which brings it back.
+				await stored.update((now) => {
+					const tasks = now.tasks.map((each) => {
+						if (each.session !== session) return each;
+						const { stashed: _was, closing: _closing, lookingBack: _back, ...kept } = each;
+						return kept;
+					});
+					return { ...now, tasks: merged(tasks, { session, ...(task.title === undefined ? {} : { title: task.title }), settledAt: Date.now(), ...(place === undefined ? {} : { place }) }) };
+				}, ctx);
+			};
+			/** Asks Friction about a look back. Rejects without Friction. */
+			const lookBack = <T>(ask: (back: Awaited<ReturnType<typeof lookBackOf>>, at: Ctx) => Promise<T>, ctx: Ctx): Promise<T> =>
+				runtime.value.host.root(async (root) => ask(await lookBackOf(root), root), ctx);
+			/** Whether a person or Command wrote to `session` after `since`. */
+			const wroteSince = (session: SessionId, since: number, ctx: Ctx): Promise<boolean> =>
+				runtime.value.host.root(async (root) => {
+					const chat = withTicks(await root.get(AgentConversation, { session, conversation: ROOT_MAIN }), "read");
+					const page = await chat?.entries({ order: "descending", limit: 20 }, root);
+					return page?.items.some((item) => (item as { readonly model?: readonly { readonly role: string; readonly timestamp: number }[] }).model?.some(({ role, timestamp }) => role === "user" && timestamp > since)) === true;
+				}, ctx);
+			/** Puts a cleaned up task's chat away once it was looked back at, or that took too long. One with new work stays. */
+			const endLookBack = async (task: Task, ctx: Ctx): Promise<void> => {
+				const { session, lookingBack: since } = task;
+				if (since === undefined || closingNow.has(session)) return;
+				closingNow.add(session);
+				try {
+					const late = Date.now() - since > LOOK_BACK_MS;
+					const state = await markOfSession(session, ctx);
+					// Without Friction nothing more comes of it.
+					const over = state !== "working" && (await lookBack((back, at) => back.over({ session, since }, at), ctx).catch(() => true));
+					if (!over && !late) return;
+					if (boardNow().outbox?.some((each) => each.session === session) || (state !== "archived" && (await wroteSince(session, since, ctx).catch(() => false)))) {
+						await stored.update((now) => ({
+							...now,
+							tasks: now.tasks.map((each) => {
+								if (each.session !== session) return each;
+								const { lookingBack: _was, ...kept } = each;
+								return kept;
+							}),
+						}), ctx);
+						return;
+					}
+					await putAway(task, ctx);
+				} finally {
+					closingNow.delete(session);
+				}
+			};
 			/** Leave a worktree with commits on no remote, but for those in `safe`. */
 			type Pushed = { readonly safe?: string | undefined };
 			/** Settles `task` as Clean up does: stop it, then its worktree, then its chat (not while work would be lost). */
@@ -374,16 +431,15 @@ export default defineFacet((host, facet) => {
 						: { kind: "none" };
 				const worktree = { worktree: cleaned.kind, ...("detail" in cleaned && cleaned.detail ? { detail: cleaned.detail } : {}) };
 				if (cleaned.kind === "dirty" || cleaned.kind === "unpushed" || cleaned.kind === "failed") return { ...worktree, stopped, archived: false };
-				const { place } = await archiveSession(session, true, task.place, ctx);
-				// Its place, which brings it back.
-				await stored.update((now) => {
-					const tasks = now.tasks.map((each) => {
-						if (each.session !== session) return each;
-						const { stashed: _was, closing: _closing, ...kept } = each;
-						return kept;
-					});
-					return { ...now, tasks: merged(tasks, { session, ...(task.title === undefined ? {} : { title: task.title }), settledAt: Date.now(), ...(place === undefined ? {} : { place }) }) };
-				}, ctx);
+				// Asked to go a second time, it goes at once.
+				if (isLaunched(task) && task.lookingBack === undefined) {
+					const since = Date.now();
+					if (await lookBack((back, at) => back.start({ session }, at), ctx).catch(() => false)) {
+						await stored.update((now) => ({ ...now, tasks: merged(now.tasks, { session, lookingBack: since }) }), ctx);
+						return { ...worktree, stopped, archived: true, lookingBack: true };
+					}
+				}
+				await putAway(task, ctx);
 				return { ...worktree, stopped, archived: true };
 			};
 			/** Tells the Command session `text` as the plugin, once by `id`. */
@@ -424,7 +480,7 @@ export default defineFacet((host, facet) => {
 			};
 			/** Looks at the tasks' runs: one that failed on a passing error is restarted once, any other is told to Command. */
 			const recover = async (ctx: Ctx): Promise<void> => {
-				const tasks = boardNow().tasks.filter((task) => isLaunched(task) && task.closing === undefined && task.session !== boardNow().coordinator);
+				const tasks = boardNow().tasks.filter((task) => isLaunched(task) && task.closing === undefined && task.lookingBack === undefined && task.session !== boardNow().coordinator);
 				if (recovering || tasks.length === 0) return;
 				recovering = true;
 				try {
@@ -580,7 +636,7 @@ export default defineFacet((host, facet) => {
 							// Worked on again: a teardown confirmed before this is off.
 							tasks: now.tasks.map((each) => {
 								if (each.session !== session) return each;
-								const { closing: _was, ...kept } = each;
+								const { closing: _was, lookingBack: _back, ...kept } = each;
 								return { ...kept, done: false, blocked: false, resumed: Date.now() };
 							}),
 						}),
@@ -647,7 +703,7 @@ export default defineFacet((host, facet) => {
 			};
 			const sweepPulls = (ctx: Ctx): Promise<void> =>
 				(sweeping ??= (async () => {
-					const live = boardNow().tasks.filter((task) => isLaunched(task) && task.cleaned !== true && task.session !== boardNow().coordinator);
+					const live = boardNow().tasks.filter((task) => isLaunched(task) && task.cleaned !== true && task.lookingBack === undefined && task.session !== boardNow().coordinator);
 					// A task without a pull request: the newest of its branch, found from its repository's origin.
 					for (const task of live.filter((each) => each.pr === undefined && each.branch !== undefined).slice(0, 20)) {
 						const origin = await onMachine(task, ORIGIN, [task.folder ?? ""], 15_000, ctx).catch(() => undefined);
@@ -655,7 +711,7 @@ export default defineFacet((host, facet) => {
 						const pr = slug === undefined ? undefined : await pullOfBranch(slug, task.branch!);
 						if (pr !== undefined) await stored.update((now) => ({ ...now, tasks: merged(now.tasks, { session: task.session, pr }) }), ctx);
 					}
-					const tasks = boardNow().tasks.filter((task) => isLaunched(task) && task.cleaned !== true && task.pr !== undefined);
+					const tasks = boardNow().tasks.filter((task) => isLaunched(task) && task.cleaned !== true && task.lookingBack === undefined && task.pr !== undefined);
 					const pulls = new Map((await readPulls(tasks.map((task) => task.pr!))).map((pull) => [pull.url, pull]));
 					for (const task of tasks) {
 						const pull = pulls.get(task.pr!);
@@ -1388,6 +1444,7 @@ export default defineFacet((host, facet) => {
 					await readCards(ctx).catch(() => {});
 					await recover(ctx).catch(() => {});
 					for (const task of boardNow().tasks.filter((each) => each.closing !== undefined)) await tearDown(task, ctx).catch(() => {});
+					for (const task of boardNow().tasks.filter((each) => each.lookingBack !== undefined)) await endLookBack(task, ctx).catch(() => {});
 					// One task's trouble doesn't keep the others' waiting.
 					for (const session of new Set((boardNow().outbox ?? []).map((each) => each.session))) await deliverTo(session, ctx).catch(() => {});
 					return null;

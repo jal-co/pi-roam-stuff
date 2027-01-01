@@ -29,15 +29,29 @@ From what you write (`judge.ts`), from the first time:
 - you correct the agent, or say again what you had said
 - it asks you for something it could have done or found out
 
-For that, Claude Haiku 5.5 reads each message you send an agent, with the end of the answer before it: about 700 tokens, which
+From looking back at a task as [Command](../command) cleans it up: what
+[Autoretro](https://github.com/patricktree/pi-roam-autoretro) finds wrong, with its proposal. This needs both plugins.
+
+For your messages, Claude Haiku 5.5 reads each message you send an agent, with the end of the answer before it: about 700 tokens, which
 is well under a dollar a month at 80 messages a day. It is asked at a provider another plugin brings, such as
 [Claude relay](../claude-relay): Pi Roam's own providers don't let a plugin ask for a model the chat isn't using. Without one, the
 page says that your messages aren't checked, and the rest works. `FRICTION_MODEL` in Pi's environment names another model.
 
+## Looking back as a task is cleaned up
+
+Clean up stops the task and removes its worktree as ever. Then a copy of the chat writes Autoretro's Retrospect, and each thing
+it found goes on the list. Haiku puts one with the same cause as a known problem under that. The chat is archived once that is
+over, usually in a few minutes, and after 15 at most. It also goes when the look back fails or finds nothing, or when you clean
+it up a second time. It stays when somebody writes in it meanwhile. The whole report stays under Autoretro's **Retros**.
+
+It runs on the chat's own model and reads the whole chat once more. On Claude Opus 5.6 that is about $1 for a chat of 175,000
+tokens and $3 for one of 490,000, less while the prompt is still cached. With a Claude plan it counts against the plan. Turn
+off Autoretro to clean up without it.
+
 ## What it keeps
 
 For 30 days, in Pi's own store: each problem, and for each time the chat, the time and up to 300 characters of the command,
-the error or your message, without what looks like a key. Only the Pi's owner can read it, as it quotes from Private chats too.
+the error or your message, or up to 1,000 of a proposal, without what looks like a key. Only the Pi's owner can read it, as it quotes from Private chats too.
 A chat deleted for good takes its part along.
 
 A chat is read from when it is next open, two weeks back at most.
@@ -49,5 +63,3 @@ It draws with [Primitives](https://github.com/jal-co/pi-roam-primitives), so ins
 ```sh
 pi-roam plugin install "$PWD/plugins/friction"
 ```
-
-To look back at one whole chat by hand, there is [Autoretro](https://github.com/patricktree/pi-roam-autoretro).
