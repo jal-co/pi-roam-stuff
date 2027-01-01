@@ -47,7 +47,7 @@ The first two rows are done for you by Primitives. MUST NOT do them again around
 
 A dialog opened from a menu's action MUST open after that menu closed (`setTimeout`). On a phone the menu is a sheet, and a sheet that closes takes every sheet above it along.
 
-When a dialog closes, focus goes back to what opened it. Radix does this only for a dialog with its own trigger. After an action removes the row that had focus, move focus to the next row, or to the heading when none is left.
+When a dialog closes, focus goes back to what opened it. Base UI does this only for a dialog with its own trigger. After an action removes the row that had focus, move focus to the next row, or to the heading when none is left.
 
 ## 4. Draw every state
 

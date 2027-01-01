@@ -50,7 +50,7 @@ it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER
 		await shot("after-desktop");
 
 		// Stash, until he brings it back: the chat leaves its place for Stashed, and stays open.
-		await browser.evaluate(`${button("Stash Plan the spring sale")}.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }))`);
+		await browser.evaluate(`${button("Stash Plan the spring sale")}.click()`);
 		await browser.wait(`document.querySelector("[data-threads-presets]") !== null`);
 		await shot("stash-menu");
 		await browser.evaluate(`[...document.querySelectorAll('[role="menuitem"]')].find((each) => each.textContent.startsWith("Until I bring it back")).click()`);
@@ -94,7 +94,7 @@ it("stashes, brings back, cleans up and finds from the sidebar", { skip: BROWSER
 		await browser.evaluate(`[...document.querySelectorAll("[data-coding-rail] a")].find((each) => each.textContent.startsWith("Board")).click()`);
 		const tab = `[...document.querySelectorAll("[role=tab]")].find((each) => each.textContent.startsWith("Tasks"))`;
 		await browser.wait(`${tab} !== undefined`);
-		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
+		await browser.evaluate(`${tab}.click()`);
 		const task = `document.querySelector('[data-row="${sale}"]')`;
 		const z = async () => {
 			await browser.evaluate(`${task}.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }))`);

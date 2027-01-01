@@ -136,7 +136,7 @@ it("launches from the card", { skip: BROWSER_SKIP }, async () => {
 		await page.open(`/w/${pi}/t/${thing}?app=pi.coding.app`);
 		const tab = `[...document.querySelectorAll("[role=tab]")].find((each) => each.textContent.startsWith("Issues"))`;
 		await browser.wait(`${tab} !== undefined`);
-		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
+		await browser.evaluate(`${tab}.click()`);
 		await browser.wait(`${launch} !== undefined`);
 		await browser.evaluate(`${launch}.click()`);
 		const dialog = `document.querySelector("[role=radiogroup]")?.closest("[role=dialog]")`;
@@ -157,7 +157,7 @@ it("launches from the card", { skip: BROWSER_SKIP }, async () => {
 		// A folder with no repository: said, with a way back, and nothing made.
 		await page.open(`/w/${pi}/t/${thing}?app=pi.coding.app`);
 		await browser.wait(`${tab} !== undefined`);
-		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
+		await browser.evaluate(`${tab}.click()`);
 		await browser.wait(`${launch} !== undefined`);
 		await browser.evaluate(`${launch}.click()`);
 		await browser.wait(`${dialog}?.querySelector("[role=radiogroup] [role=radio]") != null`);

@@ -45,10 +45,10 @@ it("closes a dialog on Back and follows a row's menu in place", { skip: BROWSER_
 		assert.equal(await browser.evaluate("location.pathname"), board);
 
 		const tab = `[...document.querySelectorAll("[data-ui=command] [role=tab]")].find((each) => each.textContent.startsWith("Tasks"))`;
-		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
+		await browser.evaluate(`${tab}.click()`);
 		const more = `document.querySelector("[data-ui=command] [aria-label='More for Fix the login']")`;
 		await browser.wait(`${more} !== null`);
-		await browser.evaluate(`window.sameDocument = true; ${more}.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, pointerType: "mouse" }))`);
+		await browser.evaluate(`window.sameDocument = true; ${more}.click()`);
 		await browser.wait(`document.querySelector("[role=menuitem]") !== null`);
 		await browser.evaluate(`document.querySelector("[role=menuitem]").click()`);
 		await browser.wait(`location.pathname !== ${JSON.stringify(board)}`);

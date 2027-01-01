@@ -39,13 +39,13 @@ for (const plans of [true, false])
 			if (plans)
 				assert.equal(await browser.evaluate(`document.querySelector("[data-usage-counted]").getBoundingClientRect().bottom <= document.querySelector("[data-subscriptions-accounts]").getBoundingClientRect().top`), true);
 			const tab = `document.querySelector('[data-usage-window="30"]')`;
-			await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))`);
+			await browser.evaluate(`${tab}.click()`);
 			await browser.wait(`${total} === "150K"`);
 			assert.equal(await browser.evaluate(`document.querySelector('[data-usage-fact="Per active day"] dd').textContent`), "75K");
 			const day = `document.querySelector('[data-usage-section="tokens"] [data-usage-day]:last-of-type')`;
 			await browser.evaluate(`${day}.click()`);
 			await browser.wait(`${total} === "100K"`);
-			await browser.evaluate(`document.querySelector('[data-usage-metric="cost"]').dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))`);
+			await browser.evaluate(`document.querySelector('[data-usage-metric="cost"]').click()`);
 			await browser.wait(`${total} === "$0.20"`);
 			assert.match(await browser.evaluate<string>(`document.querySelector('[data-usage-route$="haiku"]').textContent`), /50%/);
 			await browser.wait(`document.querySelector("[data-usage-provider]").textContent.includes("$0.20")`);

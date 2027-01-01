@@ -114,7 +114,7 @@ it("shows what runs by who started it, and stops only what it may", { skip: BROW
 		await browser.evaluate(`${link}.click()`);
 		const tab = `[...document.querySelectorAll("[data-ui=command] [role=tab]")].find((each) => each.textContent === "Machines")`;
 		await browser.wait(`${tab} !== undefined`);
-		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
+		await browser.evaluate(`${tab}.click()`);
 		const section = (title: string) => `document.querySelector('[data-ui=command] section[aria-label="${title}"]')`;
 		const card = (name: string) => `document.querySelector('[data-machine="${name}"]')`;
 		await browser.wait(`${section("old-banner")} !== null && ${section("Fix the login")} !== null`);
@@ -135,7 +135,7 @@ it("shows what runs by who started it, and stops only what it may", { skip: BROW
 		const pick = (name: string) => `[...document.querySelectorAll("[data-ui=command] [role=tab]")].find((each) => each.textContent.startsWith("${name}"))`;
 		// Every tab can be scrolled to on a phone.
 		for (const name of ["Inbox", "Machines"]) {
-			await browser.evaluate(`${pick(name)}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
+			await browser.evaluate(`${pick(name)}.click()`);
 			await browser.wait(`(({ left, right }, row) => left >= row.left - 1 && right <= row.right + 1)(${pick(name)}.getBoundingClientRect(), ${pick(name)}.parentElement.getBoundingClientRect())`);
 		}
 		await browser.wait(`${section("old-banner")} !== null`);

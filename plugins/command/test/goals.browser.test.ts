@@ -53,7 +53,7 @@ it("shows a goal's plan among the tasks", { skip: BROWSER_SKIP }, async () => {
 		await page.open(`/w/${pi}/t/${thing}?app=pi.coding.app`);
 		const tab = `[...document.querySelectorAll("[role=tab]")].find((each) => each.textContent.startsWith("Tasks"))`;
 		await browser.wait(`${tab} !== undefined`);
-		await browser.evaluate(`${tab}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }))`);
+		await browser.evaluate(`${tab}.click()`);
 		await browser.wait(`document.querySelector('section[aria-label="Queued fixes"]') !== null`);
 		if (SHOTS) {
 			for (const [name, size] of [["desktop", DESKTOP], ["foldable", { ...DESKTOP, width: 962, height: 676 }], ["phone", PHONE]] as const) {
