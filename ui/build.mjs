@@ -19,6 +19,7 @@ const DRAWN = {
 	command: "command",
 	connections: "connections",
 	controls: "pi-controls",
+	friction: "friction",
 	guardrails: "guardrails",
 	"hide-things": "hide-things",
 	home: "home-page",

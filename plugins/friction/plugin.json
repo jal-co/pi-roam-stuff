@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "jalco.friction",
+	"version": "0.1.0",
+	"title": "Friction",
+	"description": "A page with what keeps getting in the way in your chats: commands that are blocked, hang or fail again, and what you had to correct. You choose what gets fixed.",
+	"icon": "build",
+	"requires": ["jalco.primitives", "pi.coding", "pi.harness", "pi.providers", "pi.sessions"]
+}

@@ -16,6 +16,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Home page](plugins/home-page) | A calm page to start from: what waits for you, what works now, and your last sessions |  |
 | [jalco-sidebar](plugins/jalco-sidebar) | The sidebar as one list: sessions by repository, where each stands, its pull requests, Stash and Clean up | Based on [Threads](https://github.com/dbachelder/pi-roam-threads) by Dan Bachelder |
 | [Roam Git](plugins/jalco-roam-git) | Your pull requests on a page and beside a chat, with checks, threads and diffs. Comment, review and merge there | Based on GitHub by [Pepijn Senders](https://github.com/PepijnSenders/pi-roam-plugins), after [T3 Code](https://github.com/pingdotgg/t3code) |
+| [Friction](plugins/friction) | What keeps getting in the way in your chats, logged by itself: blocked and hung commands, missing tools, what you had to correct. You choose what gets fixed |  |
 | [Desktop alerts](plugins/alerts) | macOS notifications when an agent needs you, fails or finishes. Click one to open the chat |  |
 
 **Chat**

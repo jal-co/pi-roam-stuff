@@ -4,6 +4,7 @@
 import { copyFileSync, readFileSync } from "node:fs";
 
 const COPIES = {
+	"ask-model.ts": ["friction", "guardrails"],
 	"pane-close.ts": ["office", "powertoys"],
 	"rail-slot.ts": ["powertoys", "subscriptions"],
 	"rail-slot.css": ["powertoys", "subscriptions"],
@@ -14,9 +15,9 @@ const COPIES = {
 	"redact.ts": ["onepassword", "roam-secrets"],
 	"read-secret.ts": ["command", "onepassword"],
 	"pick-secret.ts": ["command", "onepassword"],
-	"primitives.web.ts": ["agent-messages", "ask", "autocompact", "checklist", "claude-relay", "command", "connections", "guardrails", "hide-things", "home-page", "jalco-roam-git", "jalco-sidebar", "office", "onepassword", "pi-controls", "pierre-theme", "powertoys", "roam-secrets", "subscriptions", "systemmap", "usage"],
+	"primitives.web.ts": ["agent-messages", "ask", "autocompact", "checklist", "claude-relay", "command", "connections", "friction", "guardrails", "hide-things", "home-page", "jalco-roam-git", "jalco-sidebar", "office", "onepassword", "pi-controls", "pierre-theme", "powertoys", "roam-secrets", "subscriptions", "systemmap", "usage"],
 	"cn.ts": ["agent-messages", "ask", "claude-relay", "command", "connections", "jalco-roam-git", "jalco-sidebar", "office", "onepassword", "pierre-theme", "powertoys", "roam-secrets", "subscriptions", "usage"],
-	"use-now.ts": ["claude-relay", "home-page"],
+	"use-now.ts": ["claude-relay", "friction", "home-page"],
 	"test/tabs.tsx": ["office", "powertoys"],
 	"test/stage.ts": ["powertoys", "systemmap"],
 	"test/close-request.tsx": ["powertoys"],
