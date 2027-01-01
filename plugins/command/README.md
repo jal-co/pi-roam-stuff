@@ -92,6 +92,8 @@ names, nothing later. A card answered in words closes when its task picks the an
 carried by hand, a state that was wrong, a question you shouldn't have had. A sibling request that found no task notes
 itself. At most once a day, while entries are open with no fix queued, Command gets them, queues a fix per cause with
 `queue-fix` (under Queued fixes; nothing starts) and closes them with `end-friction` once it lands.
+This is about coordinating only. What gets in the way inside chats is [Friction](../friction)'s, whose **Fix** button puts a
+problem under Queued fixes too (`fix-button.tsx`).
 
 **Recovery** (`recovery.ts`). Pi Roam keeps a session's run through a restart, so the board only looks after runs that
 failed. Every ten seconds it reads each launched task's run. A model error that passes by itself (busy, a lost

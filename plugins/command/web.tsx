@@ -6,6 +6,8 @@ import { Command } from "./app.tsx";
 import { BoardKind, ApprovalAsk, CommandView, Dispatch, Teardown } from "./contract.ts";
 import { ENDINGS } from "./endings.tsx";
 import { ApprovalForm } from "./approval.tsx";
+import { FixButton } from "./fix-button.tsx";
+import { FixButton as FrictionFix } from "./for-friction.ts";
 import { FromCommand } from "./for-home.ts";
 import { DispatchForm } from "./launch.tsx";
 import { Says } from "./board-says.tsx";
@@ -16,7 +18,7 @@ import "./drawn/layout.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
-	self.contribute(Components, [componentOf(FromCommand, Says)]);
+	self.contribute(Components, [componentOf(FromCommand, Says), componentOf(FrictionFix, FixButton)]);
 	requestForm(self, Dispatch, DispatchForm, { title: messages.message("dispatch"), icon: InboxIcon, keepDraft: true });
 	requestForm(self, ApprovalAsk, ApprovalForm, { title: messages.message("approval"), icon: InboxIcon, keepDraft: true });
 	requestForm(self, Teardown, TeardownForm, { title: messages.message("teardown"), icon: InboxIcon, keepDraft: true });

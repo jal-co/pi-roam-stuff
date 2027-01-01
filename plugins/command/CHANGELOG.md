@@ -14,6 +14,7 @@
 
 ### Added
 
+- **Fix** on [Friction](../friction)'s page puts a problem under Queued fixes.
 - **Linear settings** on the Issues tab: the API key, chosen from 1Password or pasted, and each team's repository folder. A
   key is tried at Linear before it is kept, in Pi's vault. `~/.config/roam/linear.json` still works until you set one here.
 - The Home page plugin can show what the tasks report: ready, stuck, or a pull request to merge.
