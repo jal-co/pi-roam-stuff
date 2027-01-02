@@ -9,3 +9,7 @@
 - A task that Command cleans up is looked back at by [Autoretro](https://github.com/patricktree/pi-roam-autoretro), and what it finds
   goes on the page. Its worktree and chat go a few minutes later, whatever comes of it, so the
   look back has a shell there.
+
+### Fixed
+
+- Messages with the same cause go under one problem also when many are read at once.

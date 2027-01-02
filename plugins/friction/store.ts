@@ -15,7 +15,7 @@ import {
 	str,
 } from "@earendil-works/pi-roam/v1";
 import { Example, judged, type Kind, Problem, Status } from "./contract.ts";
-import { Known, Sighting } from "./own.ts";
+import { Known, problemOf, Sighting } from "./own.ts";
 import { frictionPlugin } from "./plugin.ts";
 
 const DAY = 86_400_000;
@@ -80,8 +80,6 @@ export const Store = frictionPlugin.local("store", {
 	},
 });
 
-/** A problem's id: the same cause, the same row. */
-const idOf = ({ kind, subject, known }: Static<typeof Sighting>) => known ?? `${judged(kind) ? "said" : kind}:${subject.toLowerCase()}`;
 /** One red call is no pattern. What a person had to say counts from the first time. */
 const matters = (kind: Kind, times: number, chats: number) => times > 0 && (judged(kind) || chats >= 2 || times >= 3);
 
@@ -139,11 +137,11 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			const old = await self.tx(async (tx) => {
 				const { items } = await tx.page(sightings, query(Sightings).where((c) => lt(c.at, since)), COUNTED);
 				for (const { problem, session: of, entry } of items) tx.delete(sightings, { problem, session: of, entry });
-				for (const each of fresh) tx.put(sightings, { problem: idOf(each), session, entry: each.entry, at: each.at, detail: each.detail });
+				for (const each of fresh) tx.put(sightings, { problem: problemOf(each), session, entry: each.entry, at: each.at, detail: each.detail });
 				return items.map(({ problem }) => problem);
 			}, ctx);
 			// A transaction's pages don't show what it wrote, so the counting has one of its own.
-			const made = new Map(fresh.map((each) => [idOf(each), each]));
+			const made = new Map(fresh.map((each) => [problemOf(each), each]));
 			return self.tx(async (tx) => {
 				for (const problem of new Set([...made.keys(), ...old])) await count(tx, problem, made.get(problem));
 				return null;

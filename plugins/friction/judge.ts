@@ -1,6 +1,8 @@
 // What the small model is asked about a person's messages, and how its answer is read.
 import { masked, type Said } from "./detect.ts";
-import type { Known, Sighting } from "./own.ts";
+import { type Known, problemOf, type Sighting } from "./own.ts";
+
+const BATCH = 20;
 
 export const JUDGE_PROMPT = `You look for friction between a person and their coding agent. You get numbered messages the person wrote, each with the end of what the agent had said before it, and a list of problems known already.
 
@@ -36,6 +38,17 @@ export function readJudged(answer: string, said: readonly Said[], known: readonl
 		const detail = masked(message.text.replace(/\s+/g, " ")).slice(0, 300);
 		return [{ kind, subject, detail, entry: message.entry, at: message.at, ...(same === undefined ? {} : { known: same.id }) }];
 	});
+}
+
+/** What the model finds in `said`, a batch at a time. Each batch knows the problems of those before it. */
+export async function* foundIn(said: readonly Said[], stored: readonly Known[], ask: (text: string) => Promise<string>): AsyncGenerator<Sighting[]> {
+	const known = [...stored];
+	for (let at = 0; at < said.length; at += BATCH) {
+		const batch = said.slice(at, at + BATCH);
+		const found = readJudged(await ask(judgeText(batch, known)), batch, known);
+		for (const each of found) if (!known.some(({ id }) => id === problemOf(each))) known.push({ id: problemOf(each), subject: each.subject });
+		yield found;
+	}
 }
 
 export const MATCH_PROMPT = `You get a numbered list of known problems in how a coding agent works, and a numbered list of new ones. For each new one, say which known one has the same cause, so that one fix would end both. When in doubt, none has.

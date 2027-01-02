@@ -1,6 +1,6 @@
 // What a session's worker tells the server, and what it has told already.
 import { arr, int, method, nul, nullable, obj, opt, Server, Session, SessionId, type Static, str } from "@earendil-works/pi-roam/v1";
-import { Kind } from "./contract.ts";
+import { judged, Kind } from "./contract.ts";
 import { frictionPlugin } from "./plugin.ts";
 
 const At = int({ min: 0 });
@@ -15,6 +15,9 @@ export const Sighting = obj({
 	known: opt(str({ max: 300 })),
 });
 export type Sighting = Static<typeof Sighting>;
+
+/** The id of a sighting's problem: the same cause, the same row. */
+export const problemOf = ({ kind, subject, known }: Sighting) => known ?? `${judged(kind) ? "said" : kind}:${subject.toLowerCase()}`;
 
 /** A problem from a person's words, for the model to match the next ones with. */
 export const Known = obj({ id: str({ max: 300 }), subject: str({ max: 200 }) });

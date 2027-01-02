@@ -6,7 +6,7 @@ import { type ConversationId, type Cursor, type EntryId, type EntryRecord, withC
 import { type OpenHarness, SessionHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { type Ask, asksOf } from "./ask-model.ts";
 import { failuresIn, type Said, saidIn } from "./detect.ts";
-import { JUDGE_PROMPT, judgeText, MATCH_PROMPT, matchText, readJudged, readMatched } from "./judge.ts";
+import { foundIn, JUDGE_PROMPT, MATCH_PROMPT, matchText, readMatched } from "./judge.ts";
 import { Matching, Reports, type Sighting } from "./own.ts";
 import { frictionPlugin } from "./plugin.ts";
 
@@ -17,7 +17,6 @@ const WAIT_MS = Number(process.env.FRICTION_WAIT_MS ?? 5_000);
 const PAGE = 100;
 /** Entries read again before the new ones: the calls they answer, and what the agent said before a message. */
 const BEFORE = 60;
-const BATCH = 20;
 /** Of a conversation from before the plugin, this much is read. */
 const FIRST_MS = 14 * 86_400_000;
 
@@ -111,11 +110,7 @@ export default defineFacet((host) => {
 			const heard = async (said: readonly Said[]): Promise<{ readonly seen: Sighting[]; readonly unchecked: string | null }> => {
 				const seen: Sighting[] = [];
 				try {
-					const known = await reports.known({}, ctx);
-					for (let at = 0; at < said.length; at += BATCH) {
-						const batch = said.slice(at, at + BATCH);
-						seen.push(...readJudged(await ask(JUDGE_PROMPT, judgeText(batch, known), ctx), batch, known));
-					}
+					for await (const found of foundIn(said, await reports.known({}, ctx), (text) => ask(JUDGE_PROMPT, text, ctx))) seen.push(...found);
 					return { seen, unchecked: null };
 				} catch (error) {
 					ctx.abortSignal?.throwIfAborted();
