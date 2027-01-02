@@ -31,7 +31,7 @@ import { execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { CHECKOUT, checkoutOf, WORKTREES } from "./checkout.ts";
-import { CLEAN_UP, cleanedOf } from "./clean-up.ts";
+import { CLEAN_UP, cleanedOf, readyAt } from "./clean-up.ts";
 import { checkoutProbeOf, PROBE } from "./probe.ts";
 import {
 	AllSessions,
@@ -79,10 +79,10 @@ import { ChatWords, serveChatWords, wordsSaid } from "./words.ts";
 import { type Run, step as recoveryStep, WAIT } from "./recovery.ts";
 import { broughtBack, workLeft } from "./work-left.ts";
 
-/** Versions 2 to 14 added only optional fields: a board of an earlier version is one already. */
+/** Versions 2 to 15 added only optional fields: a board of an earlier version is one already. */
 export const migrate = (old: JsonValue): Board => old as Board;
 
-const Stored = commandPlugin.thingValue(BoardKind, "state", { version: 14, schema: Board, empty: EMPTY, migrate });
+const Stored = commandPlugin.thingValue(BoardKind, "state", { version: 15, schema: Board, empty: EMPTY, migrate });
 
 /** A look back takes a few minutes; its chat waits for it this long at most. */
 const LOOK_BACK_MS = Number(process.env.COMMAND_LOOK_BACK_MS) || 15 * 60_000;
@@ -374,7 +374,7 @@ export default defineFacet((host, facet) => {
 				await stored.update((now) => {
 					const tasks = now.tasks.map((each) => {
 						if (each.session !== session) return each;
-						const { stashed: _was, closing: _closing, lookingBack: _back, ...kept } = each;
+						const { stashed: _was, closing: _closing, lookingBack: _back, lookedBackAt: _at, ...kept } = each;
 						return kept;
 					});
 					return { ...now, tasks: merged(tasks, { session, ...(task.title === undefined ? {} : { title: task.title }), settledAt: Date.now(), ...(place === undefined ? {} : { place }) }) };
@@ -401,16 +401,25 @@ export default defineFacet((host, facet) => {
 					// Without Friction nothing more comes of it.
 					const over = state !== "working" && (await lookBack((back, at) => back.over({ session, since }, at), ctx).catch(() => true));
 					if (!over && !late) return;
-					if (boardNow().outbox?.some((each) => each.session === session) || (state !== "archived" && (await wroteSince(session, since, ctx).catch(() => false)))) {
-						await stored.update((now) => ({
+					const stays = () =>
+						stored.update((now) => ({
 							...now,
 							tasks: now.tasks.map((each) => {
 								if (each.session !== session) return each;
-								const { lookingBack: _was, ...kept } = each;
+								const { lookingBack: _was, lookedBackAt: _at, ...kept } = each;
 								return kept;
 							}),
 						}), ctx);
-						return;
+					if (boardNow().outbox?.some((each) => each.session === session) || (state !== "archived" && (await wroteSince(session, since, ctx).catch(() => false)))) return void (await stays());
+					if (task.lookedBackAt !== undefined) {
+						// Nothing up to that commit can be lost; anything since keeps it.
+						const { kind, detail } = await removeCheckout(task, false, ctx, { safe: task.lookedBackAt });
+						if (kind === "dirty" || kind === "unpushed" || kind === "failed") {
+							await stays();
+							const why = { dirty: "uncommitted work", unpushed: "commits on no remote", failed: "a worktree that couldn't be removed" }[kind];
+							await notify(`Task not cleaned up after all: ${task.title ?? "A task"} (session ${session}). After it was looked back at it had ${why}${detail === undefined ? "" : `: ${detail}`}. Its worktree and chat stay.`, `command-looked-back:${session}:${since}`, ctx);
+							return;
+						}
 					}
 					await putAway(task, ctx);
 				} finally {
@@ -424,21 +433,22 @@ export default defineFacet((host, facet) => {
 				const session = task.session;
 				// As Clean up on the board: stop it, then its worktree, then its chat (not while work would be lost).
 				const stopped = await stopSession(session, ctx);
-				const cleaned: Cleaned | { readonly kind: "kept" } = archiveOnly
-					? { kind: "kept" }
-					: isLaunched(task)
-						? await removeCheckout(task, preserve, ctx, pushed)
-						: { kind: "none" };
-				const worktree = { worktree: cleaned.kind, ...("detail" in cleaned && cleaned.detail ? { detail: cleaned.detail } : {}) };
-				if (cleaned.kind === "dirty" || cleaned.kind === "unpushed" || cleaned.kind === "failed") return { ...worktree, stopped, archived: false };
+				const refused = ({ kind }: Cleaned) => kind === "dirty" || kind === "unpushed" || kind === "failed";
+				const said = ({ kind, detail }: Cleaned) => ({ worktree: kind, ...(detail ? { detail } : {}) });
 				// Asked to go a second time, it goes at once.
 				if (isLaunched(task) && task.lookingBack === undefined) {
+					const looked = archiveOnly ? undefined : await lookAtCheckout(task, preserve, ctx, pushed);
+					if (looked !== undefined && typeof looked !== "string" && refused(looked)) return { ...said(looked), stopped, archived: false };
 					const since = Date.now();
 					if (await lookBack((back, at) => back.start({ session }, at), ctx).catch(() => false)) {
-						await stored.update((now) => ({ ...now, tasks: merged(now.tasks, { session, lookingBack: since }) }), ctx);
-						return { ...worktree, stopped, archived: true, lookingBack: true };
+						await stored.update((now) => ({ ...now, tasks: merged(now.tasks, { session, lookingBack: since, ...(typeof looked === "string" ? { lookedBackAt: looked } : {}) }) }), ctx);
+						return { ...(looked === undefined || typeof looked === "string" ? { worktree: "kept" } : said(looked)), stopped, archived: true, lookingBack: true };
 					}
 				}
+				const safe = pushed && { safe: task.lookedBackAt ?? pushed.safe };
+				const cleaned: Cleaned | { readonly kind: "kept" } = archiveOnly ? { kind: "kept" } : isLaunched(task) ? await removeCheckout(task, preserve, ctx, safe) : { kind: "none" };
+				const worktree = cleaned.kind === "kept" ? ({ worktree: "kept" } as const) : said(cleaned);
+				if (cleaned.kind !== "kept" && refused(cleaned)) return { ...worktree, stopped, archived: false };
 				await putAway(task, ctx);
 				return { ...worktree, stopped, archived: true };
 			};
@@ -573,7 +583,7 @@ export default defineFacet((host, facet) => {
 						removed: "Its worktree is removed; the branch stays, and its chat can be found and brought back.",
 						none: "It had no worktree.",
 						main: "It worked in the main checkout, which stays.",
-						kept: "Its worktree is kept.",
+						kept: settled.lookingBack ? "Its worktree and chat go in a few minutes, once it was looked back at; the branch stays." : "Its worktree is kept.",
 						dirty: `Its worktree has uncommitted work${why}. It was stopped; its worktree and chat stay.`,
 						unpushed: `Its worktree has commits on no remote${why}. It was stopped; its worktree and chat stay.`,
 						failed: `Its worktree couldn't be removed${why}. It was stopped; its worktree and chat stay.`,
@@ -636,7 +646,7 @@ export default defineFacet((host, facet) => {
 							// Worked on again: a teardown confirmed before this is off.
 							tasks: now.tasks.map((each) => {
 								if (each.session !== session) return each;
-								const { closing: _was, lookingBack: _back, ...kept } = each;
+								const { closing: _was, lookingBack: _back, lookedBackAt: _at, ...kept } = each;
 								return { ...kept, done: false, blocked: false, resumed: Date.now() };
 							}),
 						}),
@@ -734,9 +744,9 @@ export default defineFacet((host, facet) => {
 						const why = await keptBecause(task, pull, ctx);
 						if (why === undefined) {
 							const settled = await settleTask(task, false, false, ctx, { safe: pull.head });
-							const done = settled.archived && (settled.worktree === "removed" || settled.worktree === "none");
+							const done = settled.archived && (settled.worktree === "removed" || settled.worktree === "none" || settled.lookingBack === true);
 							const line = done
-								? `PR merged: ${name} (session ${task.session}), ${pull.url}. Cleaned up: ${settled.worktree === "removed" ? "its worktree is removed; " : ""}the branch stays.`
+								? `PR merged: ${name} (session ${task.session}), ${pull.url}. Cleaned up: ${settled.worktree === "removed" ? "its worktree is removed; " : settled.lookingBack ? "its worktree and chat go in a few minutes, once it was looked back at; " : ""}the branch stays.`
 								: `PR merged: ${name} (session ${task.session}), ${pull.url}. Not cleaned up: ${settled.detail ?? settled.worktree}.`;
 							if (done || task.kept !== line) {
 								await notify(line, `command-merged:${task.session}:${done ? "done" : settled.worktree}`, ctx);
@@ -819,6 +829,18 @@ export default defineFacet((host, facet) => {
 				}, ctx);
 			/** Clean up's worktree step for `task`, on its machine. */
 			const removeCheckout = async (task: Task, preserve: boolean, ctx: Ctx, pushed?: Pushed): Promise<Cleaned> => {
+				const out = await cleanUpOn(task, preserve, false, ctx, pushed);
+				const cleaned = typeof out === "string" ? cleanedOf(out) : out;
+				if (cleaned.kind === "removed") await stored.update((board) => ({ ...board, tasks: merged(board.tasks, { session: task.session, cleaned: true }) }), ctx);
+				return cleaned;
+			};
+			/** The commit `task`'s worktree is at when it could be removed now, else what `removeCheckout` would answer. Commits what is uncommitted when `preserve`. */
+			const lookAtCheckout = async (task: Task, preserve: boolean, ctx: Ctx, pushed?: Pushed): Promise<string | Cleaned> => {
+				const out = await cleanUpOn(task, preserve, true, ctx, pushed);
+				return typeof out === "string" ? (readyAt(out) ?? cleanedOf(out)) : out;
+			};
+			/** What `CLEAN_UP` says on `task`'s machine, or why it couldn't run there. */
+			const cleanUpOn = async (task: Task, preserve: boolean, look: boolean, ctx: Ctx, pushed?: Pushed): Promise<string | Cleaned> => {
 				const session = task.session;
 				if (task.machine === undefined || task.branch === undefined) return { kind: "none" };
 				const machine = task.machine as MachineId;
@@ -829,7 +851,7 @@ export default defineFacet((host, facet) => {
 				if (on === undefined) return { kind: "failed", detail: "its machine can't be reached" };
 				let out = "";
 				const ran = await on.env.exec(
-					["sh", "-c", CLEAN_UP, "sh", task.folder ?? "", task.branch, preserve ? "1" : "0", pushed ? "1" : "0", pushed?.safe ?? ""],
+					["sh", "-c", CLEAN_UP, "sh", task.folder ?? "", task.branch, preserve ? "1" : "0", pushed ? "1" : "0", pushed?.safe ?? "", look ? "1" : "0"],
 					{
 						timeout: 60_000,
 						onOutput: (text, _context, info) => {
@@ -838,10 +860,7 @@ export default defineFacet((host, facet) => {
 					},
 					ctx,
 				);
-				const cleaned = ran.ok && ran.value.exitCode === 0 ? cleanedOf(out) : ({ kind: "failed", detail: "the command failed" } as const);
-				if (cleaned.kind === "removed")
-					await stored.update((board) => ({ ...board, tasks: merged(board.tasks, { session, cleaned: true }) }), ctx);
-				return cleaned;
+				return ran.ok && ran.value.exitCode === 0 ? out : { kind: "failed", detail: "the command failed" };
 			};
 			/** `script`'s output on `machine`; `undefined`: it is out of reach, or asleep and silent past `timeout`. */
 			const askMachine = async (machine: string, script: string, args: readonly string[], timeout: number, ctx: Ctx): Promise<string | undefined> => {

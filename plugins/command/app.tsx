@@ -201,7 +201,7 @@ export function Command({ workspace: rootId, thing }: { readonly workspace: Work
 	};
 	const merged = tasks.filter((row) => {
 		const task = taskOf.get(row.row);
-		return pulls.get(prOf(task, issueOf.get(task?.issue ?? "")) ?? "")?.stage === "merged" && task?.cleaned !== true;
+		return pulls.get(prOf(task, issueOf.get(task?.issue ?? "")) ?? "")?.stage === "merged" && task?.cleaned !== true && task?.lookingBack === undefined;
 	});
 	const askCleanAll = () => {
 		const ready = merged.filter((row) => stateOf(row, undefined) !== "working" && isLaunched(taskOf.get(row.row)!));

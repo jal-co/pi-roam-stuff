@@ -46,7 +46,7 @@ export const ENDINGS: readonly RailAction[] = [
 
 /** What cleaning `name` up came to, in the person's words. */
 export function cleanedWords(name: string, { worktree, detail, lookingBack }: Settled): string {
-	if (lookingBack) return `${name} is cleaned up. Its chat goes in a few minutes, once Autoretro has looked back at it.`;
+	if (lookingBack) return `${name} is cleaned up. Its worktree and chat go in a few minutes, once Autoretro has looked back at it.`;
 	switch (worktree) {
 		case "dirty":
 			return `${name} has uncommitted work, so nothing was removed.`;

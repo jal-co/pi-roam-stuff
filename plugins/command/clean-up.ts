@@ -3,7 +3,8 @@
 import type { Cleaned } from "./contract.ts";
 
 /** `$1` the repository's folder, `$2` the branch, `$3` 1 to commit what is uncommitted, `$4` 1 to leave a worktree
- * with commits on no remote, `$5` a commit known to be safe (a merged pull request's head). Says one word, then why. */
+ * with commits on no remote, `$5` a commit known to be safe (a merged pull request's head), `$6` 1 to leave the worktree for now and say `ready` with
+ * its commit where it would be removed. Says one word, then why. */
 export const CLEAN_UP = `case "$1" in "~/"*) r="$HOME/\${1#??}";; *) r=$1;; esac
 PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 list=$(git -C "$r" worktree list --porcelain 2>/dev/null) || { echo none; exit 0; }
@@ -20,6 +21,7 @@ if [ "$4" = 1 ]; then
 	left=$(git -C "$tree" rev-list --count HEAD --not --remotes $safe 2>/dev/null) || { echo "failed its commits can't be read"; exit 0; }
 	[ "$left" = 0 ] || { echo "unpushed $left on no remote"; exit 0; }
 fi
+[ "$6" != 1 ] || { echo "ready $(git -C "$tree" rev-parse HEAD)"; exit 0; }
 said=$(git -C "$r" worktree remove "$tree" 2>&1) && echo "removed $tree" || echo "failed $said"`;
 
 const KINDS = ["removed", "none", "dirty", "unpushed", "main", "failed"] as const;
@@ -30,3 +32,6 @@ export function cleanedOf(out: string): Cleaned {
 	const detail = rest.join(" ").slice(0, 300);
 	return { kind, ...(detail ? { detail } : {}) };
 }
+
+/** The commit of a worktree that could be removed; `undefined`: `cleanedOf` says why it couldn't. */
+export const readyAt = (out: string): string | undefined => /^ready ([0-9a-f]{40,64})$/.exec(out.trim())?.[1];

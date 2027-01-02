@@ -39,10 +39,13 @@ page says that your messages aren't checked, and the rest works. `FRICTION_MODEL
 
 ## Looking back as a task is cleaned up
 
-Clean up stops the task and removes its worktree as ever. Then a copy of the chat writes Autoretro's Retrospect, and each thing
-it found goes on the list. Haiku puts one with the same cause as a known problem under that. The chat is archived once that is
-over, usually in a few minutes, and after 15 at most. It also goes when the look back fails or finds nothing, or when you clean
-it up a second time. It stays when somebody writes in it meanwhile. The whole report stays under Autoretro's **Retros**.
+Clean up stops the task and looks at its worktree: with uncommitted work, or commits on no remote, everything stays as ever.
+Then a copy of the chat writes Autoretro's Retrospect, with a shell in that worktree, and each thing it found goes on the list.
+Haiku puts one with the same cause as a known problem under that.
+
+The worktree and the chat go once that is over, usually in a few minutes, and after 15 at most. They also go when the look back
+fails or finds nothing, or when you clean it up a second time. They stay when somebody writes in the chat meanwhile, or when new
+work came into the worktree. The whole report stays under Autoretro's **Retros**.
 
 It runs on the chat's own model and reads the whole chat once more. On Claude Opus 5.6 that is about $1 for a chat of 175,000
 tokens and $3 for one of 490,000, less while the prompt is still cached. With a Claude plan it counts against the plan. Turn

@@ -15,8 +15,8 @@
 ### Added
 
 - **Fix** on [Friction](../friction)'s page puts a problem under Queued fixes.
-- With Friction and Autoretro installed, a task is looked back at as it is cleaned up. Its worktree goes at once, its chat a
-  few minutes later. Clean it up again to skip that.
+- With Friction and Autoretro installed, a task is looked back at as it is cleaned up. Its worktree and its chat go
+  a few minutes later, and stay if new work came into them meanwhile. Clean it up again to skip that.
 - **Linear settings** on the Issues tab: the API key, chosen from 1Password or pasted, and each team's repository folder. A
   key is tried at Linear before it is kept, in Pi's vault. `~/.config/roam/linear.json` still works until you set one here.
 - The Home page plugin can show what the tasks report: ready, stuck, or a pull request to merge.

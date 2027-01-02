@@ -94,7 +94,8 @@ itself. At most once a day, while entries are open with no fix queued, Command g
 `queue-fix` (under Queued fixes; nothing starts) and closes them with `end-friction` once it lands.
 This is about coordinating only. What gets in the way inside chats is [Friction](../friction)'s, whose **Fix** button puts a
 problem under Queued fixes too (`fix-button.tsx`). A launched task is looked back at there as it is cleaned up
-(`look-back.ts`): `lookingBack` marks it until its chat is archived, which a failed or slow look back never stops.
+(`look-back.ts`): `lookingBack` marks it until its worktree and chat go, which a failed or slow look back never stops. What came
+into the worktree after `lookedBackAt` keeps both.
 
 **Recovery** (`recovery.ts`). Pi Roam keeps a session's run through a restart, so the board only looks after runs that
 failed. Every ten seconds it reads each launched task's run. A model error that passes by itself (busy, a lost

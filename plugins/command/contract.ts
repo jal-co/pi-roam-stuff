@@ -76,8 +76,10 @@ export const Task = obj({
 	settledAt: opt(int({ min: 0 })),
 	/** A person confirmed its teardown then: it goes once its agent is idle. */
 	closing: opt(int({ min: 0 })),
-	/** It was cleaned up then, and is being looked back at: its chat goes once that is over. */
+	/** It was cleaned up then, and is being looked back at: its worktree and chat go once that is over. */
 	lookingBack: opt(int({ min: 0 })),
+	/** The commit its worktree had then, with nothing to lose up to it. None: it has no worktree to remove. */
+	lookedBackAt: opt(str({ max: 80 })),
 	/** Its final report, as it asked to be torn down. */
 	report: opt(str({ max: 2000 })),
 	/** Its pull request's stage as the sweep last told Command, and why a merged one's checkout was kept, as told. */
@@ -248,7 +250,7 @@ export type CheckoutStep = Static<typeof CheckoutStep>;
 /**
  * A task settled: what became of its worktree (as Clean up says, or `kept` when only its chat was to be archived),
  * whether it was told to stop, and whether its chat is archived now (never while its worktree has uncommitted work), or
- * with `lookingBack` in a few minutes, once what got in its way is found.
+ * with `lookingBack` in a few minutes, once what got in its way is found. Its worktree is `kept` until then.
  */
 export const Settled = obj({
 	worktree: oneOf("removed", "none", "dirty", "unpushed", "main", "failed", "kept"),
