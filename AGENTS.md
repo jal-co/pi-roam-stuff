@@ -40,32 +40,25 @@ Plugins for Pi Roam: one folder each under `plugins/`, and the build of their la
   once its pull request is merged and nothing in it would be lost.
 - **No pull requests.** Work lands on `main` directly: ask once to push it there, never to open a PR.
 - **A screenshot in each README.** `screenshot.webp` in the plugin's folder, under the README's first paragraph, with alt
-  text. Take it in the real app with made-up data, at twice the size, and take it again when the look changes.
+  text. Take it from a browser test with made-up data, with `readmeShot` of `shared/test/readme-shot.mts`, and take it
+  again when the look changes.
 - **Nothing private.** No real issue ids, names of customers, hosts or home folders, in code, tests or screenshots.
 
 ## Checking
 
-Link the running Pi's packages as `node_modules` in the plugin (ignored by git), run its tests, then remove the link:
+Run `node check.mjs` before every commit and push: the copies, the types and every test, in a browser too, of each plugin
+changed since `origin/main`, or of those you name. It prints what it couldn't run. `hooks/pre-push` refuses a plugin that
+hasn't passed as it is pushed; `git config core.hooksPath hooks` turns it on in a new clone. An error that was on main
+already gets fixed or reported, never filtered out. After an apply, check that each plugin says `loaded`, and look at the
+page.
 
-```sh
-node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts"
-```
+Component tests (`test/*.test.tsx`) run in a browser. A plugin drawn with Primitives starts the file with
+`// roam-test: plugins ../primitives` and gives `componentPage` its web facet in `facets`. What a real server can't be made
+to answer is served with `shared/test/stand-ins.ts`.
 
-The tests also load Primitives, from `plugins/primitives` (ignored by git). Link a checkout of it there:
-`ln -s <pi-roam-primitives> plugins/primitives`.
-
-Set `COMMAND_LINEAR_CONFIG=/nonexistent` so no test reads a real Linear account; browser tests also need
-`PI_ROAM_BROWSER_TESTS=1` and `CHROMIUM_BIN`. After an apply, check that each plugin says `loaded`, and look at the page.
-
-Component tests (`test/*.test.tsx`) run in a browser with the same command and `CHROMIUM_BIN`, and need
-`@testing-library/dom` beside the packages: install Pi Roam's version and it in a scratch folder and link that. A plugin
-drawn with Primitives starts the file with `// roam-test: plugins ../primitives` and gives `componentPage` its web facet in
-`facets`. What a real server can't be made to answer is served
-with `shared/test/stand-ins.ts`.
-
-The tests run without checking types, so check those too before every commit and push: `tsc -p .` in the plugin, with Pi
-Roam's `tsconfig.plugin.json`. It must print nothing. An error that was on main already gets fixed or reported, never
-filtered out.
+Try a changed prompt for a small model on made-up input before an apply, from an empty folder:
+`claude -p --model claude-haiku-5-5 --tools "" --system-prompt "$PROMPT" < input.txt`, with a Claude token from 1Password in
+`CLAUDE_CODE_OAUTH_TOKEN`.
 
 ## Commits
 

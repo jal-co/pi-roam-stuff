@@ -8,6 +8,7 @@ import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
 import type { Sighting } from "../own.ts";
+import { readmeShot } from "../../../shared/test/readme-shot.mts";
 import { Store } from "../store.ts";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -58,6 +59,7 @@ for (const withCommand of [true, false])
 			const first = `document.querySelector("[data-friction-problem]")`;
 			await browser.evaluate(`${first}.querySelector('[data-primitive="collapsible-trigger"]').click()`);
 			await browser.wait(`${first}.textContent.includes("Checkout redesign") && ${first}.querySelectorAll("a[href]").length === 4`);
+			if (SHOTS && withCommand) await readmeShot(browser, join(SHOTS, "readme.webp"), DESKTOP);
 			if (SHOTS)
 				for (const [name, size] of Object.entries(SIZES)) {
 					await browser.size(size);
