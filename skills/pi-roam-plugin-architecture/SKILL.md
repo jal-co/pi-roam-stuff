@@ -28,6 +28,7 @@ Name each thing the plugin keeps, then take the first match:
 - Each datum has one owner, and only the owner writes it.
 - MUST NOT put a growing list in a single value. Every change rewrites it whole, wakes every reader, and each new field needs a migration of everything.
 - A method changes only the part it names. If callers write back a whole list, the later one silently undoes the earlier one.
+- A transaction's queries (`tx.page`) see the state before it, while `tx.get` shows its own writes. Write in one `self.tx`, then count or list in the next.
 - Rows keyed by a session or a person MUST be deleted in a `SessionRemoved` or `PersonsRemoved` step. Nothing else removes them, so a deleted chat would live on in your table. An archived session keeps its rows, because it can come back.
 - After the first release, a changed stored shape needs a new `version`, a `migrate` and a test that opens the old store. A plugin's name and its kinds' names are stored too: renaming one leaves its data behind.
 
@@ -53,7 +54,7 @@ Take the first that fits:
 
 1. Pi Roam offers the place (`CodingRailSections`, `sidePart`, `composerPart`, `PiSettings`, …): add to its registry. `ui-extension-points.md` lists them all.
 2. Pi Roam draws the part as a token: replace it with `componentOf(Token, Mine, { replaces: true })`. One replacement wins, so take this only for a plugin whose job is that part.
-3. Two plugins meet: the owner declares a component token, a registry or a contract, and the other uses it. Both sides MUST work with the other one missing.
+3. Two plugins meet: the owner declares a component token, a registry or a contract, and the other uses it. Both sides MUST work with the other one missing. On the server, reach it with `ctx.get(Type, params, { readyTimeout: 3_000 })`: otherwise the call waits up to a minute for a plugin that isn't there.
 4. None of these exists: read Pi Roam's page by its `data-*` attributes, in one file, with a comment naming the missing extension point. Observe the smallest element that works and look again at each Pi Roam update.
 
 MUST NOT pass data between plugins through DOM attributes, `window` or a storage key. Nothing types it or tells you when the other side changes it. Each plugin gets its own copy of an imported file, so a plain `createContext` or a module variable is never shared either.
