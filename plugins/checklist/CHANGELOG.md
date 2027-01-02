@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- Long work without a list is no longer blocked. The call runs, and its result asks for the list once.
 - It draws with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin, which has to be installed first, in place of Components. The theme you
   pick styles it.
 - Its card and its steps are Primitives parts too, so a theme reaches them.

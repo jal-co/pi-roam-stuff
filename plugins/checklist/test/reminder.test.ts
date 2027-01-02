@@ -1,6 +1,6 @@
-// The rule that makes the checklist used: a request that runs on past a few rounds of tool calls is held back once until
-// there is a list. Short work, questions answered by calls made together, scripts, subagents and work that has a list
-// are never touched.
+// The rule that makes the checklist used: a request that runs on past a few rounds of tool calls without a list is asked
+// for one, once, in a result. Short work, questions answered by calls made together, scripts, subagents and work that
+// has a list are never touched.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -43,20 +43,20 @@ const answers = (rounds: readonly (Call | readonly Call[])[]) => [
 	...rounds.map((calls) => fauxAssistantMessage([calls].flat() as Call[], { stopReason: "toolUse" })),
 	fauxAssistantMessage([fauxText("Done.")]),
 ];
-const held = () => h.results().map(({ text }) => text.includes("work of several steps"));
+const asked = () => h.results().map(({ text }) => text.includes("work of several steps"));
 
-/** Runs one request making `rounds` one after another; for each call of the conversation, whether it was held back. */
+/** Runs one request making `rounds` one after another; for each call of the conversation, whether its result asked for a list. */
 async function run(...rounds: (Call | readonly Call[])[]) {
 	h.respond(answers(rounds));
 	assert.equal((await h.ask("Do the work.", context)).status, "done");
-	return held();
+	return asked();
 }
 
 it("leaves short work alone", async () => {
 	assert.deepEqual(await run(work(), work(), work()), [false, false, false]);
 });
 
-it("holds the fourth round back once, then lets the work go on", async () => {
+it("runs the fourth round and asks once in its result", async () => {
 	assert.deepEqual(await run(work(), work(), work(), work(), work(), work()), [
 		false,
 		false,
@@ -65,26 +65,27 @@ it("holds the fourth round back once, then lets the work go on", async () => {
 		false,
 		false,
 	]);
+	assert.ok(h.results().every(({ text }) => text.includes("\nworked")), h.results()[3]!.text);
 });
 
-it("counts calls made together as one, and holds back only the first of them", async () => {
+it("counts calls made together as one, and asks with only the first of them", async () => {
 	assert.deepEqual(await run([work(), work(), work(), work(), work()]), Array(5).fill(false));
 	const later = await run(work(), work(), work(), [work(), work(), work()]);
 	assert.deepEqual(later.slice(5), [false, false, false, true, false, false]);
 });
 
-it("takes the list and the call it held back in one message", async () => {
+it("takes the list with the next call", async () => {
 	const all = await run(work(), work(), work(), work(), [list(), work()], work(), work());
 	assert.deepEqual(all, [false, false, false, true, false, false, false, false]);
 	assert.match(h.results()[4]!.text, /"total":1/);
 });
 
-it("lets work with a list through, and asks again for a new request", async () => {
+it("asks nothing of work with a list, and asks again for a new request", async () => {
 	assert.deepEqual(await run([list(), work()], work(), work(), work(), work()), Array(6).fill(false));
 	assert.deepEqual((await run(work(), work(), work(), work())).slice(6), [false, false, false, true]);
 });
 
-it("holds back no call a script makes, and takes a list a script sets", async () => {
+it("asks nothing in a call a script makes, and takes a list a script sets", async () => {
 	const many = "for (let n = 0; n < 6; n++) await tools.jalco__checklist__plan__list({}); return 'read';";
 	const last = `${many.replace("return 'read';", "")} return JSON.stringify("work of".length);`;
 	const all = await run(work(), work(), script(many), script(last));
@@ -123,7 +124,7 @@ it("doesn't ask again for a message that comes while the agent works", async () 
 		...rest.slice(1),
 	]);
 	assert.equal((await h.ask("Do the work.", context)).status, "done");
-	assert.deepEqual(held(), Array(7).fill(false));
+	assert.deepEqual(asked(), Array(7).fill(false));
 });
 
 it("never touches a subagent, which has no list to set, also once a person writes to it", async () => {

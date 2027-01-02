@@ -1,5 +1,5 @@
-// The rule that makes the checklist used: work that runs on past a few rounds of tool calls is held back once, until
-// there is a list. Once per request, so a session that can't keep one is never stuck.
+// The rule that makes the checklist used: work that runs on past a few rounds of tool calls without a list is reminded of
+// it once per request, in the result of a call. No call is held back for it.
 
 import { inputAuthor } from "@earendil-works/pi-roam/v1/harness";
 import { UPDATE_TOOL } from "./contract.ts";
@@ -9,7 +9,7 @@ export const FREE_ROUNDS = 3;
 
 export const ASK_FOR_LIST =
 	`checklist: this is work of several steps and the person can't see where it stands. Call ${UPDATE_TOOL} with ` +
-	"the steps (what is done, what you are doing, what is left), and in the same message make this call again.";
+	"the steps (what is done, what you are doing, what is left), in the same message as your next call.";
 
 /** The update tool as a script calls it, by either of its names. */
 const IN_SCRIPT = new RegExp(UPDATE_TOOL.replaceAll("__", "(?:__|\\.)"));
@@ -36,9 +36,9 @@ const setsList = ({ name, arguments: args }: Block) =>
 	name === UPDATE_TOOL || (name === "codemode" && IN_SCRIPT.test(JSON.stringify(args ?? "")));
 
 /**
- * Whether tool call `call` waits for a list. Read from the conversation's entries, newest first, back to where the work
- * under way began: a list set since then, or having asked once, lets everything through. Of calls made together only the
- * first waits, so one is made again and not all. A script's own calls pass: the script was the call.
+ * Whether the result of tool call `call` asks for a list. Read from the conversation's entries, newest first, back to
+ * where the work under way began: a list set since then, or having asked once, is enough. Of calls made together only
+ * the first asks. A script's own calls don't: the script was the call.
  */
 export async function needsList(call: Call, read: (cursor: never) => Promise<Page>): Promise<boolean> {
 	if (call.parent !== undefined || call.name === UPDATE_TOOL) return false;

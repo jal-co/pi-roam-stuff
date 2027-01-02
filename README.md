@@ -26,7 +26,7 @@ Where a plugin has an original, it is a changed copy of it, for Pi Roam 1.10 and
 | [Ask](plugins/ask) | Agents stop and ask you: several questions in one form, a yes or no, a pick, a written answer. Also **Add to chat**: select words and press Cmd+L |  |
 | [Agent messages](plugins/agent-messages) | What agents write to each other, as one line each in the chat: a report, a request, a reply. What needs you stands out |  |
 | [Autocompact](plugins/autocompact) | Summarizes long chats in the background, earlier than Pi does | [andornaut](https://github.com/andornaut/pi-roam-context-autocompact) |
-| [Checklist](plugins/checklist) | Agents keep a list of steps while they work: whole in the chat, and the current step by the message box. Long work without a list is held back once until there is one | [Utkarsh Sengar](https://github.com/utsengar/pi-roam-checklist) |
+| [Checklist](plugins/checklist) | Agents keep a list of steps while they work: whole in the chat, and the current step by the message box. Long work without a list gets one reminder | [Utkarsh Sengar](https://github.com/utsengar/pi-roam-checklist) |
 | [Close tab](plugins/close-tab) | Cmd+W closes the split you're in, also while you're clicked into a widget |  |
 
 **Look**

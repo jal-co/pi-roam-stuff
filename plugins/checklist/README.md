@@ -13,19 +13,19 @@ drawn with the [Primitives](https://github.com/jal-co/pi-roam-primitives) plugin
 
 ## When an agent has no list
 
-A request gets three rounds of tool calls. Without a list, the fourth is held back once, with a note asking for one
-(`gate.ts`). The agent sets the list and makes the call again. If it doesn't, everything passes: it is asked once per
-request, so nothing gets stuck.
+A request gets three rounds of tool calls. Without a list, the result of the fourth ends with a note asking for one
+(`reminder.ts`). The call itself runs as usual, and the agent sets the list along with its next one. It is asked once per
+request.
 
 | Case | What happens |
 | --- | --- |
-| A quick question | Not held within three rounds. Calls made together are one round, and only the first of them is ever held |
-| A subagent | Never held, and it can't set the list, which is the main agent's |
-| Code mode | A script counts as one call, and what it calls inside is never held. A list set in a script counts |
+| A quick question | Not asked within three rounds. Calls made together are one round, and only the first of them carries the note |
+| A subagent | Never asked, and it can't set the list, which is the main agent's |
+| Code mode | A script counts as one call, and what it calls inside never carries the note. A list set in a script counts |
 | A message while the agent works, or a subagent's report | The same work goes on: no second ask |
 
 ## Limits
 
-- The ask costs the model one extra turn, when it forgot the list.
-- The gate reads the last 1000 entries of a chat. When a request began before those, its work is not held.
+- An agent can ignore the note. Its work goes on without a list.
+- The reminder reads the last 1000 entries of a chat. When a request began before those, its agent isn't asked.
 - Pi Roam keeps a line for every update of the list among the agent's steps.

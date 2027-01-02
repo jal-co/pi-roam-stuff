@@ -36,8 +36,8 @@ import {
 	Updated as UpdatedSchema,
 	type UpdatedSubject,
 } from "./contract.ts";
-import { ASK_FOR_LIST, needsList } from "./gate.ts";
 import { checklistPlugin } from "./plugin.ts";
+import { ASK_FOR_LIST, needsList } from "./reminder.ts";
 
 const DESCRIPTION =
 	"Checklists: a short list of steps you keep current while you work, shown to the person in the conversation.";
@@ -59,21 +59,22 @@ export default defineFacet((_host, self) => {
 		description: DESCRIPTION,
 		instructions: INSTRUCTIONS,
 		tools: ({ here }) => [list(here)],
-		hooks: GATE,
+		hooks: REMINDER,
 	});
 });
 
 /**
- * The hook that holds long work back until there is a list (`gate.ts`), where the agent has the tool to make one: a
- * subagent hasn't.
+ * The hook that asks for a list with a result of long work that has none (`reminder.ts`), where the agent has the tool to
+ * make one: a subagent hasn't.
  */
-const GATE = [
+const REMINDER = [
 	hook(ToolTask, {
-		beforeTool: async (call, api, context) => {
+		afterTool: async (call, result, api, context) => {
 			const read = (cursor: never) => api.entries({ order: "descending" }, 50, cursor, context);
 			if (!(await needsList(call, read))) return undefined;
 			const { tools } = await api.agent(context);
-			return tools.some(({ name }) => name === UPDATE_TOOL) ? { block: ASK_FOR_LIST } : undefined;
+			if (!tools.some(({ name }) => name === UPDATE_TOOL)) return undefined;
+			return { ...result, output: [...(result.output ?? []), { type: "text", text: `\n\n${ASK_FOR_LIST}` }] };
 		},
 	}),
 ];

@@ -3,7 +3,7 @@
 	"name": "jalco.checklist",
 	"version": "0.1.0",
 	"title": "Checklist",
-	"description": "The agent keeps a short list of steps while it works: whole in the chat, and the step under way by the message box. Work that runs on without a list is held back once until there is one.",
+	"description": "The agent keeps a short list of steps while it works: whole in the chat, and the step under way by the message box. Work that runs on without a list gets one reminder.",
 	"icon": "task_alt",
 	"requires": [
 		"jalco.primitives",
