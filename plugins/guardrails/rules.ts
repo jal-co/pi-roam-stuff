@@ -137,6 +137,15 @@ export function commandOf(tool: string, args: Args): string | undefined {
 	return typeof args.command === "string" ? args.command : undefined;
 }
 
+const COMMIT: Rule = { pattern: /\bgit\s+commit\b/i, level: "guarded", label: "Git commit" };
+/** Tools that may change files without a command in sight. */
+const CHANGES = ["edit", "write", "codemode"];
+
+/** Whether `command` commits while another call of its round, which runs at the same time, may change what is staged. */
+export function commitsBeside(command: string, others: readonly { readonly name: string; readonly arguments: Args }[]): boolean {
+	return ruleFor(command, [COMMIT]) !== undefined && others.some(({ name, arguments: args }) => CHANGES.includes(name) || commandOf(name, args) !== undefined);
+}
+
 /** Where a tool call would run its command: its own `cwd`, from the chat's `folder`. */
 export function folderFor(args: Args, folder: string): string {
 	return (typeof args.cwd === "string" ? resolvedPath(folder, args.cwd) : undefined) ?? folder;

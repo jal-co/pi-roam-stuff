@@ -28,6 +28,7 @@ import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { AgentConversation, AgentKind, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	callAnswer,
+	callsAnswer,
 	ids,
 	owner as machineOwner,
 	type PagePerson,
@@ -148,6 +149,16 @@ it("refuses by a convention, and everything while the rules can't be read", asyn
 	assert.ok(!made("broken.txt"));
 });
 
+it("refuses a commit sent with another command, and lets the other run", async () => {
+	const commit = (message: string) => ({ tool: "bash", args: { command: `git -C . commit -m ${message} || echo > ${message}.txt` } });
+	const view = await send(await session([commit("beside"), { tool: "bash", args: { command: "echo > staged.txt" } }]));
+	assert.match(toolResults(view).join(), /in a round of its own/);
+	assert.ok(made("staged.txt"));
+	assert.ok(!made("beside.txt"));
+	await send(await session([commit("alone"), { tool: "read", args: { path: "staged.txt" } }]));
+	assert.ok(made("alone.txt"));
+});
+
 it("stops a command that hangs, with what it started, and says why", async () => {
 	const view = await send(await session("(sleep 4; echo > late.txt) & echo started; sleep 600"));
 	assert.match(lastToolResult(view), /started[\s\S]*timed out after 2 seconds[\s\S]*pass `timeout`/);
@@ -190,11 +201,13 @@ it("checks what a monitor runs, and asks about one that repeats", { skip: MONITO
 	assert.ok(made("yes.txt"));
 });
 
+type Call = { tool: string; args: Record<string, string | number> };
+
 /** A session whose model runs the command `call` (or makes the call given), then says "Done.". The session's own provider gives the
  * reviewer no verdict (its script starts over for it), so the next one that has the model is asked: `review`. */
-async function session(call: string | { tool: string; args: Record<string, string | number> }, ...review: string[]): Promise<SessionId> {
-	const { tool, args } = typeof call === "string" ? { tool: "bash", args: { command: call } } : call;
-	const script = [callAnswer(tool, args), "Done."];
+async function session(call: string | Call | Call[], ...review: string[]): Promise<SessionId> {
+	const { tool, args } = typeof call === "string" ? { tool: "bash", args: { command: call } } : Array.isArray(call) ? call[0]! : call;
+	const script = [Array.isArray(call) ? callsAnswer(call) : callAnswer(tool, args), "Done."];
 	const provider = await testModelProvider(t, { workspace: home, by: owner, script }, context);
 	if (review.length > 0) await testModelProvider(t, { workspace: home, by: owner, script: review, name: "Reviewer" }, context);
 	const model = { provider, model: ids.model("faux-1"), thinking: "off" } as const;
@@ -272,10 +285,14 @@ function answered(view: ConversationView | null): boolean {
 
 /** The text of the window's last tool result. */
 function lastToolResult(view: ConversationView): string {
-	const results = view.entries.filter((entry) => entry.kind === "pi.tool-result");
-	const message = (results.at(-1) as EntryRecord | undefined)?.model?.[0];
-	if (message?.role !== "toolResult") return "";
-	return message.content.map((part) => (part.type === "text" ? part.text : "")).join("");
+	return toolResults(view).at(-1) ?? "";
+}
+
+function toolResults(view: ConversationView): string[] {
+	return view.entries.flatMap((entry) => {
+		const message = entry.kind === "pi.tool-result" ? (entry as EntryRecord).model?.[0] : undefined;
+		return message?.role === "toolResult" ? [message.content.map((part) => (part.type === "text" ? part.text : "")).join("")] : [];
+	});
 }
 
 /** An answer's text: its message's text parts, joined. */

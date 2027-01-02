@@ -27,7 +27,7 @@ import { COMMAND_MAX, RunCommand } from "./contract.ts";
 import { guardrailsPlugin } from "./plugin.ts";
 import { answerOf, type Evidence, evidenceOf, fitting, standing, type Verdict } from "./review.ts";
 import { reviewerOf } from "./reviewer.ts";
-import { type Config, commandOf, folderFor, readConfig, repeats, ruleFor } from "./rules.ts";
+import { type Config, commandOf, commitsBeside, folderFor, readConfig, repeats, ruleFor } from "./rules.ts";
 import { timeLimit } from "./time-limit.ts";
 
 type Asked = { readonly request: RequestId; readonly command: string };
@@ -76,6 +76,8 @@ export default defineFacet((host) => {
 							if (!config.enabled) return undefined;
 							const rule = ruleFor(command, config.rules);
 							if (rule?.level === "convention") return { block: `${rule.label}: ${rule.message}` };
+							if (commitsBeside(command, await besideIn(api, call.id, context)))
+								return { block: "Git commit: commit in a round of its own. Another command sent with it runs at the same time and may change what is staged. Run this again on its own." };
 							const open = harness.value;
 							const folder = folderFor(call.arguments, open?.locations.value[conversationKey(api.conversationId)]?.folder ?? "");
 							const slop = await slopIn(command, folder).catch(() => undefined);
@@ -164,6 +166,18 @@ async function said(api: HookApi, open: OpenHarness | undefined, context: Contex
 		found.push(...above.filter(({ source }) => source === "user"));
 	}
 	return found;
+}
+
+/** The other calls of the message that made call `id`. A call from inside a script is in no message, so it has none. */
+async function besideIn(api: HookApi, id: string, context: Context) {
+	const { items } = await api.entries({}, PAGE, undefined, context);
+	for (const { model } of items)
+		for (const message of model ?? []) {
+			if (message.role !== "assistant") continue;
+			const calls = message.content.filter((part) => part.type === "toolCall");
+			if (calls.some((call) => call.id === id)) return calls.filter((call) => call.id !== id);
+		}
+	return [];
 }
 
 type Page = Awaited<ReturnType<HookApi["entries"]>>;

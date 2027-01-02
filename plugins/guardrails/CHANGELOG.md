@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A commit sent in one message with another command or edit is refused, and the agent sends it again alone. They ran at the
+  same time, so one commit could take in what was staged for another.
 - Commands that [Monitor](https://github.com/noahsaso/pi-roam-monitor) runs in the background are checked too. One that
   would run again and again always waits for your yes.
 - A command started in another folder than the chat's, in a terminal or a monitor, is checked against that folder. Before,
